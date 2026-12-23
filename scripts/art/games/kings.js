@@ -1,5 +1,5 @@
 import { place } from "../kit.js";
-import { block, cross, crown, icon, onBoard, tray } from "../parts.js";
+import { block, cross, crown, icon, inCell, tray } from "../parts.js";
 
 export const settings = {
   floor: "#211d42", rim: "#3a2c63", mark: "#3a2c63",
@@ -16,11 +16,11 @@ const s = settings;
 export const pieces = {
   icon: icon(() => crown(s.icon)),
   tray: tray(s),
-  king: onBoard(() => {
+  king: inCell(() => {
     const result = crown(s.king);
     result.scale.set(0.31, 0.31, 0.12);
     return place(result, 0, -0.2, 0.16);
   }),
-  mark: onBoard(() => place(cross(0.13, 0.05, s.mark), 0, 0, 0.05)),
+  mark: inCell(() => place(cross(0.13, 0.05, s.mark), 0, 0, 0.05)),
   ...Object.fromEntries(s.regions.map((color, i) => [`region-${i + 1}`, block(color, { height: 0.12, corner: 0.05 })])),
 };

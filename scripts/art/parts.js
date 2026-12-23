@@ -4,8 +4,10 @@ import { arc, ball, box, group, lift, material, mesh, place, plate, polygon, rou
 
 /** A game icon or a reward: tilted, cropped to the object. */
 export const icon = (make) => ({ view: "icon", make });
-/** A piece that lies on a cell, with its shadow. */
-export const onBoard = (make, options) => ({ shadow: true, make, ...options });
+/** A piece inside a cell, with its shadow; the padding is kept by itself. */
+export const inCell = (make, options) => ({ shadow: true, inCell: true, make, ...options });
+/** Something that may reach the sides of its cell: a line, a wall, a sign between two cells. */
+export const overCell = (make, options) => ({ shadow: true, make, ...options });
 export const tilted = (object) => (object.rotation.set(-0.42, 0.42, 0.06), object);
 
 /** One cell of a board, moved down so that its lower edge fits. Also stretches to any size as a frame. */

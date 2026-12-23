@@ -72,6 +72,7 @@ Sentence case everywhere, no wide letter spacing. Numbers that change use `tabul
 | Width | board and dialog screens 448 px at most, home 896 px |
 
 - Every control has the states hover, pressed (it sinks or shrinks), focus (4 px `moonlight` ring), and disabled (paler).
+- Anything inside a box keeps a clear padding: at least 14% in a cell of a board, 16 px in a card, 24 px in a dialog.
 - Touch targets are at least 44 px, except cells of large boards.
 
 ### Motion
@@ -104,6 +105,7 @@ shipped as small WebP images; players never load three.js.
 | Edges | always rounded; the lower edge shows, like our buttons |
 | Shadow | on pieces that lie on a cell; not on blocks, trays, and cards |
 | Board view | flat camera, tilted 18° so that the lower edge shows; one image is exactly one cell, a tray is two |
+| Padding | what lies inside a cell keeps at least 14% of the cell free on every side, so it never presses against the box. `pnpm art` centres and shrinks a piece to fit. Only lines, walls, and signs between two cells may reach the side |
 | Icon view | perspective camera, object turned 24° to the side and down, cropped to the object; for game icons and rewards only |
 | Size | 192 px for a board piece, 256 px for an icon, 64 to 128 px for small signs |
 | File | WebP, quality 88, transparent background |
@@ -113,7 +115,7 @@ shipped as small WebP images; players never load three.js.
 They are chosen when the game joins the engine. The files there now are drafts.
 
 Starting values, to be changed per game: block 0.92 of a cell wide, 0.2 high, corner 0.09; a cell that cannot be
-changed is lower (0.08); line radius 0.17; piece about 0.84 of a cell.
+changed is lower (0.08); line radius 0.17.
 
 Names: `icon`, `tray`, `open`, `fixed`, then what it is and which one, with hyphens: `region-3`, `peg-2`,
 `link-equal`, `love-red-solid`. Lines are `path-` and the sides they touch: `path-ns`, `path-ne`; one letter is an end.
@@ -129,7 +131,8 @@ Rules for pieces:
 - A board is put together from pieces, never one picture, so every board size works. Blocks and trays stretch
   as a `border-image` with 25% slices: the corners stay, the middle grows.
 - A line has one image per direction. Never turn or mirror an image, because the light would turn too.
-- Numbers and words stay text on top of a piece. Only game icons may contain a number or a question mark.
+- Numbers and words stay text on top of a piece, at most 60% of the cell high.
+  Only game icons may contain a number or a question mark.
 - Selected, hinted, wrong, and pressed are CSS, not separate images.
 - A meaning never depends on colour alone: add a mark, a shape, or a border.
 - A piece must be clear on the smallest cell of the game on a 360 px phone. If not, make it simpler.

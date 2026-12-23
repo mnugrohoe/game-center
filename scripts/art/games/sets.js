@@ -16,7 +16,7 @@ const SYMBOLS = {
 
 function card(name, ink, x, turn, z) {
   const mark = symbol(SYMBOLS[name], "solid", ink);
-  mark.scale.setScalar(1.4);
+  mark.scale.setScalar(1.1);
   const result = group(box(1.42, 1.85, 0.16, s.card, 0, 0, 0, 0.07), place(mark, 0, 0, 0.13));
   result.rotation.z = turn;
   return place(result, x, -Math.abs(x) * 0.16, z);
@@ -26,7 +26,7 @@ const symbols = {};
 for (const [name, points] of Object.entries(SYMBOLS))
   for (const color of ["red", "green", "purple"])
     for (const texture of ["outline", "striped", "solid"])
-      symbols[`${name}-${color}-${texture}`] = { size: 128, make: () => symbol(points, texture, s[color]) };
+      symbols[`${name}-${color}-${texture}`] = { size: 128, inCell: true, make: () => symbol(points, texture, s[color]) };
 
 export const pieces = {
   icon: icon(() => {

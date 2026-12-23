@@ -5,6 +5,8 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 const CANVAS = 1024;
 /** Board pieces are seen slightly from below, so their lower edge shows like the edge of a button. */
 const TILT = (18 * Math.PI) / 180;
+/** Free space between a piece and each side of its cell, as part of the cell. */
+const PADDING = 0.14;
 /** How far a point at height z moves up in a board image. */
 export const lift = (z) => z * Math.tan(TILT);
 
@@ -154,9 +156,33 @@ function crop(size) {
   return [source, left, top, w, h, (size - w * scale) / 2, (size - h * scale) / 2, w * scale, h * scale];
 }
 
-/** view "board": fixed place in the cell, seen from above. view "icon": tilted, cropped to the object. */
-export function render({ make, view = "board", span = 1, shadow = false, size = view === "icon" ? 256 : 192 }) {
-  const object = make();
+/** Centres a piece as the board camera sees it, and makes it smaller when it would come too close to the sides. */
+function fitInCell(object) {
+  object.updateMatrixWorld(true);
+  const seen = new T.Box2();
+  const point = new T.Vector3();
+  object.traverse(({ geometry, matrixWorld }) => {
+    const corners = geometry?.attributes.position;
+    for (let i = 0; i < (corners?.count ?? 0); i++) {
+      point.fromBufferAttribute(corners, i).applyMatrix4(matrixWorld);
+      seen.expandByPoint(new T.Vector2(point.x, point.y + lift(point.z)));
+    }
+  });
+  const size = seen.getSize(new T.Vector2());
+  const centre = seen.getCenter(new T.Vector2());
+  const result = group(object);
+  object.position.x -= centre.x;
+  object.position.y -= centre.y;
+  result.scale.setScalar(Math.min(1, (1 - 2 * PADDING) / Math.max(size.x, size.y)));
+  return result;
+}
+
+/**
+ * view "board": seen from above, one image per cell. `inCell`: a piece that lies inside the cell and keeps the padding.
+ * view "icon": tilted, cropped to the object.
+ */
+export function render({ make, inCell = false, view = "board", span = 1, shadow = false, size = view === "icon" ? 256 : 192 }) {
+  const object = inCell ? fitInCell(make()) : make();
   let camera = boardCamera(span);
   if (view === "icon") {
     object.position.sub(new T.Box3().setFromObject(object).getCenter(new T.Vector3()));

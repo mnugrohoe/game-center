@@ -1,5 +1,5 @@
 import { arc, ball, box, group, lift, mesh, place, plate, polygon, stroke } from "../kit.js";
-import { cross, disc, icon, onBoard, star } from "../parts.js";
+import { cross, disc, icon, inCell, overCell, star } from "../parts.js";
 
 const circle = (r) => arc(0, 0, r, 0, 354, 59);
 const flat = (points, holes) => (color) => plate(polygon(points, holes), 0.06, color, 0.02);
@@ -34,9 +34,9 @@ export const pieces = {
     return group(result);
   }),
   slot: { make: () => group(plate(polygon(circle(0.42)), 0.03, s.floor, 0.01), plate(polygon(circle(0.42), [circle(0.35)]), 0.08, s.rim, 0.02)) },
-  "pin-place": onBoard(() => disc(0.4, 0.3, s.place), { size: 64 }),
-  "pin-color": onBoard(() => plate(polygon(circle(0.4), [circle(0.2)]), 0.25, s.color, 0.06), { size: 64 }),
+  "pin-place": overCell(() => disc(0.4, 0.3, s.place), { size: 64 }),
+  "pin-color": overCell(() => plate(polygon(circle(0.4), [circle(0.2)]), 0.25, s.color, 0.06), { size: 64 }),
   ...Object.fromEntries(
-    s.pegs.map(([color, mark], i) => [`peg-${i + 1}`, onBoard(() => group(disc(0.42, 0.24, color), place(mark(s.ink), 0, -lift(0.24) / 2, 0.22)))]),
+    s.pegs.map(([color, mark], i) => [`peg-${i + 1}`, inCell(() => group(disc(0.42, 0.24, color), place(mark(s.ink), 0, -lift(0.24) / 2, 0.22)))]),
   ),
 };
