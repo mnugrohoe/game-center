@@ -14,41 +14,47 @@ import { rateMambo, type MamboLevelPuzzle, type Rating } from "./reason";
 
 const FILE = join(import.meta.dirname, "levels.json");
 
-interface Plan {
-  /**
-   * Wanted effort per level, 0 = easiest puzzle of the pool, 1 = hardest: waves, never a straight line.
-   * The boss is a bit easier than the level before it, because its time is limited.
-   */
-  curve: number[];
-  /** Board size per level: small boards teach, then come back now and then as a breather. */
-  size: number[];
-  /** Level numbers inside the chapter. */
-  bonus: number[];
-  boss: number;
+type Steps = [min: number, max: number];
+interface Wish {
+  size: number;
+  /** Steps that need counting, and steps that need a whole line. The rest is about neighbours; no level needs "what if". */
+  count: Steps;
+  line: Steps;
+  /** 0 = the lightest puzzle that fits, 1 = the heaviest. */
+  at: number;
+  kind?: "bonus" | "boss";
 }
 
-/** One plan per chapter. Chapters differ in length: add a plan of any length, then run the build. */
-const PLANS: Plan[] = [
-  {
-    curve: [
-      0, 0.05, 0.12, 0.08, 0.18, 0.26, 0.2, 0.32, 0.4, 0.3, 0.44, 0.52, 0.42, 0.58, 0.22, 0.6, 0.72, 0.64, 0.85, 0.7,
-    ],
-    size: [4, 4, 4, 4, 4, 6, 4, 6, 6, 4, 6, 6, 6, 6, 4, 6, 6, 6, 6, 6],
-    bonus: [15],
-    boss: 20,
-  },
+const wish = (size: number, count: Steps, line: Steps, at: number, kind?: Wish["kind"]): Wish => ({ size, count, line, at, kind });
+const NONE: Steps = [0, 0];
+const ANY: Steps = [0, 99];
+
+/** One plan per chapter, of any length. Levels are chosen by the thinking they need, not only by how long they are. */
+const PLANS: Wish[][] = [
+  [
+    // Neighbours only: pairs, sandwiches, and links.
+    wish(4, NONE, NONE, 0), wish(4, NONE, NONE, 0.3), wish(4, NONE, NONE, 0.6), wish(4, NONE, NONE, 0.9),
+    // Counting.
+    wish(4, [1, 1], NONE, 0.2), wish(6, [1, 2], NONE, 0.1), wish(4, [2, 4], NONE, 0.6), wish(6, [3, 4], NONE, 0.3), wish(6, [4, 7], NONE, 0.7),
+    // Looking at a whole line.
+    wish(6, ANY, [1, 1], 0), wish(6, ANY, [1, 1], 0.3), wish(6, ANY, [2, 2], 0.3), wish(6, ANY, [1, 1], 0.5), wish(6, ANY, [2, 3], 0.6),
+    wish(4, [1, 2], NONE, 0.4, "bonus"),
+    wish(6, ANY, [2, 2], 0.5), wish(6, ANY, [3, 3], 0.6), wish(6, ANY, [2, 2], 0.7), wish(6, ANY, [4, 6], 0.7), wish(6, ANY, [3, 3], 0.4, "boss"),
+  ],
 ];
-const POOL_PER_SHAPE = 60;
+const POOL_PER_SHAPE = 200;
 /** The boss gives this many times the estimated solving time. */
-const BOSS_TIME = 2.5;
+const BOSS_TIME = 1.75;
 
 /** Board size, filled cells, links. */
 function shapes(): [number, number, number][] {
   const out: [number, number, number][] = [];
-  for (const filled of [4, 5, 6, 7]) for (const links of [2, 3, 4]) out.push([4, filled, links]);
-  for (const filled of [8, 10, 12, 14, 16, 18, 20, 22]) for (const links of [4, 6, 8, 10]) out.push([6, filled, links]);
+  for (const filled of [3, 4, 5, 6, 7]) for (const links of [2, 3, 4]) out.push([4, filled, links]);
+  for (const filled of [6, 8, 10, 12, 14, 16, 18, 20, 22]) for (const links of [4, 6, 8, 10]) out.push([6, filled, links]);
   return out;
 }
+
+const within = (n: number, [min, max]: Steps): boolean => n >= min && n <= max;
 
 it.skipIf(!process.env.BUILD_LEVELS)("builds the next chapter", { timeout: 600_000 }, () => {
   const stored = JSON.parse(readFileSync(FILE, "utf8")) as StoredLevel[][];
@@ -56,7 +62,6 @@ it.skipIf(!process.env.BUILD_LEVELS)("builds the next chapter", { timeout: 600_0
   const released = stored.flat().length;
   const plan = PLANS[chapter];
   expect(plan, "add a plan for the next chapter first").toBeDefined();
-  expect(plan.size).toHaveLength(plan.curve.length);
 
   const pool: { puzzle: MamboLevelPuzzle; rating: Rating }[] = [];
   shapes().forEach(([gridSize, targetInitCount, targetLinksCount], shape) => {
@@ -70,22 +75,21 @@ it.skipIf(!process.env.BUILD_LEVELS)("builds the next chapter", { timeout: 600_0
     }
   });
   pool.sort((a, b) => a.rating.effort - b.rating.effort);
-  const low = Math.log(pool[0].rating.effort);
-  const high = Math.log(pool[Math.floor(pool.length * 0.98)].rating.effort);
 
-  const added = plan.curve.map((want, i): StoredLevel => {
-    const target = Math.exp(low + (high - low) * want);
-    const best = pool.filter((p) => p.puzzle.size === plan.size[i]).reduce((a, b) =>
-      Math.abs(b.rating.effort - target) < Math.abs(a.rating.effort - target) ? b : a,
+  const added = plan.map(({ size, count, line, at, kind = "normal" }, i): StoredLevel => {
+    const fits = pool.filter(
+      ({ puzzle, rating: { steps } }) =>
+        puzzle.size === size && steps.whatIf + steps.free === 0 && within(steps.count, count) && within(steps.line, line),
     );
+    expect(fits.length, `puzzles for level ${i + 1}`).toBeGreaterThan(5);
+    const best = fits[Math.round((fits.length - 1) * at)];
     pool.splice(pool.indexOf(best), 1); // never the same puzzle twice
     const n = released + i + 1;
-    const kind = i + 1 === plan.boss ? "boss" : plan.bonus.includes(i + 1) ? "bonus" : "normal";
     const { par, effort } = best.rating;
     return {
       id: `mambo-${String(n).padStart(3, "0")}`,
       kind,
-      ...(kind === "boss" && { timeLimit: Math.ceil((par * BOSS_TIME) / 30) * 30 }),
+      ...(kind === "boss" && { timeLimit: Math.ceil((par * BOSS_TIME) / 10) * 10 }),
       par,
       effort,
       ...encodePuzzle(best.puzzle),

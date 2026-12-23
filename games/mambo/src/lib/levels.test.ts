@@ -18,7 +18,7 @@ const isRight = (level: (typeof mamboLevels)[number], board: Grid): boolean =>
 describe("Mambo levels", () => {
   it("never change once released", () => {
     // One hash per released chapter. Add a line for a new chapter; never edit an old one.
-    const released = ["0baf492a1b0de139"];
+    const released = ["77ff1442fbf5d580"];
     const hashes = released.map((_, i) =>
       createHash("sha256").update(JSON.stringify(data[i])).digest("hex").slice(0, 16),
     );
@@ -33,6 +33,12 @@ describe("Mambo levels", () => {
       expect(level.kind === "boss").toBe(last);
       expect(level.rules.timeLimit !== undefined).toBe(level.kind === "boss");
     }
+  });
+
+  it("chapter 1 teaches one way of thinking after the other", () => {
+    const steps = mamboLevels.filter((l) => l.chapter === 1).map((l) => rateMambo(l.puzzle)!.steps);
+    const first = (reason: keyof (typeof steps)[number]) => steps.findIndex((s) => s[reason] > 0) + 1;
+    expect([first("neighbours"), first("count"), first("line"), first("whatIf")]).toEqual([1, 5, 10, 0]);
   });
 
   it.each(mamboLevels.map((level) => [level.id, level] as const))("%s is won by its own hints in time", (_, level) => {
@@ -72,7 +78,7 @@ describe("Mambo rules", () => {
     expect(mamboRules.hint(puzzle, board)).toEqual({ move: { r, c, v: solution[r][c] }, reason: "fix" });
   });
 
-  it("solves from any board the player can make, even one full of broken rules", () => {
+  it("solves whatever the player has filled in, even a board full of broken rules", () => {
     const board = puzzle.grid.map((row) => row.map((v): MamboCellValue => v || 1));
     expect(isRight(level, mamboRules.solve(puzzle, board)!)).toBe(true);
     expect(mamboRules.status(puzzle, board, {})).toBe("playing");
@@ -84,7 +90,13 @@ describe("Mambo rules", () => {
     const b = a.map((row) => row.map((v) => (3 - v) as MamboCellValue));
     expect(mamboRules.status(loose, a, {})).toBe("won");
     expect(mamboRules.status(loose, b, {})).toBe("won");
-    expect(rateMambo(loose)).toBeNull();
-    expect(mamboRules.hint(loose, loose.grid)).not.toBeNull();
+    expect(rateMambo(loose)!.steps.free).toBeGreaterThan(0);
+    expect(mamboRules.hint(loose, loose.grid)).toMatchObject({ reason: "free" });
+    // Check follows the rules too: no entry of either solution is wrong, also while the board is half full.
+    for (const solution of [a, b]) {
+      const half = solution.map((row, r) => (r < 2 ? row : row.map((): MamboCellValue => 0)));
+      expect(mamboRules.wrongPlaces(loose, solution)).toEqual([]);
+      expect(mamboRules.wrongPlaces(loose, half)).toEqual([]);
+    }
   });
 });

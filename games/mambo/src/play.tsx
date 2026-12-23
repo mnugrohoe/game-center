@@ -27,6 +27,7 @@ const mambo: PlayableGame<MamboLevelPuzzle, Grid, MamboMove> = {
         count: "One symbol is used up in this line.",
         line: "This line allows only one symbol here.",
         whatIf: "The other symbol leads to a dead end.",
+        free: "More than one way works here. This is one of them.",
       },
     },
   },

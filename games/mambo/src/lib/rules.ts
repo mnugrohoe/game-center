@@ -47,5 +47,5 @@ export const mamboRules: GameRules<MamboLevelPuzzle, Grid, MamboMove> = {
     return step && { move: { r: step.r, c: step.c, v: step.v }, reason: step.reason };
   },
 
-  solve: (puzzle, board) => completeGrid(puzzle, keepPossible(puzzle, board).kept),
+  solve: (puzzle) => completeGrid(puzzle, puzzle.grid),
 };

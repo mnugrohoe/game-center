@@ -14,7 +14,8 @@ export interface MamboLevelPuzzle {
   constraints: MamboConstraint[];
 }
 
-export type Reason = "neighbours" | "count" | "line" | "whatIf";
+/** "free": several solutions are left and any of them is right. */
+export type Reason = "neighbours" | "count" | "line" | "whatIf" | "free";
 export interface Step {
   r: number;
   c: number;
@@ -31,6 +32,7 @@ const COST: Record<Reason, { effort: number; seconds: number }> = {
   count: { effort: 2, seconds: 3 },
   line: { effort: 4, seconds: 7 },
   whatIf: { effort: 10, seconds: 18 },
+  free: { effort: 10, seconds: 18 },
 };
 
 const other = (v: MamboCellValue): MamboCellValue => (v === 1 ? 2 : 1);
@@ -221,40 +223,44 @@ export function keepPossible(puzzle: MamboLevelPuzzle, board: Grid): { kept: Gri
 export function nextStep(puzzle: MamboLevelPuzzle, board: Grid): (Step & { reason: Reason }) | null {
   const found = findSteps(puzzle, linesOf(puzzle), board);
   if (found) return { ...found.steps[0], reason: found.reason };
-  // Several solutions are left: any of them is right.
   const done = completeGrid(puzzle, board);
   const r = board.findIndex((row) => row.includes(0));
   if (!done || r < 0) return null;
   const c = board[r].indexOf(0);
-  return { r, c, v: done[r][c], reason: "whatIf" };
+  return { r, c, v: done[r][c], reason: "free" };
 }
 
 export interface Rating {
   effort: number;
   /** Estimated solving time in seconds. */
   par: number;
-  hardest: Reason;
+  /** How many steps need each way of thinking. */
+  steps: Record<Reason, number>;
 }
 
-/** Null when the puzzle cannot be solved by reasoning alone, so also when it has several solutions. */
+/** Null when the puzzle has no solution. */
 export function rateMambo(puzzle: MamboLevelPuzzle): Rating | null {
   const lines = linesOf(puzzle);
   const grid = copyGrid(puzzle.grid);
   if (isBroken(lines, grid, puzzle.size)) return null;
   let effort = 0;
   let seconds = 5;
-  let hardest: Reason = "neighbours";
+  const steps: Record<Reason, number> = { neighbours: 0, count: 0, line: 0, whatIf: 0, free: 0 };
   while (grid.some((row) => row.includes(0))) {
-    const found = findSteps(puzzle, lines, grid);
-    if (!found) return null;
+    let found = findSteps(puzzle, lines, grid);
+    if (!found) {
+      const step = nextStep(puzzle, grid);
+      if (!step) return null;
+      found = { reason: step.reason, steps: [step] };
+    }
     const { effort: cost, seconds: time } = COST[found.reason];
     // Fewer places to go on means a longer search for the next step.
     const search = 1 + 1 / found.steps.length;
     effort += cost * search;
     seconds += time * search;
-    if (cost > COST[hardest].effort) hardest = found.reason;
+    steps[found.reason]++;
     const { r, c, v } = found.steps[0];
     grid[r][c] = v;
   }
-  return { effort: Math.round(effort * 10) / 10, par: Math.round(seconds), hardest };
+  return { effort: Math.round(effort * 10) / 10, par: Math.round(seconds), steps };
 }

@@ -8,7 +8,8 @@ What we build and why is in [PRD.md](PRD.md); where the code goes is in [ARCHITE
 - **One engine, many games.** The engine owns the clock, undo, levels, score, tools, coins, and saving.
   A game only supplies its rules, its board component, and its level catalogue.
 - **Following the rules is winning.** A puzzle may have several solutions; every one of them wins.
-  Nothing compares the player's board with a stored solution.
+  Check follows the rules as well: an entry is wrong only when the rules can no longer be met with it. Nothing compares
+  the player's board with one stored solution. Auto-solve shows one finished board.
 - **Each game may have its own generator.** Only the shape of the resulting level is shared.
 - **Players get a level map, developers get a sandbox.** Seeds, parameters, tiers, and free
   generation exist only in the sandbox.
@@ -166,6 +167,21 @@ length. The usual order:
 | last level | boss: a special rule, such as a time limit |
 
 The next chapter starts easier than the boss before it.
+
+A level is chosen by the thinking it needs, not only by its length: a chapter brings in one new way of thinking at a time.
+A puzzle does not need to have only one solution. The boss gives 1.75 times the
+estimated solving time.
+
+Mambo, from light to heavy:
+
+| Thinking | Example | First in chapter 1 |
+|---|---|---|
+| neighbours | two suns side by side: a moon follows | level 1 |
+| count | the line has all its suns: the rest are moons | level 5 |
+| whole line | every possible filling has the same symbol here | level 10 |
+| what if | the other symbol leads to a dead end | later chapters |
+
+Two equal rows are allowed in Mambo, so there are only three rules to learn.
 
 ### Rules per level
 

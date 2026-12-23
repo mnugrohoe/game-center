@@ -54,6 +54,6 @@ export interface GameRules<P, B, M> {
   wrongPlaces(puzzle: P, board: B): string[];
   /** One correct step from this board; it corrects a wrong place first. */
   hint(puzzle: P, board: B): Hint<M> | null;
-  /** A finished board that keeps as much of the player's work as possible. */
+  /** The finished board. */
   solve(puzzle: P, board: B): B | null;
 }
