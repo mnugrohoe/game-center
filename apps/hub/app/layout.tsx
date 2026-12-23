@@ -4,7 +4,7 @@ import { fontVariables } from "@/lib/fonts";
 
 export const metadata: Metadata = {
   title:       "Game Center",
-  description: "Puzzle games — Kings, Mambo, and more.",
+  description: "Logic puzzles at your own pace: Mambo, Kings, Shikaku, Sets, Arukone, and Tower.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -5,15 +5,14 @@ import TowerLogo from "./components/Logo";
 export const meta: GameMetadata = {
   id: "tower",
   name: "Tower",
-  description:
-    "Pecahkan misteri susunan menara warna dengan menganalisis petunjuk akurasi posisi dan warna di setiap percobaan.",
+  description: "Find the hidden order of colours from the clues.",
   version: pkg.version,
   tags: ["puzzle", "logic", "deduction", "color-matching", "mastermind"],
   icon: TowerLogo,
   rules: [
-    "Tebak urutan kombinasi warna menara yang benar di setiap baris percobaan.",
-    "Perhatikan indikator bantuan: 'Valid Position' menunjukkan jumlah warna yang sudah benar di posisi yang tepat.",
-    "Perhatikan indikator bantuan: 'Valid Color' menunjukkan jumlah warna yang benar tetapi posisinya masih salah.",
-    "Gunakan logika eliminasi dari feedback tersebut untuk menemukan urutan yang sempurna sebelum kesempatan habis.",
+    "Guess the order of the colours.",
+    "Valid Position: how many colours are in the right place.",
+    "Valid Color: how many colours are right but in the wrong place.",
+    "Find the order before your guesses run out.",
   ],
 };

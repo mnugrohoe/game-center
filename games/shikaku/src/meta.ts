@@ -5,15 +5,14 @@ import ShikakuLogo from "./components/Logo";
 export const meta: GameMetadata = {
   id: "shikaku",
   name: "Shikaku",
-  description:
-    "Bagi seluruh papan (grid) menjadi beberapa area persegi atau persegi panjang. Setiap area harus berisi tepat satu angka yang menunjukkan total luas dari area tersebut.",
+  description: "Divide the grid into rectangles that match their numbers.",
   version: pkg.version,
   tags: ["puzzle", "logic", "grid-based", "nikoli", "math"],
   icon: ShikakuLogo,
 
   rules: [
-    "Setiap kotak/persegi panjang hanya boleh berisi SATU angka.",
-    "Jumlah total kotak kecil di dalam area harus SAMA dengan angka yang ada di dalamnya.",
-    "Seluruh papan grid harus tertutup sempurna oleh area-area tersebut tanpa ada yang tumpang tindih.",
+    "Every rectangle holds exactly one number.",
+    "The number is how many cells the rectangle has.",
+    "The rectangles cover the whole grid and never overlap.",
   ],
 };

@@ -7,6 +7,7 @@ import { isOpen, isWon, resultOf, walletOf, type Level, type SaveData } from "@g
 import { cn } from "../cn";
 import { localize, text } from "./i18n";
 import type { PlayableGame } from "./definition";
+import { SaveWarning } from "./SaveWarning";
 import { useSave } from "./store";
 import { TOOL_ICONS, ToolCount } from "./tools";
 
@@ -31,13 +32,25 @@ function pathOf(levels: readonly Level<unknown>[], height: number): string {
   return d;
 }
 
-export function Stars({ count, className }: { count: number; className?: string }) {
+/** Small stars in the night half of the map: always the same places, never moving. */
+function skyOf(height: number): string {
+  const count = Math.round(height / 45);
+  return Array.from({ length: count }, (_, i) => {
+    const x = (i * 75.49) % 100;
+    const y = height - ((i * 0.5698) % 1) * height * 0.6;
+    return `M ${x.toFixed(1)} ${y.toFixed(1)} h 0`;
+  }).join(" ");
+}
+
+/** `animated`: the stars pop in one by one, after the sunrise. */
+export function Stars({ count, className, animated = false }: { count: number; className?: string; animated?: boolean }) {
   return (
     <span className="flex justify-center gap-0.5" aria-hidden>
       {[1, 2, 3].map((n) => (
         <Star
           key={n}
-          className={cn("size-3.5", n <= count ? "fill-sunlight text-sunlight" : "fill-night/60 text-haze/50", className)}
+          className={cn("size-3.5", n <= count ? "fill-sunlight text-sunlight" : "fill-night/60 text-haze/50", animated && "animate-star", className)}
+          style={animated ? { animationDelay: `${1500 + n * 200}ms` } : undefined}
         />
       ))}
     </span>
@@ -55,10 +68,10 @@ function LevelNode({ level, save, href, current }: { level: Level<unknown>; save
   const circle = (
     <span
       className={cn(
-        "flex items-center justify-center rounded-full border-2 text-lg font-bold",
+        "flex items-center justify-center rounded-full border-2 font-title text-xl font-semibold",
         special ? "size-16" : "size-13",
-        won && "border-sunlight bg-dusk text-mist",
-        current && "border-mist bg-sunlight text-night shadow-lg shadow-sunlight/40",
+        won && "border-sunlight bg-dusk text-mist shadow-press-dark",
+        current && "border-mist bg-sunlight text-night shadow-press",
         !open && "border-haze/50 bg-night text-haze",
       )}
     >
@@ -85,7 +98,7 @@ function LevelNode({ level, save, href, current }: { level: Level<unknown>; save
   );
   const shared = "flex flex-col items-center gap-1 rounded-2xl p-1";
   return open ? (
-    <Link href={href} aria-label={label} aria-current={current ? "step" : undefined} className={cn(shared, "play-focus transition-transform hover:scale-105")}>
+    <Link href={href} aria-label={label} aria-current={current ? "step" : undefined} className={cn(shared, "play-focus transition-transform hover:scale-105 active:scale-95")}>
       {body}
     </Link>
   ) : (
@@ -112,12 +125,13 @@ export function LevelMap<P, B, M>({ game }: { game: PlayableGame<P, B, M> }) {
 
   return (
     <div className="play-screen min-h-dvh bg-night">
+      <SaveWarning />
       <header className="sticky top-0 z-20 border-b border-haze/15 bg-night">
         <div className="mx-auto flex max-w-md items-center gap-2 px-2 py-2">
-          <Link href="/games" aria-label={text.games} className="play-icon-button">
+          <Link href="/" aria-label={text.games} className="play-icon-button">
             <ChevronLeft className="size-6" aria-hidden />
           </Link>
-          <h1 className="flex-1 text-xl font-bold">{game.name}</h1>
+          <h1 className="flex-1 font-title text-2xl font-semibold">{game.name}</h1>
           {wallet && (
             <p className="flex items-center gap-3 pr-2 font-semibold tabular-nums">
               <span className="flex items-center gap-1" title={text.starsOf(starCount, levels.length * 3)}>
@@ -150,6 +164,13 @@ export function LevelMap<P, B, M>({ game }: { game: PlayableGame<P, B, M> }) {
           </p>
           <svg className="absolute inset-0 size-full" viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" aria-hidden>
             <path
+              d={skyOf(height)}
+              className="fill-none stroke-mist/60"
+              strokeWidth={3}
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+            />
+            <path
               d={pathOf(levels, height)}
               className="fill-none stroke-mist/35"
               strokeWidth={6}
@@ -163,7 +184,7 @@ export function LevelMap<P, B, M>({ game }: { game: PlayableGame<P, B, M> }) {
             .map((first) => (
               <h2
                 key={first.chapter}
-                className="absolute inset-x-0 text-center text-sm font-semibold text-mist"
+                className="absolute inset-x-0 text-center font-title text-lg font-medium text-mist"
                 style={{ bottom: upOf(first) - 80 }}
               >
                 {text.chapter(first.chapter, chapters[first.chapter - 1])}

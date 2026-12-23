@@ -39,7 +39,7 @@ function Link({ link, size, broken }: { link: MamboConstraint; size: number; bro
 }
 
 /** The player's board. A tap goes empty, sun, moon, empty. */
-export function PlayBoard({ puzzle, board, onMove, wrong, hinted }: BoardProps<MamboLevelPuzzle, Grid, MamboMove>) {
+export function PlayBoard({ puzzle, board, onMove, wrong, hinted, won }: BoardProps<MamboLevelPuzzle, Grid, MamboMove>) {
   const { size, grid, constraints } = puzzle;
   const errors = validateMamboBoard(board, constraints, size);
   const isBroken = ({ r1, c1, r2, c2, type }: MamboConstraint): boolean => {
@@ -72,12 +72,17 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hinted }: BoardProps<M
                 aria-label={label.filter(Boolean).join(", ")}
                 aria-disabled={given}
                 onClick={() => !given && onMove({ r, c, v: ((value + 1) % 3) as MamboCellValue })}
-                className="group play-focus aspect-square touch-manipulation rounded-2xl p-1"
+                className={cn(
+                  "group play-focus aspect-square touch-manipulation rounded-2xl p-1",
+                  given && "cursor-default",
+                  won && "animate-hop",
+                )}
+                style={won ? { animationDelay: `${(r + c) * 40}ms` } : undefined}
               >
                 <span
                   className={cn(
-                    "flex size-full items-center justify-center rounded-xl border-2 border-transparent transition-colors",
-                    given ? "bg-night/70" : "bg-mist/15 group-hover:bg-mist/25",
+                    "flex size-full items-center justify-center rounded-xl border-2 border-transparent transition",
+                    given ? "bg-night/70" : "bg-mist/15 group-hover:bg-mist/25 group-active:scale-90",
                     hinted === place && "border-moonlight",
                     // The delay lets a tap pass through "sun" on the way to "moon".
                     error && "border-red-400 delay-500",
@@ -86,8 +91,9 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hinted }: BoardProps<M
                 >
                   {value !== 0 && (
                     <Icon
+                      key={value}
                       aria-hidden
-                      className={cn("size-3/5 fill-current", value === 1 ? "text-sunlight" : "text-moonlight")}
+                      className={cn("size-3/5 fill-current", !given && "animate-pop", value === 1 ? "text-sunlight" : "text-moonlight")}
                     />
                   )}
                 </span>

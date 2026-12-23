@@ -104,7 +104,7 @@ export default function GameShell({
             borderRight: `1px solid ${T.border}`,
             flexShrink: 0,
           }}
-          href="/games"
+          href="/"
         >
           {logoIcon}
           <h1
@@ -230,7 +230,7 @@ export default function GameShell({
       <PanelColumn borderRight>{leftPanel}</PanelColumn>
 
       {/* ── CENTER ───────────────────────────────────────────────────────── */}
-      <div
+      <main
         id="game-container"
         className="grid place-items-center relative"
         style={{
@@ -244,7 +244,7 @@ export default function GameShell({
           onNext={onNext}
         />
         {centerPanel}
-      </div>
+      </main>
 
       {/* ── RIGHT PANEL ──────────────────────────────────────────────────── */}
       <PanelColumn borderLeft>{rightPanel}</PanelColumn>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useState, useSyncExternalStore, type Dispatch, type SetStateAction } from "react";
 import {
   DiffTier,
   GeneratorMode,
@@ -9,6 +9,11 @@ import {
 } from "../types";
 import { getRandomSeed, levelToTierIdx } from "@game-center/puzzle-core";
 import { SolverStatus } from "../components/ui/primitive";
+
+// The server cannot know the random first seed, so it renders 0 and the browser fills it in.
+const neverChanges = () => () => {};
+let firstClientSeed: number | null = null;
+const clientSeed = (): number => (firstClientSeed ??= getRandomSeed());
 
 // ---------------------------------------------------------------------------
 // Types
@@ -149,7 +154,12 @@ export default function useGenerator(): UseGeneratorReturn {
   const [mode, setMode] = useState<GeneratorMode>("Difficulty");
   const [tierIdx, setTierIdx] = useState<number>(0);
   const [level, setLevel] = useState<number>(1);
-  const [seed, setSeed] = useState<number>(getRandomSeed);
+  const firstSeed = useSyncExternalStore(neverChanges, clientSeed, () => 0);
+  const [pickedSeed, setPickedSeed] = useState<number | null>(null);
+  const seed = pickedSeed ?? firstSeed;
+  const setSeed = useCallback<Dispatch<SetStateAction<number>>>((next) => {
+    setPickedSeed((prev) => (typeof next === "function" ? next(prev ?? clientSeed()) : next));
+  }, []);
   const [puzzleMode, setPuzzleMode] = useState<ToolSelectionMode>("Generator");
 
   // ------------------------------------------------------------------
@@ -239,7 +249,7 @@ export default function useGenerator(): UseGeneratorReturn {
         onError?.("error");
       }
     },
-    [mode, level, tierIdx, seed],
+    [mode, level, tierIdx, seed, setSeed],
   );
 
   const isSolver = puzzleMode === "Solver";

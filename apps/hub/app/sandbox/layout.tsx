@@ -1,22 +1,13 @@
-"use client";
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import { Gate } from "./Gate";
 
-import { useSyncExternalStore, type ReactNode } from "react";
-import Link from "next/link";
-import { isSandboxOpen } from "@/lib/cheat";
-
-const never = () => () => {};
+export const metadata: Metadata = {
+  title: { default: "Sandbox", template: "%s | Sandbox" },
+  robots: { index: false },
+};
 
 /** Developer tools. Nothing below this folder may touch a player's progress. */
 export default function SandboxLayout({ children }: { children: ReactNode }) {
-  const open = useSyncExternalStore(never, isSandboxOpen, () => null);
-  if (open === null) return null;
-  if (open) return children;
-  return (
-    <main className="play-screen flex min-h-dvh flex-col items-center justify-center gap-4 bg-night p-6 text-center">
-      <h1 className="text-2xl font-bold">Nothing here</h1>
-      <Link href="/" className="play-button">
-        Back to games
-      </Link>
-    </main>
-  );
+  return <Gate>{children}</Gate>;
 }

@@ -15,6 +15,7 @@
 
 ## Code
 - One package per game. Games never import each other. Business rules are pure functions and are tested.
+- UI work: `docs/DESIGN.md` ("Look") gives the direction; the antislop skills in `.agents/skills` are the filter.
 - Shared code: check `packages/puzzle-core/README.md` and `packages/ui/README.md` before writing a helper.
 - Tailwind: use named utilities, avoid `-[...]` values when a name exists; merge classes with `cn()`.
 

@@ -13,6 +13,25 @@ What we build and why is in [PRD.md](PRD.md); where the code goes is in [ARCHITE
 - **Players get a level map, developers get a sandbox.** Seeds, parameters, tiers, and free
   generation exist only in the sandbox.
 
+## Look
+
+**Fun and relaxing.** A quiet night that turns into a sunrise as the player gets on. Decided with the owner on 2026-12-23.
+Dials (antislop): ENERGY 2, RHYTHM 2, MOTION 2. Playful, never loud: nothing blinks, loops, or hurries the player.
+
+| Choice | Reason |
+|---|---|
+| Dark violet night as the only theme | calm for the eyes, and the sunrise needs a night |
+| Night, dusk, and dawn; sunlight yellow as the accent | one story in every game. Yellow means "go here" or "you earned this" |
+| One soft colour per game | games are told apart at a glance; used on the game's card only |
+| Fredoka for titles, Nunito for the rest | round letters feel friendly; Nunito stays readable when small |
+| Solid lower edge on buttons, which sink when pressed | they feel like pieces of a toy |
+| Hills and the sun | the motif: home, and the win dialog. More stars, higher sun |
+
+- Motion answers the player: a symbol pops in, the board hops once on a win, then the sun rises. Off when the
+  device asks for less motion.
+- Colours and motion are tokens in `packages/ui/src/styles.css`. Text has a contrast of at least 4.5:1.
+- The old screens keep their look until their game joins the engine.
+
 ## Levels
 
 - A winding level map per game, in chapters. Chapters differ in length; no code may assume a
@@ -106,7 +125,6 @@ One JSON object in the browser, `game-center:save`, version 1 (`packages/puzzle-
 | Route | Screen |
 |---|---|
 | `/` | home; the cheat code works here |
-| `/games` | all games |
 | `/games/<id>` | level map, or the old screen of a game not yet on the engine |
 | `/games/<id>/<level>` | play one level; a locked level says so |
 | `/sandbox` | developer tools |

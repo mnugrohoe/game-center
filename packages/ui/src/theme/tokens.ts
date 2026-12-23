@@ -45,7 +45,7 @@ export const tokens = {
   },
 
   font: {
-    display: "'Cinzel Decorative', serif",
+    display: "var(--font-cinzel), serif",
     ui:      "'Cinzel', serif",
     mono:    "'Space Mono', monospace",
   },

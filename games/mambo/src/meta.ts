@@ -5,8 +5,7 @@ import MamboLogo from "./components/MamboLogo";
 export const meta: GameMetadata = {
   id: "mambo",
   name: "Mambo",
-  description:
-    "Fill the grid with as many suns as moons in every line, never three in a row.",
+  description: "As many suns as moons in every line. Never three in a row.",
   version: pkg.version,
   tags: [
     "puzzle",

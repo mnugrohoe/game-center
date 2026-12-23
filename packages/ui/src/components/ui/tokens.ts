@@ -58,7 +58,7 @@ export const T: TType = {
   radius2: 12,
 
   // ── Typography ────────────────────────────────────────────────────────────
-  font: "var(--font-jetbrains-mono), var(--font-geist-mono), monospace",
+  font: "var(--font-jetbrains-mono), monospace",
 };
 
 export const getInterpolatedHexColor = (

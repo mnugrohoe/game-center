@@ -34,9 +34,9 @@
   --color-err-rim: rgba(200,70,70,0.4);
 
   /* Typography */
-  --font-display: "Cinzel Decorative", serif;
-  --font-ui:      "Cinzel", serif;
-  --font-mono:    "Space Mono", monospace;
+  --font-display: var(--font-cinzel), serif;
+  --font-ui:      var(--font-cinzel), serif;
+  --font-mono:    var(--font-space-mono), monospace;
 
   /* Shape */
   --radius-xs: 2px;
@@ -87,16 +87,68 @@
   --radius-lg:         var(--radius-lg);
 }
 
-/* ── Player screens: from night to sunrise ─────────────────── */
+/* Player screens: from night to sunrise. Reasons in docs/DESIGN.md, "Look". */
 @theme inline {
   --color-night:     #14122b;
   --color-dusk:      #3a2c63;
   --color-dawn:      #f0957a;
   --color-sunlight:  #ffc54a;
+  --color-amber-edge: #b9741a;
   --color-moonlight: #9ccbff;
   --color-mist:      #f4effc;
   --color-haze:      #c0b5e0;
-  --font-play:       var(--font-geist-sans), system-ui, sans-serif;
+  --font-play:       var(--font-nunito), system-ui, sans-serif;
+  --font-title:      var(--font-fredoka), system-ui, sans-serif;
+
+  /* One accent per game. */
+  --color-game-mambo:   #ffc54a;
+  --color-game-kings:   #f7a8c4;
+  --color-game-shikaku: #8fe0c2;
+  --color-game-sets:    #c9a7ff;
+  --color-game-arukone: #ffa78a;
+  --color-game-tower:   #9ccbff;
+
+  /* A solid lower edge: buttons look like pieces you can press. */
+  --shadow-press:      0 4px 0 var(--color-amber-edge);
+  --shadow-press-dark: 0 4px 0 #0b0a1c;
+
+  --animate-pop:    pop 220ms ease-out;
+  --animate-hop:    hop 450ms ease-out backwards;
+  --animate-star:   pop 350ms ease-out backwards;
+  --animate-appear: appear 350ms ease-out backwards;
+  --animate-sunrise: sunrise 1000ms ease-out 850ms backwards;
+
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.4); }
+    70%  { opacity: 1; transform: scale(1.15); }
+  }
+  @keyframes hop {
+    40% { transform: translateY(-22%); }
+  }
+  @keyframes appear {
+    from { opacity: 0; transform: translateY(12px); }
+  }
+  @keyframes sunrise {
+    from { transform: translateY(110%); }
+  }
+}
+
+@layer base {
+  button:not(:disabled),
+  summary,
+  select { cursor: pointer; }
+  :disabled { cursor: not-allowed; }
+  h1, h2, h3 { text-wrap: balance; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after, ::backdrop {
+      animation-duration: 1ms !important;
+      animation-delay: 0s !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+      transition-delay: 0s !important;
+    }
+  }
 }
 
 @utility play-focus {
@@ -105,9 +157,9 @@
 
 /* ── Base ─────────────────────────────────────────────────── */
 body {
-  background: var(--color-bg);
+  background: var(--color-night, #14122b);
   color: var(--color-text-primary);
-  font-family: var(--font-mono);
+  font-family: var(--font-nunito), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -168,15 +220,16 @@ input[type="number"] { -moz-appearance: textfield; }
     @apply font-play text-mist;
   }
   .play-icon-button {
-    @apply play-focus flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full
-           text-mist hover:bg-mist/10 disabled:cursor-default disabled:opacity-35;
+    @apply play-focus flex size-11 shrink-0 items-center justify-center rounded-full
+           text-mist transition active:scale-90 hover:bg-mist/10 disabled:opacity-35;
   }
   .play-button {
-    @apply play-focus flex min-h-12 cursor-pointer items-center justify-center rounded-full
-           bg-sunlight px-6 font-bold text-night hover:bg-sunlight/90;
+    @apply play-focus flex min-h-12 items-center justify-center rounded-2xl bg-sunlight px-6
+           font-title text-lg font-semibold text-night shadow-press transition
+           hover:brightness-105 active:translate-y-1 active:shadow-none;
   }
   .play-button-quiet {
-    @apply play-focus flex min-h-11 cursor-pointer items-center justify-center rounded-full
+    @apply play-focus flex min-h-11 items-center justify-center rounded-full
            px-6 font-semibold text-haze hover:bg-mist/10;
   }
 

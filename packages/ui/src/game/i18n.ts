@@ -32,6 +32,7 @@ const messages = {
     pause: "Pause",
     help: "How to play",
     gotIt: "Play",
+    notSaved: "Your progress is not being saved. Storage is blocked or full.",
     paused: "Paused",
     resume: "Continue",
     won: "Level complete",

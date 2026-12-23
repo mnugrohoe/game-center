@@ -10,6 +10,7 @@ export interface BoardProps<P, B, M> {
   wrong: ReadonlySet<string>;
   /** The place the last hint filled in. */
   hinted: string | null;
+  won: boolean;
 }
 
 /** Everything the player screens need from a game. */

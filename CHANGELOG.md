@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.5.0 · 2026-12-23
+
+### Added
+- One look for all player screens, "fun and relaxing": described in `docs/DESIGN.md`, "Look".
+- New home page with all six games and a button that continues where the player stopped.
+- Winning a level lets the board hop and the sun rise. Off when the device asks for less motion.
+- A warning when progress cannot be saved.
+- antislop skills in `.agents/skills` and the first audit in `anti-slop/`.
+
+### Changed
+- `/games` leads to the home page. Game descriptions and rules are in short English.
+- Two fonts on player screens instead of six.
+
+### Fixed
+- Error on opening Kings, Shikaku, Sets, Arukone, and Tower: the first random seed differed between server and browser.
+- Hand cursor on boards, a `main` landmark on every page, and titles for the sandbox pages.
+
 ## 0.4.0 · 2026-12-23
 
 ### Added

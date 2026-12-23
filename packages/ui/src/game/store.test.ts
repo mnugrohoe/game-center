@@ -33,9 +33,24 @@ describe("save store", () => {
     expect(Object.keys(store.get()!.levels)).toEqual(["a", "b"]);
   });
 
+  it("tells when a save fails and when saving works again", async () => {
+    let full = true;
+    const { store } = setup(emptySave(), {
+      save: () => (full ? Promise.reject(new Error("full")) : Promise.resolve()),
+    });
+    await loaded(store);
+    expect(store.hasFailed()).toBe(false);
+    store.update((save) => recordPlay(save, "a"));
+    await vi.waitFor(() => expect(store.hasFailed()).toBe(true));
+    full = false;
+    store.update((save) => recordPlay(save, "a"));
+    await vi.waitFor(() => expect(store.hasFailed()).toBe(false));
+  });
+
   it("still works when storage is blocked", async () => {
     const { store } = setup(null, { load: () => Promise.reject(new Error("blocked")) });
     await loaded(store);
     expect(store.get()).toEqual(emptySave());
+    expect(store.hasFailed()).toBe(true);
   });
 });

@@ -12,7 +12,9 @@ import type { PlayableGame } from "./definition";
 import { localize, text } from "./i18n";
 import { Stars } from "./LevelMap";
 import { Modal } from "./Modal";
+import { SaveWarning } from "./SaveWarning";
 import { saveStore, useSave } from "./store";
+import { Sunrise } from "./Sunrise";
 import { TOOL_ICONS } from "./tools";
 import { uniqueId, useSession } from "./useSession";
 
@@ -103,11 +105,12 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
 
   return (
     <div className="play-screen flex min-h-dvh flex-col bg-linear-to-t from-night to-dusk">
+      <SaveWarning />
       <header className="mx-auto flex w-full max-w-md items-center gap-1 px-2 pt-2">
         <Link href={mapHref} aria-label={text.map} title={text.map} className="play-icon-button">
           <ChevronLeft className="size-6" aria-hidden />
         </Link>
-        <h1 className="flex-1 text-lg font-bold">{text.level(level.n)}</h1>
+        <h1 className="flex-1 font-title text-xl font-semibold">{text.level(level.n)}</h1>
         <span className="flex items-center gap-1 px-2 font-semibold tabular-nums">
           <Coins className="size-4 text-sunlight" aria-hidden />
           <span aria-label={text.coins(wallet.coins)}>{wallet.coins}</span>
@@ -140,7 +143,7 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
         </dl>
 
         <div className={cn(phase === "paused" && "invisible")}>
-          <game.Board puzzle={level.puzzle} board={session.board} onMove={onMove} wrong={wrong} hinted={hinted} />
+          <game.Board puzzle={level.puzzle} board={session.board} onMove={onMove} wrong={wrong} hinted={hinted} won={phase === "won"} />
         </div>
 
         <p role="status" className="min-h-12 text-center text-haze">
@@ -168,7 +171,7 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
               onClick={() => pressTool(tool)}
               disabled={!canUse(session, level, tool)}
               aria-label={text.toolLeft(text.tools[tool].name, wallet.tools[tool])}
-              className="play-focus relative flex flex-col items-center gap-1 rounded-2xl bg-mist/10 px-1 py-3 text-xs font-medium hover:bg-mist/15 disabled:opacity-40"
+              className="play-focus relative flex flex-col items-center gap-1 rounded-2xl bg-dusk px-1 py-3 text-xs font-bold shadow-press-dark transition hover:brightness-110 active:translate-y-1 active:shadow-none disabled:opacity-40"
             >
               <Icon className="size-6 text-moonlight" aria-hidden />
               {text.tools[tool].name}
@@ -247,8 +250,8 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
           </Link>
         </Modal>
       ) : phase === "won" && reward ? (
-        <Modal key="won" title={text.won}>
-          <Stars count={reward.stars} className="size-10" />
+        <Modal key="won" title={text.won} late top={<Sunrise stars={reward.stars} className="-mx-6 -mt-6 mb-4 h-32" />}>
+          <Stars count={reward.stars} className="size-10" animated />
           <p className="sr-only">{text.stars(reward.stars)}</p>
           <p className="text-haze tabular-nums">
             {text.score} {reward.score} · {text.time} {formatTime(session.elapsedMs)}
@@ -300,7 +303,7 @@ export function PlayScreen<P, B, M>({ game, n }: { game: PlayableGame<P, B, M>; 
   if (!isOpen(save, game.levels, n)) {
     return (
       <main className="play-screen flex min-h-dvh flex-col items-center justify-center gap-4 bg-night p-6 text-center">
-        <h1 className="text-2xl font-bold">{text.lockedTitle}</h1>
+        <h1 className="font-title text-2xl font-semibold">{text.lockedTitle}</h1>
         <p className="text-haze">{text.lockedText(n - 1)}</p>
         <Link href={`/games/${game.id}`} className="play-button">
           {text.map}

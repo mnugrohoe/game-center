@@ -66,7 +66,7 @@ The folder name, package suffix, `meta.id`, and route are the same word.
 
 1. Create `games/<id>/` with `package.json` (copy from another game) and `src/index.ts`, `src/meta.ts`, `src/screen.tsx`.
 2. Add `"@game-center/<id>": "workspace:*"` to `apps/hub/package.json`.
-3. Add the meta to `apps/hub/lib/games.ts`.
+3. Add the meta and the accent colour to `apps/hub/lib/games.ts`; the colour itself is a `--color-game-<id>` token.
 4. Add `apps/hub/app/games/<id>/page.tsx` (re-export of the screen) and `layout.tsx` (page title).
 5. `pnpm install`, then `pnpm check`.
 
