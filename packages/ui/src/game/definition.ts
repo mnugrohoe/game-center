@@ -1,10 +1,12 @@
 import type { ComponentType, ReactNode } from "react";
-import type { GameRules, Level } from "@game-center/puzzle-core/game";
+import type { GameRules, Level, LevelRules } from "@game-center/puzzle-core/game";
 import type { Localized } from "./i18n";
 
 export interface BoardProps<P, B, M> {
   puzzle: P;
   board: B;
+  /** The extra rules of this level, such as a target. */
+  rules: LevelRules;
   onMove: (move: M) => void;
   /** Places marked by the Check tool, as named by GameRules.placeOf. */
   wrong: ReadonlySet<string>;
@@ -39,5 +41,11 @@ export interface PlayableGame<P, B, M> {
     howTo: HowToStep[];
     /** By Hint.reason. */
     reasons: Record<string, string>;
+    /** What to do on this level, when the rules alone do not say it. */
+    goal?: (rules: LevelRules) => string;
+    /** What the board says about the last move. */
+    answer?: (puzzle: P, board: B) => string | null | undefined;
+    /** The result of Check, when "wrong entries" does not fit. */
+    check?: (marked: number) => string;
   }>;
 }

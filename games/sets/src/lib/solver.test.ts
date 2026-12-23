@@ -135,7 +135,7 @@ describe("completeSet", () => {
     const identicalCardA: CardType = {
       id: "DIAMOND-RED-SOLID-1",
       symbol: "diamond",
-      color: "red",
+      color: "orange",
       texture: "solid",
       count: 1,
     };
@@ -155,7 +155,7 @@ describe("completeSet", () => {
     expect(targetCard.count).toBe(1);
 
     // Atribut Warna harus memilih opsi ketiga dari konstan COLORS (bukan red maupun purple)
-    expect(targetCard.color).not.toBe("red");
+    expect(targetCard.color).not.toBe("orange");
     expect(targetCard.color).not.toBe("purple");
   });
 });

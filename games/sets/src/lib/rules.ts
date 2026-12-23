@@ -62,7 +62,7 @@ export const setsRules: GameRules<SetsPuzzle, SetsBoard, SetsMove> = {
     const kept = picked.filter((place) => triple.includes(place));
     const rest = triple.filter((place) => !kept.includes(place));
     const pick = kept.length === 2 ? [...kept, ...rest] : [...kept, ...rest].slice(0, 2);
-    return { move: { pick }, reason: `differ${differenceOf(puzzle.cards, triple)}` };
+    return { move: { pick }, reason: pick.length === 3 ? "third" : `differ${differenceOf(puzzle.cards, triple)}` };
   },
 
   solve: ({ cards }, board) => ({ ...board, picked: [], found: allSets(cards), last: null }),

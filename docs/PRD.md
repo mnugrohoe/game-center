@@ -21,7 +21,9 @@ has no levels to go through, no progress, and no reason to come back.
 - [x] Sandbox behind a cheat code
 - [x] Mambo with a first chapter
 - [ ] Mambo played and approved by the owner
-- [ ] Sets, Tower, Kings, Shikaku, and Arukone on the engine, in this order
+- [x] Sets with a first chapter
+- [ ] Sets played and approved by the owner
+- [ ] Tower, Kings, Shikaku, and Arukone on the engine, in this order
 - [ ] About 100 levels per game
 
 How each of these works: [DESIGN.md](DESIGN.md).

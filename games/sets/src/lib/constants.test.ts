@@ -16,7 +16,7 @@ describe("SYMBOLS", () => {
 
 describe("COLORS", () => {
   it("contains exactly 3 colors", () => {
-    expect(COLORS).toEqual(["red", "green", "purple"]);
+    expect(COLORS).toEqual(["orange", "blue", "purple"]);
   });
 
   it("contains unique values", () => {

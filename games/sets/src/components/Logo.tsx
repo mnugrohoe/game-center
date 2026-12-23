@@ -13,7 +13,7 @@ export default function SetsLogo({ size = "md" }: { size?: SizeType }) {
       {/* Di-scale 0.9 agar ujung path SVG-nya tidak terpotong oleh overflow-hidden kontainer */}
       <div className="z-10" style={{ gridArea: "1 / 1" }}>
         <SymbolRenderer
-          color="red"
+          color="orange"
           symbol="hourglass"
           texture="solid"
           count={1}
@@ -37,7 +37,7 @@ export default function SetsLogo({ size = "md" }: { size?: SizeType }) {
       {/* Skala 0.625 didapat dari 0.75 / 1.2 */}
       <div className="z-30" style={{ gridArea: "1 / 1" }}>
         <SymbolRenderer
-          color="green"
+          color="blue"
           symbol="love"
           texture="solid"
           count={1}

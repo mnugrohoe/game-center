@@ -70,10 +70,10 @@ export function SetCard({
         dimensions.card,
         dimensions.pad,
         selected
-          ? "border-gold-200 bg-gold-700 shadow-[0_0_0_1px_rgba(201,168,76,0.4)]"
+          ? "border-gold-200 bg-mist shadow-[0_0_0_1px_rgba(201,168,76,0.4)]"
           : highlighted
-            ? "border-ok-rim bg-ok-bg"
-            : "border-gold-600 bg-surface hover:border-gold-500 hover:bg-raised hover:-translate-y-px",
+            ? "border-ok-rim bg-mist"
+            : "border-gold-600 bg-mist hover:border-gold-500 hover:-translate-y-px",
         className,
       )}
     >
@@ -113,10 +113,10 @@ export function SetTripletCards({
   return (
     <div
       className={cn(
-        "flex flex-col justify-between items-stretch border border-gold-600 bg-surface",
+        "flex flex-col justify-between items-stretch border border-gold-600 bg-mist",
         dimensions.card,
         dimensions.pad,
-        highlighted && "border-pink-700 bg-zinc-800",
+        highlighted && "border-pink-700",
         className,
       )}
       style={{

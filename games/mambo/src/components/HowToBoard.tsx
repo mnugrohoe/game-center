@@ -18,6 +18,7 @@ export function Row({ cells, link, hinted, because = [] }: {
       <PlayBoard
         puzzle={{ size: cells.length, grid: [cells.map((): MamboCellValue => 0)], constraints }}
         board={[cells]}
+        rules={{}}
         onMove={() => {}}
         wrong={NONE}
         hinted={hinted === undefined ? null : `0-${hinted}`}

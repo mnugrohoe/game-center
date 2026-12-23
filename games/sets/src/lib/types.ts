@@ -1,7 +1,7 @@
 // types.ts
 
 export type SymbolToken = "diamond" | "hourglass" | "love";
-export type ColorToken = "red" | "green" | "purple";
+export type ColorToken = "orange" | "blue" | "purple";
 export type TextureToken = "outline" | "striped" | "solid";
 export type CountToken = 1 | 2 | 3;
 export interface CardType {

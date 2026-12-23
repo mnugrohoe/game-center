@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ChevronLeft, CircleQuestionMark, Coins, Pause, Redo2, RotateCcw, Undo2 } from "lucide-react";
 import {
@@ -46,7 +46,6 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
 
   const clearMarks = useCallback(() => {
     setMessage("");
-    setWrong(NOTHING);
     setHinted(null);
     setBecause(NOTHING);
   }, []);
@@ -59,6 +58,7 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
   );
   const step = (type: "undo" | "redo" | "restart") => {
     clearMarks();
+    if (type === "restart") setWrong(NOTHING);
     act({ type });
   };
   const show = (dialog: Open) => {
@@ -70,6 +70,13 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
     act({ type: "resume" });
   };
 
+  // A place stays marked until it is put right.
+  const { board } = session;
+  const marked = useMemo(() => {
+    if (wrong.size === 0) return NOTHING;
+    return new Set(game.rules.wrongPlaces(level.puzzle, board).filter((place) => wrong.has(place)));
+  }, [game, level, board, wrong]);
+
   if (!save) return null;
   const wallet = walletOf(save);
   const { phase } = session;
@@ -78,7 +85,6 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
 
   const applyTool = (tool: Tool) => {
     clearMarks();
-    const { board } = session;
     if (tool === "hint") {
       const hint = game.rules.hint(level.puzzle, board);
       if (!hint || !act({ type: "tool", tool })) return;
@@ -89,7 +95,7 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
       if (!act({ type: "tool", tool })) return;
       const places = game.rules.wrongPlaces(level.puzzle, board);
       setWrong(new Set(places));
-      setMessage(places.length === 0 ? text.checkFine : text.checkWrong(places.length));
+      setMessage(texts.check?.(places.length) ?? (places.length === 0 ? text.checkFine : text.checkWrong(places.length)));
     } else if (act({ type: "tool", tool }) && tool === "time") {
       setMessage(text.timeAdded);
     }
@@ -149,9 +155,10 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
         <div className={cn(phase === "paused" && "invisible")}>
           <game.Board
             puzzle={level.puzzle}
-            board={session.board}
+            board={board}
+            rules={level.rules}
             onMove={onMove}
-            wrong={wrong}
+            wrong={marked}
             hinted={hinted}
             because={because}
             won={phase === "won"}
@@ -159,7 +166,7 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
         </div>
 
         <p role="status" className="min-h-12 text-center text-haze">
-          {message || (phase === "ready" ? goal : "")}
+          {message || texts.answer?.(level.puzzle, board) || (phase === "ready" && `${texts.goal?.(level.rules) ?? ""} ${goal}`)}
         </p>
       </main>
 

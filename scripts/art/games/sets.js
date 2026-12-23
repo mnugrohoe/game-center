@@ -2,7 +2,7 @@ import * as T from "three";
 import { box, group, place } from "../kit.js";
 import { block, icon, symbol } from "../parts.js";
 
-export const settings = { card: "#f4effc", red: "#e0454f", green: "#1d9e6c", purple: "#7a45d6" };
+export const settings = { card: "#f4effc", orange: "#dd5a00", blue: "#2a80d8", purple: "#46106a" };
 const s = settings;
 
 // Counter-clockwise, within one cell.
@@ -24,13 +24,13 @@ function card(name, ink, x, turn, z) {
 
 const symbols = {};
 for (const [name, points] of Object.entries(SYMBOLS))
-  for (const color of ["red", "green", "purple"])
+  for (const color of ["orange", "blue", "purple"])
     for (const texture of ["outline", "striped", "solid"])
       symbols[`${name}-${color}-${texture}`] = { size: 128, inCell: true, make: () => symbol(points, texture, s[color]) };
 
 export const pieces = {
   icon: icon(() => {
-    const result = group(card("diamond", s.purple, -1.12, 0.24, -0.25), card("hourglass", s.green, 1.12, -0.24, -0.12), card("love", s.red, 0, 0, 0.15));
+    const result = group(card("diamond", s.purple, -1.12, 0.24, -0.25), card("hourglass", s.blue, 1.12, -0.24, -0.12), card("love", s.orange, 0, 0, 0.15));
     result.rotation.set(-0.25, 0.3, 0.02);
     return result;
   }),

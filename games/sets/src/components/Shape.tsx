@@ -31,9 +31,9 @@ interface SymbolRendererProps extends Omit<SVGProps<SVGSVGElement>, "size"> {
    DESIGN TOKENS
 ------------------------------ */
 
-const STROKE = 4.5;
-const STRIPE_STROKE = 5.5;
-const STRIPE_SPACING = 12;
+const STROKE = 7;
+const STRIPE_STROKE = 7;
+const STRIPE_SPACING = 17;
 
 /* -----------------------------
    PATHS
@@ -68,7 +68,6 @@ function StripeDefs(id: string, stroke: string) {
           y2={STRIPE_SPACING}
           stroke={stroke}
           strokeWidth={STRIPE_STROKE}
-          opacity="0.75"
         />
       </pattern>
     </defs>

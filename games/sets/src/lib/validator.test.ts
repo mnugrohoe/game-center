@@ -8,15 +8,15 @@ import type { CardType } from "./types";
 
 describe("validFeature", () => {
   it("mengembalikan true jika semua nilai atribut identik (sama semua)", () => {
-    expect(validFeature(["red", "red", "red"])).toBe(true);
+    expect(validFeature(["orange", "orange", "orange"])).toBe(true);
   });
 
   it("mengembalikan true jika semua nilai atribut unik (beda semua)", () => {
-    expect(validFeature(["red", "green", "purple"])).toBe(true);
+    expect(validFeature(["orange", "blue", "purple"])).toBe(true);
   });
 
   it("mengembalikan false jika ditemukan nilai atribut duplikat parsial (dua sama, satu beda)", () => {
-    expect(validFeature(["red", "red", "green"])).toBe(false);
+    expect(validFeature(["orange", "orange", "blue"])).toBe(false);
   });
 
   it("berjalan dengan baik untuk nilai bertipe numerik (count)", () => {
@@ -63,21 +63,21 @@ describe("isValidSet", () => {
     const cardA: CardType = {
       id: "OVAL-RED-SOLID-1",
       symbol: "hourglass",
-      color: "red",
+      color: "orange",
       texture: "solid",
       count: 1,
     };
     const cardB: CardType = {
       id: "DIAMOND-RED-STRIPED-2",
       symbol: "diamond",
-      color: "red", // Sama dengan cardA
+      color: "orange", // Sama dengan cardA
       texture: "striped",
       count: 2,
     };
     const cardC: CardType = {
       id: "SQUIGGLE-GREEN-OPEN-3",
       symbol: "love",
-      color: "green", // Berbeda sendiri (Pelanggaran: 2 merah, 1 hijau)
+      color: "blue", // Berbeda sendiri (Pelanggaran: 2 merah, 1 hijau)
       texture: "outline",
       count: 3,
     };

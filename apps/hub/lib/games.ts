@@ -2,6 +2,7 @@ import type { Level } from "@game-center/puzzle-core/game";
 import { GameMetadata } from "@game-center/ui/types";
 import { meta as shikakuMeta } from "@game-center/shikaku/meta";
 import { meta as setsMeta } from "@game-center/sets/meta";
+import { setsLevels } from "@game-center/sets/levels";
 import { meta as kingsMeta } from "@game-center/kings/meta";
 import { meta as mamboMeta } from "@game-center/mambo/meta";
 import { mamboLevels } from "@game-center/mambo/levels";
@@ -20,7 +21,7 @@ export const games: HubGame[] = [
   { meta: mamboMeta, accent: "bg-game-mambo", levels: mamboLevels },
   { meta: kingsMeta, accent: "bg-game-kings" },
   { meta: shikakuMeta, accent: "bg-game-shikaku" },
-  { meta: setsMeta, accent: "bg-game-sets" },
+  { meta: setsMeta, accent: "bg-game-sets", levels: setsLevels },
   { meta: arukoneMeta, accent: "bg-game-arukone" },
   { meta: towerMeta, accent: "bg-game-tower" },
 ];

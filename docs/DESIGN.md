@@ -129,7 +129,7 @@ Starting values, to be changed per game: block 0.92 of a cell wide, 0.2 high, co
 changed is lower (0.08); line radius 0.17.
 
 Names: `icon`, `tray`, `open`, `fixed`, then what it is and which one, with hyphens: `region-3`, `peg-2`,
-`link-equal`, `love-red-solid`. Lines are `path-` and the sides they touch: `path-ns`, `path-ne`; one letter is an end.
+`link-equal`, `love-orange-solid`. Lines are `path-` and the sides they touch: `path-ns`, `path-ne`; one letter is an end.
 
 To make the art of a game:
 
@@ -215,7 +215,22 @@ the more features differ. Chapter 1:
 
 - Every valid Set counts, and reaching the target wins. The cards stay on the board and can serve in another Set.
 - The same Set counts once; trying it again is not a mistake. Three cards that are no Set are one mistake, never a loss.
-- At most 12 cards in chapter 1, so that three columns fit a phone. The colors must differ for color-blind players too.
+- At most 12 cards in chapter 1, so that three columns fit a phone.
+
+The Sets board answers like this:
+
+| The player | The board |
+|---|---|
+| taps a card | the card rises with a yellow border; a second tap puts it back |
+| taps the third card | the three are checked at once, without a button. This cannot be undone |
+| finds a Set | the cards hop and the Set fills a place below the board; there are as many places as the target |
+| is wrong | the cards shake with a red border, and a sentence names the feature that does not fit |
+| repeats a Set | its place lights up and a sentence says so |
+| uses Hint | two cards of a Set are picked with a blue border; Hint again takes the third |
+| uses Check | cards that are in no Set left are dimmed |
+
+Card colors on `mist`: orange `#dd5a00`, blue `#2a80d8`, purple `#46106a`. They have a contrast of at least 3:1 and stay
+apart for color-blind players. Measure again before changing one.
 
 ### Rules per level
 
@@ -245,7 +260,7 @@ One bag and one wallet for all games.
 | Tool | Does | Price | Drop chance |
 |---|---|---|---|
 | Hint | makes one correct step from the player's own board, corrects a wrong entry first | 200 | 60% |
-| Check | marks entries that make the board impossible to finish | 150 | 25% |
+| Check | marks entries that make the board impossible to finish, until they are put right; in Sets, cards without a Set | 150 | 25% |
 | Add time | 60 more seconds, once per attempt | 250 | 14% |
 | Auto-solve | finishes the board | 5000 | 1% |
 

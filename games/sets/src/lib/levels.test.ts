@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { reduce, startSession, type Session } from "@game-center/puzzle-core/game";
 import { decodeCard, setsLevels } from "./levels";
 import data from "./levels.json";
-import { allSets, rateSets, setsLeft } from "./reason";
+import { allSets, mismatchOf, rateSets, setsLeft } from "./reason";
 import { setsRules, type SetsBoard, type SetsMove } from "./rules";
 import { findAllSets } from "./solver";
 
@@ -78,6 +78,8 @@ describe("Sets rules", () => {
   it("counts a wrong try once, also when the player then undoes or takes a hint", () => {
     const wrong = play(0, 1, 5);
     expect(wrong.board.last?.result).toBe("wrong");
+    expect(mismatchOf([0, 1, 5].map((place) => puzzle.cards[place]))).toBe("symbol");
+    expect(mismatchOf(puzzle.cards.slice(0, 3))).toBeUndefined();
     expect([wrong.mistakes, wrong.phase]).toEqual([1, "playing"]);
     const later = reduce(setsRules, level, wrong, { type: "tool", tool: "hint", now: 9 });
     expect(later.mistakes).toBe(1);
@@ -95,7 +97,7 @@ describe("Sets rules", () => {
     const hint = setsRules.hint(puzzle, board)!;
     expect(hint).toEqual({ move: { pick: [4, 0] }, reason: "differ1" });
     const next = setsRules.applyMove(puzzle, board, hint.move, {})!.board;
-    expect(setsRules.hint(puzzle, next)!.move).toEqual({ pick: [4, 0, 3] });
+    expect(setsRules.hint(puzzle, next)).toEqual({ move: { pick: [4, 0, 3] }, reason: "third" });
   });
 
   it("marks the cards that are in no Set left to find, and solves by showing every Set", () => {

@@ -23,6 +23,10 @@ const COST: Record<Difference, number> = { 1: 1, 2: 1.6, 3: 2.4, 4: 3.2 };
 /** Three taps. */
 const TAP_SECONDS = 3;
 
+/** The first feature in which two cards match and the third does not, or undefined when the three are a Set. */
+export const mismatchOf = (cards: readonly CardType[]): (typeof FEATURES)[number] | undefined =>
+  FEATURES.find((feature) => new Set(cards.map((card) => card[feature])).size === 2);
+
 export const keyOf = (triple: readonly number[]): string => [...triple].sort((a, b) => a - b).join("-");
 
 export function allSets(cards: readonly CardType[]): Triple[] {

@@ -5,9 +5,12 @@
 ### Added
 - Art standard in `docs/DESIGN.md`, "Art", and `pnpm art`, which makes boards, pieces, and icons with three.js.
   The settings per game are drafts; no game uses the images yet.
-- Sets on the shared engine: rules, bot, and a first chapter of 20 levels. Players still see the old screen.
+- Sets on the shared engine: level map, a first chapter of 20 levels, a new board, tools, and a guide with pictures.
+  The old screen is in the sandbox.
 
 ### Changed
+- The card colors of Sets are orange, blue, and purple, so that color-blind players can tell them apart.
+- Entries marked by Check stay marked until they are put right.
 - A rule broken by a final move counts as a mistake at once.
 - Mambo chapter 1 is made again, before its first release: it now teaches neighbours, counting, and whole lines one
   after the other. The boss gives less time. An unfinished level from before has to be restarted.
