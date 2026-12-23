@@ -1,5 +1,5 @@
 /**
- * games/tower/lib/difficulty.ts
+ * games/tower/src/lib/difficulty.ts
  *
  * Sequence puzzle difficulty system.
  *

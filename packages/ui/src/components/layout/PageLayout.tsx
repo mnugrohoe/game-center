@@ -1,6 +1,6 @@
 "use client";
 /**
- * shared/components/layout/PageLayout.tsx
+ * packages/ui/src/components/layout/PageLayout.tsx
  *
  * Shell wrapper every game page uses:
  *   tab bar (sticky) + full-height content area.

@@ -1,5 +1,5 @@
 /**
- * games/tower/lib/validation.ts
+ * games/tower/src/lib/validation.ts
  *
  * Sequence validation and clue processing engine.
  */

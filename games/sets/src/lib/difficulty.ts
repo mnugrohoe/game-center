@@ -1,4 +1,4 @@
-// games/set/lib/difficulty.ts
+// games/sets/src/lib/difficulty.ts
 
 import type { DiffTier } from "@game-center/puzzle-core/types";
 import {

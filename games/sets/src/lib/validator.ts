@@ -1,4 +1,4 @@
-// games/set/lib/validator.ts
+// games/sets/src/lib/validator.ts
 
 import type { CardType } from "./types";
 

@@ -1,0 +1,43 @@
+# Product requirements
+
+Status: draft, written from the owner's decisions of 2026-12-23. Waiting for the owner's approval.
+
+## Problem
+
+The games work as developer tools: generators, solvers, and parameters on one screen. A player
+has no levels to go through, no progress, and no reason to come back.
+
+## Users
+
+| User | Needs |
+|---|---|
+| Player, mostly on a phone | open a game and play the next level at once; progress is kept |
+| Owner and developers | generate, solve, and inspect puzzles without touching a player's progress |
+
+## First version
+
+- [x] One shared game engine with a level map, score, stars, tools, and coins
+- [x] Progress saved in the browser, ready to move to an account
+- [x] Sandbox behind a cheat code
+- [x] Mambo with a first chapter
+- [ ] Mambo played and approved by the owner
+- [ ] Kings, Shikaku, Sets, Arukone, and Tower on the engine, in this order
+- [ ] About 100 levels per game
+
+How each of these works: [DESIGN.md](DESIGN.md).
+
+## Not in this version
+
+- Accounts and sync between devices; only the preparation for it
+- Selling coins for real money
+- Lives, or waiting before playing again
+- Auto-solve for players, except as a very rare tool
+- Languages other than English; the texts are ready for them
+
+## Open questions
+
+- When do accounts come, and with which sign-in?
+- Player data (attempts, time, tools used) stays in the browser. How may it be collected to correct
+  the difficulty?
+- The home page announces Water Sort and Connect Pipe. Do they stay planned?
+- The repository has no `LICENSE` file, while the README has always said MIT. Which one is right?

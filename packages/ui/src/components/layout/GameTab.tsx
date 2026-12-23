@@ -1,6 +1,6 @@
 "use client";
 /**
- * shared/components/layout/GameTab.tsx
+ * packages/ui/src/components/layout/GameTab.tsx
  *
  * Sticky tab bar used by every game page.
  * Accepts any TabItem array so it's not coupled to GameTabId.

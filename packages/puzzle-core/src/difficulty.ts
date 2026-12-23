@@ -1,5 +1,5 @@
 /**
- * packages/puzzle-core/difficulty.ts
+ * packages/puzzle-core/src/difficulty.ts
  *
  * Wave-based difficulty system — game-agnostic.
  * NO imports from any game folder. DiffTier lives in puzzle-core/types.

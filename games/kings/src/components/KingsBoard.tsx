@@ -1,5 +1,5 @@
 /**
- * @file games/kings/KingsBoard.tsx
+ * @file games/kings/src/components/KingsBoard.tsx
  *
  * Interactive Kings puzzle board with two modes:
  *

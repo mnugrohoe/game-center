@@ -1,5 +1,5 @@
 /**
- * games/kings/lib/constants.ts
+ * games/kings/src/lib/constants.ts
  *
  * Visual color arrays for the Kings board.
  * Defined ONCE. Not duplicated in core/const.ts (delete that file).

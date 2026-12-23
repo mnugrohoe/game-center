@@ -1,5 +1,5 @@
 /**
- * games/kings/lib/difficulty.ts
+ * games/kings/src/lib/difficulty.ts
  *
  * Kings-specific difficulty config.
  * DIFF_TIERS defined ONCE here — not in core/const, not in lib/utils.

@@ -1,7 +1,7 @@
-# Game design
+# Design
 
-How every game in this repository works. Decided with the owner on 2026-12-23.
-Code structure is in [ARCHITECTURE.md](ARCHITECTURE.md).
+How the games play, what is saved, and which screens there are. Decided with the owner on 2026-12-23.
+What we build and why is in [PRD.md](PRD.md); where the code goes is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Principles
 
@@ -15,10 +15,11 @@ Code structure is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Levels
 
-- A winding level map per game, in chapters of 20 levels. Own design and artwork.
+- A winding level map per game, in chapters. Chapters differ in length; no code may assume a
+  fixed number. Own design and artwork.
 - Winning a level opens the next one. Old levels can be replayed. There are no lives.
 - Levels are a fixed catalogue in the repository, not generated while playing.
-  First goal: 100 levels (5 chapters) per game; the number can grow.
+  First goal: about 100 levels per game; the number can grow.
 - **A released level never changes.** Difficulty corrections apply to new levels only.
 
 ### Difficulty
@@ -28,15 +29,16 @@ Measured like the industry does it:
 1. Before release, a bot solves each puzzle the way a person would and adds up the effort of every step.
 2. After release, player data corrects the bot: attempts per win, time, and tools used.
 
-Difficulty goes up and down, never in a straight line. One chapter:
+Difficulty goes up and down, never in a straight line. Each chapter has its own plan with its own
+length. The usual order:
 
-| Levels | Role |
+| Part | Role |
 |---|---|
-| 1-5 | easy |
-| 6-14 | rises in waves |
-| 15 | bonus stage: relaxed, gives a tool |
-| 16-19 | hard |
-| 20 | boss: a special rule, such as a time limit |
+| start | easy |
+| middle | rises in waves |
+| bonus stage | relaxed, gives a tool |
+| after it | hard |
+| last level | boss: a special rule, such as a time limit |
 
 The next chapter starts easier than the boss before it.
 
@@ -72,13 +74,22 @@ One bag and one wallet for all games.
 | Add time | 60 more seconds, once per attempt | 250 | 14% |
 | Auto-solve | finishes the board | 5000 | 1% |
 
-- First win: 10 coins, boss 50 (instead of 10). Each new star: 5. A perfect chapter gives 540.
+- First win: 10 coins, boss 50 (instead of 10). Each new star: 5. A perfect chapter of 20 levels gives 540;
+  longer chapters give more.
 - Bonus stages and bosses drop one tool, on the first win only. Replays pay for new stars only.
 - Coins are earned by playing, for now. Selling them for money needs a server-side ledger first,
   because browser data can be edited.
 - All numbers live in `packages/puzzle-core/src/game/economy.ts`.
 
-## Saving
+## Data
+
+One JSON object in the browser, `game-center:save`, version 1 (`packages/puzzle-core/src/game/save.ts`):
+
+| Part | Holds |
+|---|---|
+| `levels` | per level id: stars, score, best time, wins, plays, losses, tools used |
+| `ledger` | every coin and tool earned, bought, or used |
+| `sessions` | the unfinished level of each game |
 
 - In the browser, no account. The store sits behind an interface, so an account can replace it.
 - Ready to sync: level results merge by best result; coins and tools are a ledger of entries with
@@ -90,7 +101,15 @@ One bag and one wallet for all games.
   It is a secret door, not security: the code can be found in the site's files.
 - The sandbox never touches progress, coins, or tools.
 
-## Screens and language
+## Screens
+
+| Route | Screen |
+|---|---|
+| `/` | home; the cheat code works here |
+| `/games` | all games |
+| `/games/<id>` | level map, or the old screen of a game not yet on the engine |
+| `/games/<id>/<level>` | play one level; a locked level says so |
+| `/sandbox` | developer tools |
 
 - Phone first: status on top, board in the middle, tools at the bottom.
 - English first, all text through the message files, ready for more languages.

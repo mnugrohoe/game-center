@@ -1,5 +1,5 @@
 /**
- * games/kings/types/index.ts
+ * games/kings/src/types/index.ts
  *
  * Kings-only types. Grid2D, Coord, DiffTier, RngFn → import from @game-center/puzzle-core/types.
  */

@@ -1,5 +1,5 @@
 /**
- * shared/components/ui/DifficultyBadge.tsx
+ * packages/ui/src/components/ui/DifficultyBadge.tsx
  *
  * Displays a visual difficulty tier badge.
  *

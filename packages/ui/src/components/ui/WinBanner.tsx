@@ -1,6 +1,6 @@
 "use client";
 /**
- * shared/components/ui/WinBanner.tsx
+ * packages/ui/src/components/ui/WinBanner.tsx
  *
  * Celebratory banner shown when a puzzle is solved.
  * Accepts optional sub-text (time, size, score).

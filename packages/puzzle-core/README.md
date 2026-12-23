@@ -1,74 +1,37 @@
-# 📦 Shared Algorithms
+# @game-center/puzzle-core
 
-Game-agnostic algorithms used across all puzzle games in Game Center.
+Shared pure logic: no React, no Next.js, no other package. The exact signatures and options are
+in the comments of each file.
 
-## 📚 Documentation
+| Import | For |
+|---|---|
+| `/game` | the shared engine: rules contract, session, score, coins and tools, save data |
+| `/generator` | `createParamsProvider`, `createPuzzleGenerator`: puzzles by level number or tier |
+| `/rng` | `mkRng` and other seeded randomness: the same seed gives the same puzzle |
+| `/difficulty` | the wave of difficulty over level numbers, tiers, `clamp`, `lerp` |
+| `/backtracking` | `backtrack`, `countSolutions` |
+| `/grid` | search, flood fill, regions, distances, neighbours |
+| `/cell` | cell and gap coordinates and their keys |
+| `/constraints`, `/validation` | checks of rows, columns, edges, and groups |
+| `/combinations` | pairs, triples, permutations |
+| `/metrics` | size and shape measures of regions |
+| `/formatting` | time, score, and number texts |
+| `/types` | shared types |
 
-- **[ALGORITHMS.md](../ALGORITHMS.md)** - Complete detailed documentation (20K+)
-- **[ALGORITHMS_QUICK_GUIDE.md](./ALGORITHMS_QUICK_GUIDE.md)** - Quick reference for common patterns
+The package root re-exports everything except `/game`, `/generator`, `/cell`, and `/types`.
 
-## 🎯 Modules
+```ts
+import { mkRng, seedFromLevel, shuffle } from "@game-center/puzzle-core";
 
-| Module            | Purpose                                                  |
-| ----------------- | -------------------------------------------------------- |
-| `rng.ts`          | Deterministic pseudo-random generation (Mulberry32)      |
-| `grid.ts`         | 2D grid algorithms (BFS, flood fill, regions, distances) |
-| `difficulty.ts`   | Wave-based difficulty scoring system                     |
-| `backtracking.ts` | Generic constraint-satisfaction solver                   |
-| `formatting.ts`   | Display formatting utilities                             |
-
-## 🚀 Quick Start
-
-```typescript
-// Import from shared algorithms
-import {
-  mkRng,
-  bfs,
-  levelToDiffScore,
-  backtrack,
-  formatTime,
-} from "@game-center/puzzle-core";
-
-// Use in your code
 const rng = mkRng(seedFromLevel(5));
-const score = levelToDiffScore(42);
-const result = backtrack({
-  /* ... */
-});
+const cards = shuffle([1, 2, 3], rng); // always the same order for level 5
 ```
 
-## 🧪 Testing
+## Watch out
 
-```bash
-npm run test -- packages/puzzle-core
-```
+- Always pass `rng` to `shuffle`: without it the result is random every time.
+- `formatTime` here takes seconds. The one in `@game-center/ui/tokens` takes milliseconds.
+- Level difficulty from `/difficulty` is a formula over the level number. Games on the shared
+  engine use a fixed catalogue rated by a bot instead: [DESIGN.md](../../docs/DESIGN.md#difficulty).
 
-All modules have comprehensive test coverage:
-
-- `rng.test.ts`
-- `grid.test.ts`
-- `difficulty.test.ts`
-- `backtracking.test.ts`
-- `formatting.test.ts`
-
-## 📖 Key Features
-
-✅ **Game-Agnostic** - Works with any puzzle game (Kings, Sudoku, etc.)  
-✅ **Deterministic** - Seeded randomness for reproducible puzzles  
-✅ **Performant** - Optimized for puzzle generation  
-✅ **Composable** - Mix & match algorithms as needed  
-✅ **Well-Tested** - Comprehensive unit tests included
-
-## 🎮 Used By
-
-All games in the Game Center use these algorithms:
-
-- **Kings** - Grid generation, solving, difficulty
-- **Mambo** - Puzzle generation, validation
-- **Set** - Card generation, solving
-- **Shikaku** - Region generation, solving
-- **Tower** - Puzzle generation
-
----
-
-See [ALGORITHMS.md](../ALGORITHMS.md) for complete API documentation.
+Tests: `pnpm exec vitest run packages/puzzle-core`

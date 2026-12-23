@@ -1,5 +1,5 @@
 /**
- * games/shikaku/lib/index.ts
+ * games/shikaku/src/lib/index.ts
  *
  * Barrel for all shikaku algorithm modules.
  * Game components import from here — not from individual lib files.

@@ -1,5 +1,5 @@
 /**
- * games/shikaku/lib/difficulty.ts
+ * games/shikaku/src/lib/difficulty.ts
  *
  * Rectangle puzzle difficulty system.
  *

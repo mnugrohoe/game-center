@@ -1,4 +1,4 @@
-// games/set/lib/solver.ts
+// games/sets/src/lib/solver.ts
 
 import { COLORS, COUNTS, SYMBOLS, TEXTURES } from "./constants";
 import type { CardType } from "./types";

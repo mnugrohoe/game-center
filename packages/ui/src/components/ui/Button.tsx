@@ -1,6 +1,6 @@
 "use client";
 /**
- * shared/components/ui/Button.tsx
+ * packages/ui/src/components/ui/Button.tsx
  *
  * Three button variants consumed by every game.
  * All classes come from the Tailwind aliases in globals.css —

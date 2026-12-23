@@ -1,5 +1,5 @@
 /**
- * @file games/shikaku/ShikakuGrid.tsx
+ * @file games/shikaku/src/components/ShikakuGrid.tsx
  *
  * Renders the interactive Shikaku puzzle grid with two modes:
  * - **Puzzle mode** – drag to create rectangles, visual ownership coloring.

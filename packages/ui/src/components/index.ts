@@ -1,5 +1,5 @@
 /**
- * shared/components/index.ts
+ * packages/ui/src/components/index.ts
  * Barrel — import anything shared from here.
  *
  * @example

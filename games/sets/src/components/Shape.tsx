@@ -1,4 +1,4 @@
-// games/set/components/shape.tsx
+// games/sets/src/components/Shape.tsx
 
 import type { SVGProps } from "react";
 import { COLOR_MAP } from "../lib/constants";

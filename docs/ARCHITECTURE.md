@@ -11,7 +11,9 @@ games/<id>/            @game-center/<id>: one independent game
   src/components/      board and other parts of this game
   src/hooks/           state of this game
 packages/ui/           shared screen parts, hooks, theme, design system CSS
+  src/game/            player screens of the shared engine: level map, play screen, saving
 packages/puzzle-core/  shared pure logic: RNG, grid, backtracking, difficulty
+  src/game/            the shared engine: session, score, coins, tools, save data
 scripts/               check-structure.mjs
 ```
 
@@ -27,6 +29,22 @@ apps/hub  ->  games/*  ->  packages/ui  ->  packages/puzzle-core
 - Each package declares what it imports in its own `package.json`.
 
 `pnpm lint` and `pnpm check` enforce these rules.
+
+## Shared game engine
+
+How games play is decided in [DESIGN.md](DESIGN.md). A game joins the engine with:
+
+- `src/lib/rules.ts`: a `GameRules` object (`@game-center/puzzle-core/game`), pure and tested.
+- `src/lib/levels.json`: the released levels, one list per chapter of any length. Frozen by a hash in a test.
+- `src/play.tsx`: a `PlayableGame` (`@game-center/ui/game`) with the board component and texts.
+- `src/sandbox.tsx`: the old generator and solver screen, served at `/sandbox/<id>`.
+
+Mambo has joined. The other games keep their own screen until their turn.
+To add a Mambo chapter: add a plan in `levels.build.test.ts`, run it with `BUILD_LEVELS=1`,
+then add the hash of the new chapter to `levels.test.ts`.
+
+Only the player screens may import `@game-center/ui/game`; `pnpm check` fails otherwise,
+so the sandbox cannot touch a player's progress.
 
 ## Monitoring
 

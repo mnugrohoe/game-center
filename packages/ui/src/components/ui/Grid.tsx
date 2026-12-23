@@ -1,4 +1,4 @@
-// shared/components/ui/Grid.tsx
+// packages/ui/src/components/ui/Grid.tsx
 "use client";
 
 import { SizeType } from "../../theme/logo";

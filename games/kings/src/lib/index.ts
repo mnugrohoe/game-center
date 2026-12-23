@@ -1,5 +1,5 @@
 /**
- * games/kings/lib/index.ts
+ * games/kings/src/lib/index.ts
  *
  * Barrel for all Kings algorithm modules.
  * Game components import from here — not from individual lib files.

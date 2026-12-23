@@ -1,5 +1,5 @@
 /**
- * shared/theme/tokens.ts
+ * packages/ui/src/theme/tokens.ts
  *
  * JS mirror of the CSS custom properties in globals.css.
  * Use these when you need dynamic inline styles.

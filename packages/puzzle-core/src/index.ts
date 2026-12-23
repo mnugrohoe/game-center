@@ -1,5 +1,5 @@
 /**
- * packages/puzzle-core/index.ts
+ * packages/puzzle-core/src/index.ts
  * Import any algorithm from here.
  *
  * @example

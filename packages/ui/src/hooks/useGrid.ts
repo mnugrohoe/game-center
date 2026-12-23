@@ -1,4 +1,4 @@
-// shared/hooks/useGrid.ts
+// packages/ui/src/hooks/useGrid.ts
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from "react";

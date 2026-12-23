@@ -1,6 +1,6 @@
 "use client";
 /**
- * shared/components/ui/StatusChip.tsx
+ * packages/ui/src/components/ui/StatusChip.tsx
  *
  * Small badge used everywhere: king count, conflict state, timer, metrics.
  * Pass variant="gold" | "ok" | "err" | "ghost".

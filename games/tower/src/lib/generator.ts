@@ -1,5 +1,5 @@
 /**
- * games/tower/lib/generator.ts
+ * games/tower/src/lib/generator.ts
  *
  * Sequence puzzle color generator system.
  *
