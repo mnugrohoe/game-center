@@ -25,7 +25,6 @@ jobs:
           node-version: "22"
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm run check
       - run: pnpm run lint
       - run: pnpm --dir apps/hub exec next typegen
       - run: pnpm run typecheck

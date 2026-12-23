@@ -7,7 +7,7 @@
     "build": "pnpm --filter @game-center/hub build",
     "start": "pnpm --filter @game-center/hub start",
     "check": "node scripts/check-structure.mjs",
-    "lint": "eslint",
+    "lint": "node scripts/check-structure.mjs && eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",

@@ -22,5 +22,5 @@
 ## Project specific
 - Stack: pnpm workspace, Next.js 16, React 19, TypeScript, Tailwind CSS 4, Vitest.
 - Working / production branch: `claude` / `master`.
-- Check commands: `pnpm check && pnpm lint && pnpm typecheck && pnpm test && pnpm build`.
+- Check commands: `pnpm lint && pnpm typecheck && pnpm test && pnpm build`.
 - Data that must not break: level numbers. The same level must generate the same puzzle.
