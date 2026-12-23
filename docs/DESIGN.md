@@ -92,6 +92,15 @@ motion, everything appears at once.
 
 - The old screens keep their look until their game joins the engine.
 
+### How to play
+
+- Pages with pictures, one rule per page and one short sentence each. At most five pages.
+- A picture is a small copy of the game's own board, never a screenshot: it changes along with the game.
+- A rule shows two examples: right and wrong, or two right ones when it has two halves. A check or a cross stands next
+  to each, and the board marks the mistake itself.
+- Next, Back, Skip, or a swipe; the last page says Play. The clock stands still.
+- It opens by itself before the first try of level 1, and always from the question mark.
+
 ## Art
 
 Boards, pieces, lines, and icons are soft toy shapes. They are made in three.js on our own computer and

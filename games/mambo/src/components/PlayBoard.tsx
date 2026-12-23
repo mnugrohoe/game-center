@@ -22,7 +22,7 @@ const text = localize({
 });
 
 /** The badge on the edge between two cells, placed in percent of the board. */
-function Link({ link, size, broken }: { link: MamboConstraint; size: number; broken: boolean }) {
+function Link({ link, rows, columns, broken }: { link: MamboConstraint; rows: number; columns: number; broken: boolean }) {
   const Icon = link.type === "=" ? Equal : X;
   return (
     <span
@@ -32,8 +32,8 @@ function Link({ link, size, broken }: { link: MamboConstraint; size: number; bro
         broken && "bg-red-400 delay-500",
       )}
       style={{
-        left: `${((link.c1 + link.c2 + 1) / 2 / size) * 100}%`,
-        top: `${((link.r1 + link.r2 + 1) / 2 / size) * 100}%`,
+        left: `${((link.c1 + link.c2 + 1) / 2 / columns) * 100}%`,
+        top: `${((link.r1 + link.r2 + 1) / 2 / rows) * 100}%`,
       }}
     >
       <Icon className="size-3.5" strokeWidth={3.5} />
@@ -115,7 +115,7 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hinted, because, won }
         )}
       </div>
       {constraints.map((link) => (
-        <Link key={`${link.r1}-${link.c1}-${link.r2}-${link.c2}`} link={link} size={size} broken={isBroken(link)} />
+        <Link key={`${link.r1}-${link.c1}-${link.r2}-${link.c2}`} link={link} rows={board.length} columns={size} broken={isBroken(link)} />
       ))}
     </div>
   );

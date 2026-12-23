@@ -1,4 +1,4 @@
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 import type { GameRules, Level } from "@game-center/puzzle-core/game";
 import type { Localized } from "./i18n";
 
@@ -15,6 +15,18 @@ export interface BoardProps<P, B, M> {
   won: boolean;
 }
 
+/** One page of the guide: one rule, one short sentence. */
+export interface HowToStep {
+  text: string;
+  pictures: {
+    /** What the picture shows, for a screen reader. */
+    alt: string;
+    mark?: "right" | "wrong";
+    /** Drawn with the game's own board, never a screenshot. At most 14rem wide. */
+    show: ReactNode;
+  }[];
+}
+
 /** Everything the player screens need from a game. */
 export interface PlayableGame<P, B, M> {
   id: string;
@@ -24,7 +36,7 @@ export interface PlayableGame<P, B, M> {
   Board: ComponentType<BoardProps<P, B, M>>;
   texts: Localized<{
     chapters: string[];
-    howTo: string[];
+    howTo: HowToStep[];
     /** By Hint.reason. */
     reasons: Record<string, string>;
   }>;

@@ -9,6 +9,7 @@ import {
 import { cn } from "../cn";
 import { formatTime } from "../components/ui/tokens";
 import type { PlayableGame } from "./definition";
+import { HowTo } from "./HowTo";
 import { localize, text } from "./i18n";
 import { Stars } from "./LevelMap";
 import { Modal } from "./Modal";
@@ -200,16 +201,7 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
       </footer>
 
       {open?.kind === "help" ? (
-        <Modal key="help" title={text.help} onClose={close}>
-          <ul className="list-disc space-y-2 pl-5 text-left">
-            {texts.howTo.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-          <button type="button" className="play-button" onClick={close}>
-            {text.gotIt}
-          </button>
-        </Modal>
+        <HowTo key="help" steps={texts.howTo} onClose={close} />
       ) : open?.kind === "buy" ? (
         <Modal key="buy" title={text.tools[open.tool].name} onClose={close}>
           <p>{text.tools[open.tool].text}</p>

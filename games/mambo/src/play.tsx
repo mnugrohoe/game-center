@@ -1,6 +1,7 @@
 "use client";
 
 import { LevelMap, PlayScreen, type PlayableGame } from "@game-center/ui/game";
+import { Row, TapCycle } from "./components/HowToBoard";
 import { PlayBoard } from "./components/PlayBoard";
 import { mamboLevels } from "./lib/levels";
 import type { Grid, MamboLevelPuzzle } from "./lib/reason";
@@ -16,10 +17,40 @@ const mambo: PlayableGame<MamboLevelPuzzle, Grid, MamboMove> = {
     en: {
       chapters: ["First Light"],
       howTo: [
-        "Tap a cell: sun, moon, empty.",
-        "Every row and column needs as many suns as moons.",
-        "Never three of the same in a row.",
-        "= joins equal cells, × joins different ones.",
+        {
+          text: "Tap a cell to change it.",
+          pictures: [{ alt: "An empty cell becomes a sun, then a moon.", show: <TapCycle /> }],
+        },
+        {
+          text: "Never three of the same in a row.",
+          pictures: [
+            { alt: "sun, sun, moon", mark: "right", show: <Row cells={[1, 1, 2, 0]} /> },
+            { alt: "sun, sun, sun", mark: "wrong", show: <Row cells={[1, 1, 1, 0]} /> },
+          ],
+        },
+        {
+          text: "Every row and column has as many suns as moons.",
+          pictures: [
+            { alt: "two suns and two moons", mark: "right", show: <Row cells={[1, 2, 2, 1]} /> },
+            { alt: "three suns and one moon", mark: "wrong", show: <Row cells={[1, 2, 1, 1]} /> },
+          ],
+        },
+        {
+          text: "= means the same, × means different.",
+          pictures: [
+            { alt: "two moons joined by =", mark: "right", show: <Row cells={[0, 2, 2, 0]} link="=" /> },
+            { alt: "a sun and a moon joined by ×", mark: "right", show: <Row cells={[0, 1, 2, 0]} link="x" /> },
+          ],
+        },
+        {
+          text: "Stuck? A hint fills one cell and shows why.",
+          pictures: [
+            {
+              alt: "Two suns with a dashed border explain the new moon next to them.",
+              show: <Row cells={[1, 1, 2, 0]} hinted={2} because={[0, 1]} />,
+            },
+          ],
+        },
       ],
       reasons: {
         fix: "This entry was wrong. It is fixed now.",
