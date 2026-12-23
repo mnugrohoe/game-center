@@ -16,7 +16,7 @@
 ## Code
 - One package per game. Games never import each other. Business rules are pure functions and are tested.
 - Every standard is written down: a new or changed rule, token, size, or time goes into `docs/DESIGN.md` (how it looks and plays)
-  or `docs/ARCHITECTURE.md` (how it is built) in the same commit. A rule that is only in the code is not a rule.
+  or `docs/ARCHITECTURE.md` (how it is built), or `docs/games/<id>.md` when it is about one game, in the same commit. A rule that is only in the code is not a rule.
 - UI work: `docs/DESIGN.md` ("Look" and "Art") gives the direction; the antislop skills in `.agents/skills` are the filter.
 - Shared code: check `packages/puzzle-core/README.md` and `packages/ui/README.md` before writing a helper.
 - Tailwind: use named utilities, avoid `-[...]` values when a name exists; merge classes with `cn()`.

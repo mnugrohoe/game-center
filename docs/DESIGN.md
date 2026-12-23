@@ -182,61 +182,13 @@ A level is chosen by the thinking it needs, not only by its length: a chapter br
 A puzzle does not need to have only one solution. The boss gives 1.75 times the
 estimated solving time.
 
-Mambo, from light to heavy:
-
-| Thinking | Example | First in chapter 1 |
-|---|---|---|
-| neighbours | two suns side by side: a moon follows | level 1 |
-| count | the line has all its suns: the rest are moons | level 5 |
-| whole line | every possible filling has the same symbol here | level 10 |
-| what if | the other symbol leads to a dead end | later chapters |
-
-Two equal rows are allowed in Mambo, so there are only three rules to learn.
-
-The Mambo board answers like this:
-
-| The player | The board |
-|---|---|
-| taps a cell | empty, sun, moon, empty |
-| taps a fixed cell | the cell shakes |
-| breaks a rule: three in a row, a link, or too many of one symbol in a line | the cells or the link turn red after half a second, also while the line is not full |
-| uses Hint | the new entry has a solid blue border, the cells that explain it a dashed one, and a sentence says why |
-
-Sets: three cards are a Set when each feature is the same on all three or different on all three. A Set is harder to see
-the more features differ. Chapter 1:
-
-| Levels | Cards | Features |
-|---|---|---|
-| 1 to 4 | 6 | symbol and color |
-| 5 to 9 | 9 | count as well |
-| 10 to 14 | 9 or 12 | texture as well |
-| 15, bonus | 9 | without texture |
-| 16 to 20 | 12 | all four, more Sets with three or four differences |
-
-- Every valid Set counts, and reaching the target wins. The cards stay on the board and can serve in another Set.
-- The same Set counts once; trying it again is not a mistake. Three cards that are no Set are one mistake, never a loss.
-- At most 12 cards in chapter 1, so that three columns fit a phone.
-
-The Sets board answers like this:
-
-| The player | The board |
-|---|---|
-| taps a card | the card rises with a yellow border; a second tap puts it back |
-| taps the third card | the three are checked at once, without a button. This cannot be undone |
-| finds a Set | the cards hop and the Set fills a place above the board, upright, its three cards below each other; there are as many places as the target |
-| is wrong | the cards shake with a red border, and a sentence names the feature that does not fit |
-| repeats a Set | its place lights up and a sentence says so |
-| uses Hint | two cards of a Set are picked with a blue border; Hint again takes the third |
-| uses Check | cards that are in no Set left are dimmed |
-
-Card colors on `mist` are a triad, 120° apart: orange `#e55f06`, green `#07401e`, purple `#864eda`. The green has to be this
-dark: a lighter one looks like the orange to a color-blind player. All have a contrast of at least 3:1 and stay
-apart for color-blind players. Measure again before changing one.
+The rules, ways of thinking, levels, and board of one game are in its own page: [Mambo](games/mambo.md),
+[Sets](games/sets.md).
 
 ### Rules per level
 
-A level can add a time limit, a number of attempts, or a target. In Sets the target may be lower than
-the number of sets on the board; reaching the target wins and locks the board.
+A level can add a time limit, a number of attempts, or a target. Reaching the target wins and
+locks the board.
 
 ## Playing
 
@@ -334,3 +286,5 @@ Every game goes through the same steps. The owner decides at steps 2, 4, and 7:
 6. Add the How to play pages.
 7. The owner plays it on a phone and approves the difficulty and the times.
 8. Art images, then the next chapters.
+9. Write the summary in `docs/games/<id>.md`: screenshots, rules, ways of thinking, every level, the board, the tools.
+   Write it when the board and guide are built, and bring it up to date after steps 7 and 8.

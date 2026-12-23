@@ -31,6 +31,7 @@ All commands: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#commands).
 |---|---|
 | [docs/PRD.md](docs/PRD.md) | What do we build, for whom, and what not? |
 | [docs/DESIGN.md](docs/DESIGN.md) | How do games play: levels, score, tools, coins, saving? |
+| [docs/games/](docs/games) | One game in full, with screenshots: [Mambo](docs/games/mambo.md), [Sets](docs/games/sets.md) |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Where does code go, what may import what, how do I add a game? |
 | [packages/puzzle-core/README.md](packages/puzzle-core/README.md) | Which shared logic exists? |
 | [packages/ui/README.md](packages/ui/README.md) | Which shared screen parts and hooks exist? |
