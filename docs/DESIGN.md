@@ -184,7 +184,7 @@ A puzzle does not need to have only one solution. In Kings a level never needs a
 estimated solving time; in Tower it gives fewer guesses instead.
 
 The rules, ways of thinking, levels, and board of one game are in its own page: [Mambo](../games/mambo/README.md),
-[Sets](../games/sets/README.md), [Tower](../games/tower/README.md).
+[Sets](../games/sets/README.md), [Tower](../games/tower/README.md), [Kings](../games/kings/README.md).
 
 ### Rules per level
 
@@ -275,7 +275,7 @@ The contract in `packages/puzzle-core/src/game/contract.ts` against every game:
 
 ## Order of work
 
-From easy to hard to build: Mambo, Sets, and Tower (chapter 1 is done), Kings, Shikaku, Arukone. A game keeps its old screen
+From easy to hard to build: Mambo, Sets, Tower, and Kings (chapter 1 is done), Shikaku, Arukone. A game keeps its old screen
 until its turn.
 
 Every game goes through the same steps. The owner decides at steps 2, 4, and 7:

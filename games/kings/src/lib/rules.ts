@@ -13,6 +13,19 @@ export interface KingsMove {
 
 export const placeKey = ([r, c]: Cell): string => `${r}-${c}`;
 
+export type Conflict = "row" | "column" | "region" | "touch";
+
+/** The kings that attack each other, and the rule the first pair breaks. */
+export function conflictsOf(puzzle: KingsLevelPuzzle, marks: Marks): { kings: ReadonlySet<string>; pairs: number; kind: Conflict | null } {
+  const kings = kingsOn(marks);
+  const pairs = kings.flatMap((king, i) =>
+    kings.slice(i + 1).filter((other) => attacks(puzzle, king, other)).map((other): [Cell, Cell] => [king, other]),
+  );
+  const kindOf = ([[r1, c1], [r2, c2]]: [Cell, Cell]): Conflict =>
+    r1 === r2 ? "row" : c1 === c2 ? "column" : puzzle.regions[r1][c1] === puzzle.regions[r2][c2] ? "region" : "touch";
+  return { kings: new Set(pairs.flat().map(placeKey)), pairs: pairs.length, kind: pairs.length > 0 ? kindOf(pairs[0]) : null };
+}
+
 export const kingsRules: GameRules<KingsLevelPuzzle, Marks, KingsMove> = {
   createBoard: ({ size }) => emptyMarks(size),
 
@@ -28,10 +41,7 @@ export const kingsRules: GameRules<KingsLevelPuzzle, Marks, KingsMove> = {
   },
 
   /** Pairs of kings that break a rule. A cross is a note of the player and breaks none. */
-  violations(puzzle, board) {
-    const kings = kingsOn(board);
-    return kings.flatMap((king, i) => kings.slice(i + 1).filter((other) => attacks(puzzle, king, other))).length;
-  },
+  violations: (puzzle, board) => conflictsOf(puzzle, board).pairs,
 
   wrongPlaces: (puzzle, board) => keepPossible(puzzle, board).wrong.map(placeKey),
 

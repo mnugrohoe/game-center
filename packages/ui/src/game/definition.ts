@@ -12,6 +12,8 @@ export interface BoardProps<P, B, M> {
   wrong: ReadonlySet<string>;
   /** The place the last hint filled in. */
   hinted: string | null;
+  /** The last hint in full, for a game where one step changes several places. */
+  hintMove?: M | null;
   /** The places that explain the last hint. */
   because: ReadonlySet<string>;
   won: boolean;

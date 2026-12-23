@@ -130,10 +130,12 @@ function byRoom(puzzle: KingsLevelPuzzle, open: Units): Step[] {
   });
 }
 
-const bySingle = (open: Units): Step[] =>
-  allOf(open)
-    .filter((cells) => cells.length === 1)
-    .map((cells) => ({ cells, mark: 2 }));
+const bySingle = (units: Units, open: Units): Step[] =>
+  (["region", "row", "column"] as const).flatMap((kind) =>
+    open[kind].flatMap((cells, i): Step[] =>
+      cells.length === 1 ? [{ cells, mark: 2, because: units[kind][i].filter((cell) => keyOf(cell) !== keyOf(cells[0])) }] : [],
+    ),
+  );
 
 /** A king here ends, with only forced kings after it, in a row, column, or region without a cell. */
 function byTrial(puzzle: KingsLevelPuzzle, units: Units, open: Units, marks: Marks): Step[] {
@@ -145,7 +147,7 @@ function byTrial(puzzle: KingsLevelPuzzle, units: Units, open: Units, marks: Mar
         units[kind].some((cells, i) => left[kind][i].length === 0 && !cells.some(([r, c]) => trial[r][c] === 2)),
       );
       if (stuck) return [{ cells: [cell], mark: 1 }];
-      const [next] = bySingle(left);
+      const [next] = bySingle(units, left);
       if (!next) return [];
       trial = place(trial, next);
     }
@@ -164,7 +166,7 @@ const unique = (steps: Step[]): Step[] => [...new Map(steps.map((step) => [step.
 function findSteps(puzzle: KingsLevelPuzzle, units: Units, marks: Marks): { reason: Reason; steps: Step[] } | null {
   const open = openUnits(puzzle, units, marks);
   for (const [reason, find] of [
-    ["single", () => bySingle(open)],
+    ["single", () => bySingle(units, open)],
     ["line", () => byLines(puzzle, open, 1)],
     ["noRoom", () => byRoom(puzzle, open)],
     ["lines", () => byLines(puzzle, open, 2)],

@@ -7,7 +7,7 @@ import { kingsLevels } from "./levels";
 import data from "./levels.json";
 import { emptyMarks, findSolutions, kingsOn, place, rateKings, type Cell, type KingsLevelPuzzle, type Marks } from "./reason";
 import { makeRegions } from "./regions";
-import { kingsRules } from "./rules";
+import { conflictsOf, kingsRules } from "./rules";
 import { checkKingsComplete } from "./validation";
 
 const isWhole = ({ size, regions }: KingsLevelPuzzle): boolean =>
@@ -91,6 +91,13 @@ describe("Kings rules", () => {
     const pair = (a: Cell, b: Cell) => kingsRules.violations(loose, put(emptyMarks(4), 2, a, b));
     expect([pair([0, 0], [0, 3]), pair([0, 0], [3, 0]), pair([0, 1], [1, 0]), pair([1, 1], [2, 2])]).toEqual([1, 1, 1, 1]);
     expect(pair([0, 1], [1, 3])).toBe(0);
+  });
+
+  it("names the rule that two kings break", () => {
+    const loose = { size: 4, regions: [[0, 0, 1, 1], [0, 0, 1, 1], [2, 2, 3, 3], [2, 2, 3, 3]] };
+    const kind = (a: Cell, b: Cell) => conflictsOf(loose, put(emptyMarks(4), 2, a, b)).kind;
+    expect([kind([0, 0], [0, 1]), kind([0, 0], [1, 0]), kind([0, 1], [1, 0]), kind([1, 1], [2, 2]), kind([0, 1], [1, 3])])
+      .toEqual(["row", "column", "region", "touch", null]);
   });
 
   it("does not win with a king too many or with crosses only", () => {

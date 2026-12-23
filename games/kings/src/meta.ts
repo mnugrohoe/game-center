@@ -10,7 +10,7 @@ export const meta: GameMetadata = {
   tags: ["puzzle", "logic", "grid-based", "chess-puzzle", "n-queens"],
   icon: KingsLogo,
   rules: [
-    "Place one king in every row, column, and coloured region.",
+    "Place one king in every row, column, and colored region.",
     "Kings never touch, not even at a corner.",
     "Mark the cells where a king cannot be.",
   ],

@@ -41,12 +41,12 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
   );
   const [message, setMessage] = useState("");
   const [wrong, setWrong] = useState(NOTHING);
-  const [hinted, setHinted] = useState<string | null>(null);
+  const [hintMove, setHintMove] = useState<M | null>(null);
   const [because, setBecause] = useState(NOTHING);
 
   const clearMarks = useCallback(() => {
     setMessage("");
-    setHinted(null);
+    setHintMove(null);
     setBecause(NOTHING);
   }, []);
   const onMove = useCallback(
@@ -92,7 +92,7 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
     if (tool === "hint") {
       const hint = game.rules.hint(level.puzzle, board);
       if (!hint || !act({ type: "tool", tool })) return;
-      setHinted(game.rules.placeOf(hint.move));
+      setHintMove(hint.move);
       setBecause(new Set(hint.because));
       setMessage(texts.reasons[hint.reason] ?? "");
     } else if (tool === "check") {
@@ -165,7 +165,8 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
             rules={rules}
             onMove={onMove}
             wrong={marked}
-            hinted={hinted}
+            hinted={hintMove && game.rules.placeOf(hintMove)}
+            hintMove={hintMove}
             because={because}
             won={phase === "won"}
           />
