@@ -290,5 +290,16 @@ The contract in `packages/puzzle-core/src/game/contract.ts` against every game:
 
 ## Order of work
 
-Engine, then Mambo with one chapter. The owner plays it first. After that: Kings, Shikaku, Sets,
-Arukone, Tower. A game keeps its old screen until its turn.
+From easy to hard to build: Mambo (chapter 1 is done), Sets, Tower, Kings, Shikaku, Arukone. A game keeps its old screen
+until its turn.
+
+Every game goes through the same steps. The owner decides at steps 2, 4, and 7:
+
+1. Review the core game: its rules, and what the present generator really makes, measured.
+2. Agree on the rules, the ways of thinking from light to heavy, and the plan of chapter 1.
+3. Build it on the engine: rules, bot, levels.
+4. Agree on the board: taps, errors, and what each tool does.
+5. Build the board.
+6. Add the How to play pages.
+7. The owner plays it on a phone and approves the difficulty and the times.
+8. Art images, then the next chapters.
