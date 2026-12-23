@@ -6,11 +6,13 @@ describe("colorId", () => {
     expect(colorId(-1)).toEqual({
       bg: "0 0% 0% / 0",
       text: "0 0% 0% / 0",
+      hex: "#000",
     });
 
     expect(colorId("-1")).toEqual({
       bg: "0 0% 0% / 0",
       text: "0 0% 0% / 0",
+      hex: "#000",
     });
   });
 

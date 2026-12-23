@@ -103,15 +103,17 @@ describe("solveArukone — guards", () => {
     ).toBeNull();
   });
 
-  test("returns null if clues are not strictly ascending", () => {
-    expectPath(
+  test("visits clues by value, not by their order in the grid", () => {
+    const p = expectPath(
       solveArukone({
         rows: 2,
         cols: 2,
         grid: grid({ "0-0": 1, "1-0": 3, "0-1": 2 }),
         walls: [],
       }),
-    ).toBeNull();
+    );
+    p.toPassThrough("0-1", "1-0");
+    p.toEndAt("1-0");
   });
 });
 
@@ -122,13 +124,13 @@ describe("solveArukone — basic correctness", () => {
     const result = solveArukone({
       rows: 2,
       cols: 2,
-      grid: grid({ "0-0": 1, "1-1": 4 }),
+      grid: grid({ "0-0": 1, "1-0": 4 }),
       walls: [],
     });
     const p = expectPath(result);
     p.toBeValidHamiltonianPath(2, 2);
     p.toStartAt("0-0");
-    p.toEndAt("1-1");
+    p.toEndAt("1-0");
   });
 
   test("3x3: consecutive clues 1→5→9", () => {
@@ -149,12 +151,12 @@ describe("solveArukone — basic correctness", () => {
     const result = solveArukone({
       rows: 2,
       cols: 3,
-      grid: grid({ "1-1": 1, "0-0": 6 }),
+      grid: grid({ "1-1": 1, "0-1": 6 }),
       walls: [],
     });
     const p = expectPath(result);
     p.toStartAt("1-1");
-    p.toEndAt("0-0");
+    p.toEndAt("0-1");
   });
 });
 
@@ -180,18 +182,18 @@ describe("solveArukone — last clue must be endpoint", () => {
       rows: 6,
       cols: 6,
       grid: grid({
-        "2-0": 1, // top
-        "0-5": 2,
-        "2-5": 3,
-        "0-3": 4, // from image
-        "5-5": 5,
+        "0-0": 1,
+        "2-1": 2,
+        "2-2": 3,
+        "0-3": 4,
+        "4-4": 5,
         "5-0": 9, // must be last
       }),
       walls: [],
     });
     const p = expectPath(result);
     p.toBeValidHamiltonianPath(6, 6);
-    p.toStartAt("2-0");
+    p.toStartAt("0-0");
     p.toEndAt("5-0");
   });
 

@@ -69,7 +69,8 @@ export function solveArukone({
         const lastClueCell = [...clueMap.entries()].find(
           ([, v]) => v === maxClue,
         )?.[0];
-        if (lastClueCell && lastCell !== lastClueCell) {
+        // With only clue 1 there is no separate end clue: the path may end anywhere.
+        if (maxClue > 1 && lastClueCell && lastCell !== lastClueCell) {
           visited.delete(current);
           path.pop();
           return false;
