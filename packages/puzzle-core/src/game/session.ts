@@ -1,0 +1,165 @@
+/**
+ * One attempt at one level. A pure reducer: every action carries the time it happened,
+ * so tests and a future server can replay it.
+ */
+import type { GameRules, Level } from "./contract";
+import { ADD_TIME_MS, noTools, type Tool, type ToolCounts } from "./economy";
+
+export type Phase = "ready" | "playing" | "paused" | "won" | "lost";
+
+export interface Session<B> {
+  levelId: string;
+  board: B;
+  past: B[];
+  future: B[];
+  phase: Phase;
+  lostBy: "time" | "rules" | null;
+  /** Play time up to `runningSince`. */
+  elapsedMs: number;
+  runningSince: number | null;
+  extraMs: number;
+  mistakes: number;
+  /** Broken rules already counted as mistakes. */
+  settled: number;
+  lastPlace: string | null;
+  tools: ToolCounts;
+}
+
+export type Action<M> =
+  | { type: "move"; move: M; now: number }
+  | { type: "tool"; tool: Tool; now: number }
+  | { type: "undo" | "redo" | "restart" | "pause" | "resume" | "tick"; now: number };
+
+const MAX_PAST = 100;
+
+export function startSession<P, B, M>(rules: GameRules<P, B, M>, level: Level<P>): Session<B> {
+  return {
+    levelId: level.id,
+    board: rules.createBoard(level.puzzle, level.rules),
+    past: [],
+    future: [],
+    phase: "ready",
+    lostBy: null,
+    elapsedMs: 0,
+    runningSince: null,
+    extraMs: 0,
+    mistakes: 0,
+    settled: 0,
+    lastPlace: null,
+    tools: noTools(),
+  };
+}
+
+export const elapsedAt = (s: Session<unknown>, now: number): number =>
+  s.elapsedMs + (s.runningSince === null ? 0 : Math.max(0, now - s.runningSince));
+
+/** Milliseconds left, or null on a level without a time limit. */
+export function remainingAt(s: Session<unknown>, level: Level<unknown>, now: number): number | null {
+  if (level.rules.timeLimit === undefined) return null;
+  return Math.max(0, level.rules.timeLimit * 1000 + s.extraMs - elapsedAt(s, now));
+}
+
+const stopClock = <B>(s: Session<B>, now: number): Session<B> => ({
+  ...s,
+  elapsedMs: elapsedAt(s, now),
+  runningSince: null,
+});
+
+/** What to store: never a running clock, so closing the tab costs no time. */
+export const toSaved = <B>(s: Session<B>, now: number): Session<B> =>
+  s.phase === "playing" ? { ...stopClock(s, now), phase: "paused" } : s;
+
+/** Whether a tool can do something now. Ask before taking it from the bag. */
+export function canUse(s: Session<unknown>, level: Level<unknown>, tool: Tool): boolean {
+  if (tool === "time") {
+    if (level.rules.timeLimit === undefined || s.extraMs > 0) return false;
+    return s.phase === "playing" || (s.phase === "lost" && s.lostBy === "time");
+  }
+  return s.phase === "ready" || s.phase === "playing";
+}
+
+/** Returns the same object when the action does nothing. */
+export function reduce<P, B, M>(
+  rules: GameRules<P, B, M>,
+  level: Level<P>,
+  state: Session<B>,
+  action: Action<M>,
+): Session<B> {
+  const { now } = action;
+  if (action.type === "restart") return startSession(rules, level);
+
+  // Time runs out before anything else can happen.
+  if (state.phase === "playing" && remainingAt(state, level, now) === 0) {
+    return { ...stopClock(state, now), phase: "lost", lostBy: "time" };
+  }
+
+  const run = (s: Session<B>): Session<B> =>
+    s.phase === "ready" ? { ...s, phase: "playing", runningSince: now } : s;
+  const judge = (s: Session<B>): Session<B> => {
+    const status = rules.status(level.puzzle, s.board, level.rules);
+    if (status === "playing") return s;
+    return { ...stopClock(s, now), phase: status, lostBy: status === "lost" ? "rules" : null };
+  };
+  const place = (s: Session<B>, board: B, final = false): Session<B> => ({
+    ...s,
+    board,
+    past: final ? [] : [...s.past, s.board].slice(-MAX_PAST),
+    future: [],
+  });
+  /** Count rules the player left broken before going on to another place. */
+  const settle = (s: Session<B>, next: string | null): Session<B> => {
+    if (s.lastPlace === null || s.lastPlace === next) return { ...s, lastPlace: next };
+    const broken = rules.violations(level.puzzle, s.board);
+    return { ...s, lastPlace: next, settled: broken, mistakes: s.mistakes + (broken > s.settled ? 1 : 0) };
+  };
+  const active = state.phase === "ready" || state.phase === "playing";
+
+  switch (action.type) {
+    case "move": {
+      if (!active) return state;
+      const result = rules.applyMove(level.puzzle, state.board, action.move, level.rules);
+      if (!result) return state;
+      const settled = settle(run(state), rules.placeOf(action.move));
+      return judge(place(settled, result.board, result.final));
+    }
+    case "undo":
+    case "redo": {
+      const from = action.type === "undo" ? state.past : state.future;
+      if (!active || from.length === 0) return state;
+      const board = from[from.length - 1];
+      const rest = from.slice(0, -1);
+      return judge({
+        ...state,
+        board,
+        past: action.type === "undo" ? rest : [...state.past, state.board],
+        future: action.type === "undo" ? [...state.future, state.board] : rest,
+        lastPlace: null,
+        settled: rules.violations(level.puzzle, board),
+      });
+    }
+    case "pause":
+      return state.phase === "playing" ? { ...stopClock(state, now), phase: "paused" } : state;
+    case "resume":
+      return state.phase === "paused" ? { ...state, phase: "playing", runningSince: now } : state;
+    case "tool": {
+      const { tool } = action;
+      if (!canUse(state, level, tool)) return state;
+      const used = { ...run(state), tools: { ...state.tools, [tool]: state.tools[tool] + 1 } };
+      if (tool === "check") return used;
+      if (tool === "time") {
+        return { ...used, extraMs: ADD_TIME_MS, phase: "playing", lostBy: null, runningSince: used.runningSince ?? now };
+      }
+      if (tool === "solve") {
+        const board = rules.solve(level.puzzle, state.board);
+        return board ? judge(place(used, board)) : state;
+      }
+      const hint = rules.hint(level.puzzle, state.board);
+      const result = hint && rules.applyMove(level.puzzle, state.board, hint.move, level.rules);
+      if (!result) return state;
+      const next = { ...place(used, result.board, result.final), lastPlace: null };
+      return judge({ ...next, settled: rules.violations(level.puzzle, result.board) });
+    }
+    case "tick":
+      return state;
+  }
+}

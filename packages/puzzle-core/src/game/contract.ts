@@ -1,0 +1,59 @@
+/**
+ * What a game supplies to the shared engine. See docs/GAME-DESIGN.md.
+ * Boards and moves are plain JSON: the engine saves and compares them.
+ */
+
+export type LevelKind = "normal" | "bonus" | "boss";
+
+/** Extra rules a single level can add. */
+export interface LevelRules {
+  /** Seconds. The clock counts down and the level is lost at zero. */
+  timeLimit?: number;
+  attempts?: number;
+  target?: number;
+}
+
+export interface Level<P> {
+  /** Stable forever, for example "mambo-001". Progress is stored under it. */
+  id: string;
+  n: number;
+  chapter: number;
+  kind: LevelKind;
+  rules: LevelRules;
+  /** Bot estimate of a normal solving time, in seconds. */
+  par: number;
+  /** Bot effort: the sum of the cost of every step. */
+  effort: number;
+  puzzle: P;
+}
+
+export interface MoveResult<B> {
+  board: B;
+  /** A final move (a submitted guess, a found set) cannot be undone. */
+  final?: boolean;
+}
+
+export interface Hint<M> {
+  move: M;
+  /** Why this step is right. The game translates it. */
+  reason: string;
+}
+
+/** The rules of one game: pure functions, no React and no clock. */
+export interface GameRules<P, B, M> {
+  createBoard(puzzle: P, rules: LevelRules): B;
+  /** The new board, or null when the move is not allowed or changes nothing. */
+  applyMove(puzzle: P, board: B, move: M, rules: LevelRules): MoveResult<B> | null;
+  /** The place a move works on. Going on to another place settles the previous one. */
+  placeOf(move: M): string;
+  /** Judged by the rules only, never by comparing with a stored solution. */
+  status(puzzle: P, board: B, rules: LevelRules): "playing" | "won" | "lost";
+  /** Number of rules broken on the board right now. */
+  violations(puzzle: P, board: B): number;
+  /** Places the player must change before the board can still be finished. Empty = fine. */
+  wrongPlaces(puzzle: P, board: B): string[];
+  /** One correct step from this board; it corrects a wrong place first. */
+  hint(puzzle: P, board: B): Hint<M> | null;
+  /** A finished board that keeps as much of the player's work as possible. */
+  solve(puzzle: P, board: B): B | null;
+}
