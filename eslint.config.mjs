@@ -12,6 +12,12 @@ export default defineConfig([
   ...nextTs,
   { settings: { next: { rootDir: "apps/hub/" } } },
   {
+    // every element made in a loop needs a key, fragments included
+    rules: {
+      "react/jsx-key": ["error", { checkFragmentShorthand: true, checkKeyMustBeforeSpread: true, warnOnDuplicates: true }],
+    },
+  },
+  {
     files: ["games/**/*.{ts,tsx}"],
     rules: forbid(
       "^(@/|@game-center/(?!(ui|puzzle-core)($|/)))",

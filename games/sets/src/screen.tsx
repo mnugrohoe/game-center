@@ -47,7 +47,7 @@ import {
   SymbolToken,
   TextureToken,
 } from "./lib/types";
-import { FaPlus } from "react-icons/fa6";
+import { Plus } from "lucide-react";
 import { cardSignature } from "./lib/solver";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -330,7 +330,7 @@ function SetsGame() {
             ),
             generateLabel: (
               <>
-                <FaPlus /> Add card
+                <Plus size="1em" /> Add card
               </>
             ),
             initialValues: {

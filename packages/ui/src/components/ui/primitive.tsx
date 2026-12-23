@@ -24,7 +24,7 @@ import { T } from "./tokens";
 import ProgressRing from "./ProgressRing";
 import { ButtonType, ColorType, StyleType } from "../../types";
 import { StatItem } from "./SolverPanel";
-import { FaMinus, FaPlus } from "react-icons/fa6";
+import { Minus, Plus } from "lucide-react";
 import { clamp } from "@game-center/puzzle-core";
 import { cn } from "../../cn";
 
@@ -168,7 +168,7 @@ export function InputNumberRow({
           className="flex h-8 w-8 items-center justify-center rounded cursor-pointer"
           style={{ color: color }}
         >
-          <FaMinus size={12} />
+          <Minus size={12} strokeWidth={3} />
         </button>
 
         <input
@@ -187,7 +187,7 @@ export function InputNumberRow({
           className="flex h-8 w-8 items-center justify-center rounded cursor-pointer"
           style={{ color: color }}
         >
-          <FaPlus size={12} />
+          <Plus size={12} strokeWidth={3} />
         </button>
       </div>
 

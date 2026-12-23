@@ -20,7 +20,7 @@
 - Versions follow SemVer; every release has a `CHANGELOG.md` entry.
 
 ## Project specific
-- Stack: pnpm workspace, Next.js 16, React 19, TypeScript, Tailwind CSS 4, Vitest.
+- Stack: pnpm workspace, Next.js 16, React 19, TypeScript 7, Tailwind CSS 4, Vitest, lucide icons.
 - Working / production branch: `claude` / `master`.
 - Check commands: `pnpm lint && pnpm typecheck && pnpm test && pnpm build`.
 - Data that must not break: level numbers. The same level must generate the same puzzle.

@@ -1,13 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useCallback } from "react";
-import {
-  FaEraser,
-  FaQuestion,
-  FaRegCopy,
-  FaXmark,
-  FaArrowTurnDown,
-} from "react-icons/fa6";
+import { CornerDownLeft, Copy, Eraser, QuestionMark, X } from "lucide-react";
 
 import {
   GridWrapper,
@@ -55,9 +49,9 @@ function HiddenPeg({ failed = false }: { failed?: boolean }) {
       }`}
     >
       {failed ? (
-        <FaXmark className="w-3 h-3" />
+        <X className="w-3 h-3" />
       ) : (
-        <FaQuestion className="w-3 h-3" />
+        <QuestionMark className="w-3 h-3" />
       )}
     </div>
   );
@@ -210,7 +204,7 @@ function AttemptRowChannel({
             className="p-1.5 rounded bg-slate-800/40 border border-slate-700/30 text-slate-400 hover:text-amber-400 hover:bg-slate-800 transition-all cursor-pointer"
             title="Copy arrangement to workspace"
           >
-            <FaRegCopy className="w-3.5 h-3.5" />
+            <Copy className="w-3.5 h-3.5" />
           </button>
         )}
         {isCurrentActiveRow && (
@@ -219,7 +213,7 @@ function AttemptRowChannel({
             className="p-1.5 rounded bg-slate-800/60 border border-slate-700/50 text-slate-400 hover:text-red-400 hover:bg-slate-800 transition-all cursor-pointer"
             title="Wipe active row"
           >
-            <FaEraser className="w-3.5 h-3.5" />
+            <Eraser className="w-3.5 h-3.5" />
           </button>
         )}
       </div>
@@ -291,7 +285,7 @@ function AttemptRowChannel({
                 : "bg-slate-900 border-slate-800 text-slate-600 cursor-not-allowed"
             }`}
           >
-            <FaArrowTurnDown className="w-3.5 h-3.5 rotate-90" />
+            <CornerDownLeft className="w-3.5 h-3.5" />
           </button>
         )}
         {isPastSubmittedRow && (

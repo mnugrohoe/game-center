@@ -17,7 +17,7 @@ import { T, colorId, formatTime } from "@game-center/ui/tokens";
 import ParamsPanel from "@game-center/ui/components/ui/ParamsPanel";
 
 import { ColorType, GeneratorMode } from "@game-center/ui/types";
-import { FaArrowRotateLeft, FaGear, FaPlus } from "react-icons/fa6";
+import { Plus, RotateCcw, Settings } from "lucide-react";
 import {
   ARUKONE_TIERS,
   type ArukoneParams,
@@ -114,7 +114,7 @@ function ArukoneGame() {
   const gameplayActions: ActionDef[] = [
     {
       label: "Auto-Solve",
-      icon: <FaGear />,
+      icon: <Settings size="1em" />,
       color: `${colorId(0).hex}` as ColorType,
       disabled:
         (!ctx.board.puzzle.value && !ctx.board.customPuzzle.value) ||
@@ -133,14 +133,14 @@ function ArukoneGame() {
     },
     {
       label: "Clear Board",
-      icon: <FaArrowRotateLeft />,
+      icon: <RotateCcw size="1em" />,
       color: `${colorId(2).hex}` as ColorType,
       disabled: !ctx.board.puzzle.value && !ctx.board.customPuzzle,
       onClick: ctx.clearBoard,
     },
     {
       label: "New Puzzle",
-      icon: <FaPlus />,
+      icon: <Plus size="1em" />,
       color: `${colorId(3).hex}` as ColorType,
       disabled: !ctx.board.puzzle.value,
       onClick: ctx.loadNextPuzzle,

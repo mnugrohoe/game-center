@@ -13,7 +13,7 @@ import {
   StateProp,
 } from "../../types";
 import { levelToTierIdx } from "@game-center/puzzle-core";
-import { LuSparkles } from "react-icons/lu";
+import { Sparkles } from "lucide-react";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -166,7 +166,7 @@ export function GenerateBtn({
     >
       {label ?? (
         <>
-          <LuSparkles className="w-3.5 h-3.5" />
+          <Sparkles className="w-3.5 h-3.5" />
           <span>Generate</span>
         </>
       )}

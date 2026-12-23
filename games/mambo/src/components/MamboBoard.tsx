@@ -24,7 +24,7 @@ import {
 } from "../lib";
 import { constraintToGapCoord } from "../lib/utils";
 import MamboLogo from "./MamboLogo";
-import { FaEquals, FaX } from "react-icons/fa6";
+import { Equal, X } from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Constants
@@ -419,8 +419,8 @@ export default function MamboBoard() {
           }
         >
           <div className={iconClass} style={{ fontSize: iconSize }}>
-            {constraint?.type === "=" && <FaEquals />}
-            {constraint?.type === "x" && <FaX />}
+            {constraint?.type === "=" && <Equal size="1em" strokeWidth={3.5} />}
+            {constraint?.type === "x" && <X size="1em" strokeWidth={3.5} />}
             {isSolver && !constraint && (
               <span className={g.edge === "v" ? "rotate-90" : undefined}>
                 {g.edge === "v" ? "│" : "─"}

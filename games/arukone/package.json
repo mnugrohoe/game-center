@@ -1,6 +1,6 @@
 {
   "name": "@game-center/arukone",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "exports": {
@@ -15,7 +15,7 @@
   "dependencies": {
     "@game-center/puzzle-core": "workspace:*",
     "@game-center/ui": "workspace:*",
-    "react": "19.2.4",
-    "react-icons": "^5.6.0"
+    "lucide-react": "^1.95.0",
+    "react": "19.3.1"
   }
 }

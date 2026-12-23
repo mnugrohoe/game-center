@@ -25,11 +25,7 @@ import {
 } from "./lib/difficulty";
 import TowerLogo from "./components/Logo";
 import TowerBoard from "./components/TowerBoard";
-import {
-  FaArrowRotateLeft,
-  FaPlus,
-  FaWandMagicSparkles,
-} from "react-icons/fa6";
+import { Plus, RotateCcw, WandSparkles } from "lucide-react";
 
 // ---------------------------------------------------------------------------
 // Main Component
@@ -107,7 +103,7 @@ function TowerGame() {
   const gameplayActions: ActionDef[] = [
     {
       label: "Reveal Hint",
-      icon: <FaWandMagicSparkles />,
+      icon: <WandSparkles size="1em" />,
       color: T.amber,
       disabled:
         !ctx.board.puzzle.value || ctx.isComplete || ctx.board.isHintExhausted,
@@ -115,14 +111,14 @@ function TowerGame() {
     },
     {
       label: "Clear Board",
-      icon: <FaArrowRotateLeft />,
+      icon: <RotateCcw size="1em" />,
       color: T.text2,
       disabled: !ctx.board.puzzle.value,
       onClick: ctx.clearBoard,
     },
     {
       label: "New Puzzle",
-      icon: <FaPlus />,
+      icon: <Plus size="1em" />,
       color: T.green,
       disabled: !ctx.board.puzzle.value,
       onClick: ctx.loadNextPuzzle,

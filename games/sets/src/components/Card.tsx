@@ -1,6 +1,6 @@
 "use client";
 
-import { FaQuestion, FaX } from "react-icons/fa6";
+import { QuestionMark, X } from "lucide-react";
 import type { CardType } from "../lib/types";
 import SymbolRenderer from "./Shape";
 import { cn } from "@game-center/ui/cn";
@@ -85,7 +85,7 @@ export function SetCard({
           }}
           className="absolute top-0.5 right-0.5 opacity-0 group-hover:opacity-100 hover:opacity-100 w-4 h-4 flex items-center justify-center rounded-xs bg-err-bg border border-err-rim text-err font-mono text-[0.5rem] leading-none transition-all cursor-pointer z-10"
         >
-          <FaX />
+          <X size="1em" strokeWidth={3.5} />
         </button>
       )}
       <SymbolRenderer
@@ -140,7 +140,7 @@ export function SetTripletCards({
         ))
       ) : (
         <div className="flex flex-1 items-center justify-center text-muted/40">
-          <FaQuestion size={dimensions.baseSize * 12} />
+          <QuestionMark size={dimensions.baseSize * 12} strokeWidth={3} />
         </div>
       )}
     </div>
