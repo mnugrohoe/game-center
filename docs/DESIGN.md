@@ -182,8 +182,8 @@ A level is chosen by the thinking it needs, not only by its length: a chapter br
 A puzzle does not need to have only one solution. The boss gives 1.75 times the
 estimated solving time.
 
-The rules, ways of thinking, levels, and board of one game are in its own page: [Mambo](games/mambo.md),
-[Sets](games/sets.md).
+The rules, ways of thinking, levels, and board of one game are in its own page: [Mambo](../games/mambo/README.md),
+[Sets](../games/sets/README.md).
 
 ### Rules per level
 
@@ -286,5 +286,5 @@ Every game goes through the same steps. The owner decides at steps 2, 4, and 7:
 6. Add the How to play pages.
 7. The owner plays it on a phone and approves the difficulty and the times.
 8. Art images, then the next chapters.
-9. Write the summary in `docs/games/<id>.md`: screenshots, rules, ways of thinking, every level, the board, the tools.
+9. Write the summary in `games/<id>/README.md`: screenshots (WebP of a 360 px wide phone, in `games/<id>/ss/`), rules, ways of thinking, every level, the board, the tools.
    Write it when the board and guide are built, and bring it up to date after steps 7 and 8.
