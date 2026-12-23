@@ -9,7 +9,7 @@ Logic puzzle games for the browser. A pnpm workspace: one Next.js app and one pa
 | Shikaku | Divide the grid into rectangles that match their number | free play |
 | Sets | Find three cards that are all the same or all different in every feature | level map |
 | Arukone | Draw one line through every cell, passing the numbers in order | free play |
-| Tower | Guess the hidden order of colours from the clues | free play |
+| Tower | Find the hidden colors from the clues | level map |
 
 "Level map" games run on the shared engine; the others join one by one
 ([order of work](docs/DESIGN.md#order-of-work)).
@@ -31,7 +31,7 @@ All commands: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#commands).
 |---|---|
 | [docs/PRD.md](docs/PRD.md) | What do we build, for whom, and what not? |
 | [docs/DESIGN.md](docs/DESIGN.md) | How do games play: levels, score, tools, coins, saving? |
-| `games/<id>/README.md` | One game in full, with screenshots: [Mambo](games/mambo/README.md), [Sets](games/sets/README.md) |
+| `games/<id>/README.md` | One game in full, with screenshots: [Mambo](games/mambo/README.md), [Sets](games/sets/README.md), [Tower](games/tower/README.md) |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Where does code go, what may import what, how do I add a game? |
 | [packages/puzzle-core/README.md](packages/puzzle-core/README.md) | Which shared logic exists? |
 | [packages/ui/README.md](packages/ui/README.md) | Which shared screen parts and hooks exist? |

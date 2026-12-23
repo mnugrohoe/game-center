@@ -23,7 +23,9 @@ has no levels to go through, no progress, and no reason to come back.
 - [ ] Mambo played and approved by the owner
 - [x] Sets with a first chapter
 - [ ] Sets played and approved by the owner
-- [ ] Tower, Kings, Shikaku, and Arukone on the engine, in this order
+- [x] Tower with a first chapter
+- [ ] Tower played and approved by the owner
+- [ ] Kings, Shikaku, and Arukone on the engine, in this order
 - [ ] About 100 levels per game
 
 How each of these works: [DESIGN.md](DESIGN.md).

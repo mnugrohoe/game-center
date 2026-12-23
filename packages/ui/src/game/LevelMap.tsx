@@ -149,7 +149,7 @@ export function LevelMap<P, B, M>({ game }: { game: PlayableGame<P, B, M> }) {
           <ul className="mx-auto flex max-w-md justify-around px-4 pb-2 text-sm text-haze">
             {TOOL_ICONS.map(([tool]) => (
               <li key={tool}>
-                <ToolCount tool={tool} count={wallet.tools[tool]} />
+                <ToolCount tool={tool} count={wallet.tools[tool]} byGuess={game.triesLeft !== undefined} />
               </li>
             ))}
           </ul>

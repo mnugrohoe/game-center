@@ -100,6 +100,28 @@ describe("Tower rules", () => {
     expect(s.board.current).toEqual([0, null, null]);
   });
 
+  it("does not go on after the player has seen the answer, also when it was saved", () => {
+    const lost = [[3, 2, 1], [2, 3, 0], [0, 2, 1]].reduce(guess, start());
+    const seen = JSON.parse(JSON.stringify(reduce(towerRules, level, lost, { type: "showAnswer", now: 2 })));
+    expect(reduce(towerRules, level, seen, { type: "tool", tool: "time", now: 3 })).toBe(seen);
+    expect(reduce(towerRules, level, start(), { type: "showAnswer", now: 1 }).answerSeen).toBeUndefined();
+  });
+
+  it("copies an earlier guess, but not over a revealed slot", () => {
+    const board = { ...start().board, known: [0, null, null], current: [0, null, null] };
+    expect(towerRules.applyMove(puzzle, board, { row: [1, 0, 3] }, {})!.board.current).toEqual([0, 0, 3]);
+  });
+
+  it("loses, and goes on with one more guess", () => {
+    const lost = [[3, 2, 1], [2, 3, 0], [0, 2, 1]].reduce(guess, start());
+    const more = reduce(towerRules, level, lost, { type: "tool", tool: "time", now: 2 });
+    expect(more.phase).toBe("playing");
+    expect(guess(more, [0, 1, 2]).phase).toBe("won");
+    const again = guess(more, [1, 2, 0]);
+    expect(again.phase).toBe("lost");
+    expect(reduce(towerRules, level, again, { type: "tool", tool: "time", now: 3 })).toBe(again);
+  });
+
   it("solves by adding the answer as the last guess", () => {
     const done = towerRules.solve(puzzle, start().board)!;
     expect(towerRules.status(puzzle, done, level.rules)).toBe("won");

@@ -48,7 +48,9 @@ const messages = {
     next: "Next level",
     replay: "Play again",
     lostTime: "Out of time",
-    lostRules: "No attempts left",
+    lostRules: "No guesses left",
+    triesLeft: "Guesses left",
+    showAnswer: "Show the answer",
     lostText: "The puzzle stays the same.",
     retry: "Try again",
     tools: {
@@ -57,6 +59,10 @@ const messages = {
       time: { name: "Add time", text: "Adds 60 seconds, once per try." },
       solve: { name: "Auto-solve", text: "Finishes the board for 1 star at most." },
     },
+    /** Add time on a level without a clock but with a limited number of guesses. */
+    extraGuess: { name: "Add guess", text: "Adds one guess, once per try." },
+    addGuess: "Add one guess",
+    guessAdded: "One guess added.",
     toolLeft: (name: string, n: number) => `${name}, ${n} left`,
     buy: (price: number) => `Buy for ${price} coins`,
     short: (price: number, missing: number) => `Costs ${price} coins. You need ${missing} more.`,

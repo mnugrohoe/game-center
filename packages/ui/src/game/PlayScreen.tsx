@@ -4,7 +4,7 @@ import { useCallback, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ChevronLeft, CircleQuestionMark, Coins, Pause, Redo2, RotateCcw, Undo2 } from "lucide-react";
 import {
-  buyTool, canUse, elapsedAt, isOpen, remainingAt, resultOf, TOOL_PRICE, walletOf, type Level, type Tool,
+  buyTool, canUse, elapsedAt, isOpen, remainingAt, resultOf, rulesOf, TOOL_PRICE, walletOf, type Level, type Tool,
 } from "@game-center/puzzle-core/game";
 import { cn } from "../cn";
 import { formatTime } from "../components/ui/tokens";
@@ -16,7 +16,7 @@ import { Modal } from "./Modal";
 import { SaveWarning } from "./SaveWarning";
 import { saveStore, useSave } from "./store";
 import { Sunrise } from "./Sunrise";
-import { TOOL_ICONS } from "./tools";
+import { textOf, TOOL_ICONS } from "./tools";
 import { uniqueId, useSession } from "./useSession";
 
 type Open = { kind: "help" } | { kind: "buy"; tool: Tool } | { kind: "solve" } | null;
@@ -82,6 +82,10 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
   const { phase } = session;
   const remaining = remainingAt(session, level, now);
   const last = level.n === game.levels.length;
+  const rules = rulesOf(session, level);
+  const byGuess = level.rules.timeLimit === undefined && level.rules.attempts !== undefined;
+  const toolText = (tool: Tool) => textOf(tool, byGuess);
+  const canExtend = canUse(session, level, "time");
 
   const applyTool = (tool: Tool) => {
     clearMarks();
@@ -97,7 +101,7 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
       setWrong(new Set(places));
       setMessage(texts.check?.(places.length) ?? (places.length === 0 ? text.checkFine : text.checkWrong(places.length)));
     } else if (act({ type: "tool", tool }) && tool === "time") {
-      setMessage(text.timeAdded);
+      setMessage(byGuess ? text.guessAdded : text.timeAdded);
     }
   };
   const pressTool = (tool: Tool) => {
@@ -147,8 +151,10 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
             </dd>
           </div>
           <div className="text-right">
-            <dt>{text.mistakes}</dt>
-            <dd className="text-2xl font-bold tabular-nums text-mist">{session.mistakes}</dd>
+            <dt>{game.triesLeft ? text.triesLeft : text.mistakes}</dt>
+            <dd className="text-2xl font-bold tabular-nums text-mist">
+              {game.triesLeft?.(level.puzzle, board, rules) ?? session.mistakes}
+            </dd>
           </div>
         </dl>
 
@@ -156,7 +162,7 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
           <game.Board
             puzzle={level.puzzle}
             board={board}
-            rules={level.rules}
+            rules={rules}
             onMove={onMove}
             wrong={marked}
             hinted={hinted}
@@ -189,11 +195,11 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
               type="button"
               onClick={() => pressTool(tool)}
               disabled={!canUse(session, level, tool)}
-              aria-label={text.toolLeft(text.tools[tool].name, wallet.tools[tool])}
+              aria-label={text.toolLeft(toolText(tool).name, wallet.tools[tool])}
               className="play-focus relative flex flex-col items-center gap-1 rounded-2xl bg-dusk px-1 py-3 text-xs font-bold shadow-press-dark transition hover:brightness-110 active:translate-y-1 active:shadow-none disabled:opacity-40"
             >
               <Icon className="size-6 text-moonlight" aria-hidden />
-              {text.tools[tool].name}
+              {toolText(tool).name}
               <span
                 className={cn(
                   "absolute -top-1.5 right-1 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs font-bold tabular-nums",
@@ -210,8 +216,8 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
       {open?.kind === "help" ? (
         <HowTo key="help" steps={texts.howTo} onClose={close} />
       ) : open?.kind === "buy" ? (
-        <Modal key="buy" title={text.tools[open.tool].name} onClose={close}>
-          <p>{text.tools[open.tool].text}</p>
+        <Modal key="buy" title={toolText(open.tool).name} onClose={close}>
+          <p>{toolText(open.tool).text}</p>
           {wallet.coins < TOOL_PRICE[open.tool] ? (
             <p className="text-haze">{text.short(TOOL_PRICE[open.tool], TOOL_PRICE[open.tool] - wallet.coins)}</p>
           ) : (
@@ -272,7 +278,7 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
               {text.earned(reward.coins)}
             </p>
           )}
-          {reward.tool && <p className="font-semibold">{text.gotTool(text.tools[reward.tool].name)}</p>}
+          {reward.tool && <p className="font-semibold">{text.gotTool(toolText(reward.tool).name)}</p>}
           <Link href={last ? mapHref : `${mapHref}/${level.n + 1}`} className="play-button">
             {last ? text.map : text.next}
           </Link>
@@ -287,13 +293,19 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
         </Modal>
       ) : phase === "lost" ? (
         <Modal key="lost" title={session.lostBy === "time" ? text.lostTime : text.lostRules}>
-          <p className="text-haze">{text.lostText}</p>
+          {game.Answer && !canExtend && <game.Answer puzzle={level.puzzle} board={board} />}
+          <p className="text-haze">{texts.lost ?? text.lostText}</p>
           <button type="button" className="play-button" onClick={() => step("restart")}>
             {text.retry}
           </button>
-          {canUse(session, level, "time") && (
+          {canExtend && (
             <button type="button" className="play-button-quiet" onClick={() => pressTool("time")}>
-              {text.addTime}
+              {byGuess ? text.addGuess : text.addTime}
+            </button>
+          )}
+          {game.Answer && canExtend && (
+            <button type="button" className="play-button-quiet" onClick={() => act({ type: "showAnswer" })}>
+              {text.showAnswer}
             </button>
           )}
           <Link href={mapHref} className="play-button-quiet">

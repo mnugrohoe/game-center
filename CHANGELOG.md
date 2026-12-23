@@ -7,7 +7,7 @@
   The settings per game are drafts; no game uses the images yet.
 - Sets on the shared engine: level map, a first chapter of 20 levels, a new board, tools, and a guide with pictures.
   The old screen is in the sandbox.
-- Tower on the shared engine: rules, bot, and a first chapter of 20 levels. Players still see the old screen.
+- Tower on the shared engine: a first chapter of 20 levels, a new board, a guide, and one extra guess as a tool.
 - A page per game with screenshots, rules, every level, the board, and the tools: `games/<id>/README.md`.
 
 ### Changed

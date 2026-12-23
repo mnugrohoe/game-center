@@ -184,7 +184,7 @@ A puzzle does not need to have only one solution. The boss gives 1.75 times the
 estimated solving time; in Tower it gives fewer guesses instead.
 
 The rules, ways of thinking, levels, and board of one game are in its own page: [Mambo](../games/mambo/README.md),
-[Sets](../games/sets/README.md).
+[Sets](../games/sets/README.md), [Tower](../games/tower/README.md).
 
 ### Rules per level
 
@@ -198,6 +198,7 @@ locks the board.
 - The clock stops when the player pauses or leaves the tab. The board is hidden while paused.
 - Undo and redo in every game, except for moves that are final (a submitted guess, a found set).
 - Lost: retry the same puzzle for free. Tower mixes the colors with every try, so its answer cannot be learned by heart. After running out of time, "Add time" continues once.
+  In a game with a hidden answer, "Show the answer" ends the try for good.
 
 ## Score and stars
 
@@ -215,7 +216,7 @@ One bag and one wallet for all games.
 |---|---|---|---|
 | Hint | makes one correct step from the player's own board, corrects a wrong entry first | 200 | 60% |
 | Check | marks entries that make the board impossible to finish, until they are put right; in Sets, cards without a Set | 150 | 25% |
-| Add time | 60 more seconds, once per attempt | 250 | 14% |
+| Add time | 60 more seconds, once per attempt; one more guess on a level with limited guesses and no clock | 250 | 14% |
 | Auto-solve | finishes the board | 5000 | 1% |
 
 - First win: 10 coins, boss 50 (instead of 10). Each new star: 5. A perfect chapter of 20 levels gives 540;
@@ -274,7 +275,7 @@ The contract in `packages/puzzle-core/src/game/contract.ts` against every game:
 
 ## Order of work
 
-From easy to hard to build: Mambo (chapter 1 is done), Sets, Tower, Kings, Shikaku, Arukone. A game keeps its old screen
+From easy to hard to build: Mambo, Sets, and Tower (chapter 1 is done), Kings, Shikaku, Arukone. A game keeps its old screen
 until its turn.
 
 Every game goes through the same steps. The owner decides at steps 2, 4, and 7:

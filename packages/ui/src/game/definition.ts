@@ -36,6 +36,10 @@ export interface PlayableGame<P, B, M> {
   rules: GameRules<P, B, M>;
   levels: readonly Level<P>[];
   Board: ComponentType<BoardProps<P, B, M>>;
+  /** What the player was looking for, shown after a loss. Only for a game with a hidden answer. */
+  Answer?: ComponentType<{ puzzle: P; board: B }>;
+  /** Shown in place of the mistakes, on levels with a limited number of attempts. */
+  triesLeft?: (puzzle: P, board: B, rules: LevelRules) => number;
   texts: Localized<{
     chapters: string[];
     howTo: HowToStep[];
@@ -47,5 +51,7 @@ export interface PlayableGame<P, B, M> {
     answer?: (puzzle: P, board: B) => string | null | undefined;
     /** The result of Check, when "wrong entries" does not fit. */
     check?: (marked: number) => string;
+    /** Said after a loss, when the next try is not the same. */
+    lost?: string;
   }>;
 }

@@ -2,7 +2,7 @@
  * One attempt at one level. A pure reducer: every action carries the time it happened,
  * so tests and a future server can replay it.
  */
-import type { GameRules, Level } from "./contract";
+import type { GameRules, Level, LevelRules } from "./contract";
 import { ADD_TIME_MS, noTools, TOOLS, type Tool, type ToolCounts } from "./economy";
 
 export type Phase = "ready" | "playing" | "paused" | "won" | "lost";
@@ -18,6 +18,10 @@ export interface Session<B> {
   elapsedMs: number;
   runningSince: number | null;
   extraMs: number;
+  /** Added by the same tool on a level with a limited number of attempts. Missing in older saves. */
+  extraAttempts?: number;
+  /** The player looked at the answer after a loss, so this try cannot go on. */
+  answerSeen?: boolean;
   mistakes: number;
   /** Broken rules already counted as mistakes. */
   settled: number;
@@ -28,7 +32,7 @@ export interface Session<B> {
 export type Action<M> =
   | { type: "move"; move: M; now: number }
   | { type: "tool"; tool: Tool; now: number }
-  | { type: "undo" | "redo" | "restart" | "pause" | "resume" | "tick"; now: number };
+  | { type: "undo" | "redo" | "restart" | "pause" | "resume" | "showAnswer" | "tick"; now: number };
 
 const MAX_PAST = 100;
 
@@ -59,6 +63,10 @@ export function remainingAt(s: Session<unknown>, level: Level<unknown>, now: num
   return Math.max(0, level.rules.timeLimit * 1000 + s.extraMs - elapsedAt(s, now));
 }
 
+/** The level's rules for this try, with the attempts added by a tool. */
+export const rulesOf = ({ extraAttempts = 0 }: Session<unknown>, { rules }: Level<unknown>): LevelRules =>
+  rules.attempts === undefined ? rules : { ...rules, attempts: rules.attempts + extraAttempts };
+
 const stopClock = <B>(s: Session<B>, now: number): Session<B> => ({
   ...s,
   elapsedMs: elapsedAt(s, now),
@@ -72,8 +80,9 @@ export const toSaved = <B>(s: Session<B>, now: number): Session<B> =>
 /** Whether a tool can do something now. Ask before taking it from the bag. */
 export function canUse(s: Session<unknown>, level: Level<unknown>, tool: Tool): boolean {
   if (tool === "time") {
-    if (level.rules.timeLimit === undefined || s.extraMs > 0) return false;
-    return s.phase === "playing" || (s.phase === "lost" && s.lostBy === "time");
+    const { timeLimit, attempts } = level.rules;
+    if ((timeLimit ?? attempts) === undefined || s.extraMs > 0 || s.extraAttempts || s.answerSeen) return false;
+    return s.phase === "playing" || (s.phase === "lost" && s.lostBy === (timeLimit === undefined ? "rules" : "time"));
   }
   return s.phase === "ready" || s.phase === "playing";
 }
@@ -105,7 +114,7 @@ export function reduce<P, B, M>(
   const run = (s: Session<B>): Session<B> =>
     s.phase === "ready" ? { ...s, phase: "playing", runningSince: now } : s;
   const judge = (s: Session<B>): Session<B> => {
-    const status = rules.status(level.puzzle, s.board, level.rules);
+    const status = rules.status(level.puzzle, s.board, rulesOf(s, level));
     if (status === "playing") return s;
     return { ...stopClock(s, now), phase: status, lostBy: status === "lost" ? "rules" : null };
   };
@@ -126,7 +135,7 @@ export function reduce<P, B, M>(
   switch (action.type) {
     case "move": {
       if (!active) return state;
-      const result = rules.applyMove(level.puzzle, state.board, action.move, level.rules);
+      const result = rules.applyMove(level.puzzle, state.board, action.move, rulesOf(state, level));
       if (!result) return state;
       const next = place(settle(run(state), rules.placeOf(action.move)), result.board, result.final);
       if (!result.final) return judge(next);
@@ -153,20 +162,23 @@ export function reduce<P, B, M>(
       return state.phase === "playing" ? { ...stopClock(state, now), phase: "paused" } : state;
     case "resume":
       return state.phase === "paused" ? { ...state, phase: "playing", runningSince: now } : state;
+    case "showAnswer":
+      return state.phase === "lost" && !state.answerSeen ? { ...state, answerSeen: true } : state;
     case "tool": {
       const { tool } = action;
       if (!canUse(state, level, tool)) return state;
       const used = { ...run(state), tools: { ...state.tools, [tool]: state.tools[tool] + 1 } };
       if (tool === "check") return used;
       if (tool === "time") {
-        return { ...used, extraMs: ADD_TIME_MS, phase: "playing", lostBy: null, runningSince: used.runningSince ?? now };
+        const more = level.rules.timeLimit === undefined ? { extraAttempts: 1 } : { extraMs: ADD_TIME_MS };
+        return { ...used, ...more, phase: "playing", lostBy: null, runningSince: used.runningSince ?? now };
       }
       if (tool === "solve") {
         const board = rules.solve(level.puzzle, state.board);
         return board ? judge(place(used, board)) : state;
       }
       const hint = rules.hint(level.puzzle, state.board);
-      const result = hint && rules.applyMove(level.puzzle, state.board, hint.move, level.rules);
+      const result = hint && rules.applyMove(level.puzzle, state.board, hint.move, rulesOf(state, level));
       if (!result) return state;
       const next = { ...place(used, result.board, result.final), lastPlace: null };
       return judge({ ...next, settled: rules.violations(level.puzzle, result.board) });

@@ -15,6 +15,8 @@ export interface TowerBoard {
 
 export type TowerMove =
   | { slot: number; color: number | null; known?: true }
+  /** Copies an earlier guess into the current row. */
+  | { row: Row }
   | { submit: true };
 
 const isFull = (row: readonly (number | null)[]): row is Row => row.every((color) => color !== null);
@@ -37,6 +39,10 @@ export const towerRules: GameRules<TowerLevelPuzzle, TowerBoard, TowerMove> = {
       if (!isFull(current) || rows.some((row) => same(row, current))) return null;
       return { board: { ...board, rows: [...rows, current], current: known }, final: true };
     }
+    if ("row" in move) {
+      const copy = move.row.map((color, i) => known[i] ?? color);
+      return same(copy, current) ? null : { board: { ...board, current: copy } };
+    }
     const { slot, color } = move;
     if (slot < 0 || slot >= slots || (color !== null && (color < 0 || color >= colors))) return null;
     const put = (row: TowerBoard["current"]) => row.map((old, i) => (i === slot ? color : old));
@@ -44,7 +50,7 @@ export const towerRules: GameRules<TowerLevelPuzzle, TowerBoard, TowerMove> = {
     return current[slot] === color ? null : { board: { ...board, current: put(current) } };
   },
 
-  placeOf: (move) => ("submit" in move ? "submit" : `slot-${move.slot}`),
+  placeOf: (move) => ("slot" in move ? `slot-${move.slot}` : "row"),
 
   status(puzzle, board, { attempts }) {
     const used = guessesOf(puzzle, board);
