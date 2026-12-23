@@ -32,10 +32,10 @@ export type Action<M> =
 
 const MAX_PAST = 100;
 
-export function startSession<P, B, M>(rules: GameRules<P, B, M>, level: Level<P>): Session<B> {
+export function startSession<P, B, M>(rules: GameRules<P, B, M>, level: Level<P>, seed = 0): Session<B> {
   return {
     levelId: level.id,
-    board: rules.createBoard(level.puzzle, level.rules),
+    board: rules.createBoard(level.puzzle, level.rules, seed),
     past: [],
     future: [],
     phase: "ready",
@@ -93,7 +93,7 @@ export function reduce<P, B, M>(
   action: Action<M>,
 ): Session<B> {
   const { now } = action;
-  if (action.type === "restart") return startSession(rules, level);
+  if (action.type === "restart") return startSession(rules, level, now);
 
   // Time runs out before anything else can happen.
   if (state.phase === "playing" && remainingAt(state, level, now) === 0) {

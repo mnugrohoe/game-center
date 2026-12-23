@@ -8,6 +8,7 @@ What we build and why is in [PRD.md](PRD.md); where the code goes is in [ARCHITE
 - **One engine, many games.** The engine owns the clock, undo, levels, score, tools, coins, and saving.
   A game only supplies its rules, its board component, and its level catalogue.
 - **Following the rules is winning.** A puzzle may have several solutions; every one of them wins.
+  Tower is the exception: finding the one hidden answer is the game.
   Check follows the rules as well: an entry is wrong only when the rules can no longer be met with it. Nothing compares
   the player's board with one stored solution. Auto-solve shows one finished board.
 - **Each game may have its own generator.** Only the shape of the resulting level is shared.
@@ -180,7 +181,7 @@ The next chapter starts easier than the boss before it.
 
 A level is chosen by the thinking it needs, not only by its length: a chapter brings in one new way of thinking at a time.
 A puzzle does not need to have only one solution. The boss gives 1.75 times the
-estimated solving time.
+estimated solving time; in Tower it gives fewer guesses instead.
 
 The rules, ways of thinking, levels, and board of one game are in its own page: [Mambo](../games/mambo/README.md),
 [Sets](../games/sets/README.md).
@@ -196,13 +197,13 @@ locks the board.
 - The clock starts with the first move. It counts up, or down on levels with a time limit.
 - The clock stops when the player pauses or leaves the tab. The board is hidden while paused.
 - Undo and redo in every game, except for moves that are final (a submitted guess, a found set).
-- Lost: retry the same puzzle for free. After running out of time, "Add time" continues once.
+- Lost: retry the same puzzle for free. Tower mixes the colors with every try, so its answer cannot be learned by heart. After running out of time, "Add time" continues once.
 
 ## Score and stars
 
 - The score comes from speed, minus mistakes and tools used. Undo costs nothing.
 - A mistake is a broken rule left on the board when the player goes on to another place,
-  so passing through "sun" on the way to "moon" is not a mistake. After a final move it counts at once.
+  so passing through "sun" on the way to "moon" is not a mistake. In Tower it is a guess more than the bot needs. After a final move it counts at once.
 - 1 to 3 stars from the score. A win with Auto-solve gives at most 1 star.
 - Stars are for collecting; they do not open levels.
 
@@ -269,7 +270,7 @@ The contract in `packages/puzzle-core/src/game/contract.ts` against every game:
 | Shikaku | rectangles | add or remove a rectangle | none | time | time limit |
 | Sets | picked cards, found Sets, wrong tries | tap a card | every third card | time | target |
 | Arukone | path as a list of cells | replace the path after a drag | none | time | time limit |
-| Tower | submitted rows, current row | set a slot, submit | submit | attempts | attempts |
+| Tower | answer of this try, guesses, current row | set a slot, submit | submit | attempts | attempts |
 
 ## Order of work
 

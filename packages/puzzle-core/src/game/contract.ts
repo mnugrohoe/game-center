@@ -43,7 +43,8 @@ export interface Hint<M> {
 
 /** The rules of one game: pure functions, no React and no clock. */
 export interface GameRules<P, B, M> {
-  createBoard(puzzle: P, rules: LevelRules): B;
+  /** `seed` is different for every try, for a game that mixes something each time. Most games ignore it. */
+  createBoard(puzzle: P, rules: LevelRules, seed: number): B;
   /** The new board, or null when the move is not allowed or changes nothing. */
   applyMove(puzzle: P, board: B, move: M, rules: LevelRules): MoveResult<B> | null;
   /** The place a move works on. Going on to another place settles the previous one. */

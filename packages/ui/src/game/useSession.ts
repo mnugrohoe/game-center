@@ -24,7 +24,7 @@ function resume<P, B, M>(game: PlayableGame<P, B, M>, level: Level<P>): Session<
       // The board format changed since it was saved: start over.
     }
   }
-  return startSession(game.rules, level);
+  return startSession(game.rules, level, Date.now());
 }
 
 /** Runs one level and writes progress in the same step as the move that caused it. */

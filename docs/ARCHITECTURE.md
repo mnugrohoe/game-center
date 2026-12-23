@@ -40,7 +40,8 @@ How games play is decided in [DESIGN.md](DESIGN.md). A game joins the engine wit
 - `src/play.tsx`: a `PlayableGame` (`@game-center/ui/game`) with the board component and texts.
 - `src/sandbox.tsx`: the old generator and solver screen, served at `/sandbox/<id>`.
 
-Mambo and Sets have joined. The other games keep their own screen until their turn. To add a chapter: add a plan in `levels.build.test.ts`, run it with `BUILD_LEVELS=1`,
+Mambo and Sets have joined. Tower has its rules, bot, and chapter 1; its player screen is next. The other games keep
+their own screen until their turn. To add a chapter: add a plan in `levels.build.test.ts`, run it with `BUILD_LEVELS=1`,
 then add the hash of the new chapter to `levels.test.ts`.
 
 Only the player screens may import `@game-center/ui/game`; `pnpm check` fails otherwise,

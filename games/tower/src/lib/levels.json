@@ -1,0 +1,24 @@
+[
+  [
+    {"id":"tower-001","kind":"normal","attempts":6,"par":29,"effort":23.7,"colors":4,"repeats":false,"expected":2,"answer":"102","given":["302","031"]},
+    {"id":"tower-002","kind":"normal","attempts":6,"par":34,"effort":28.8,"colors":4,"repeats":false,"expected":2,"answer":"301","given":["012","032"]},
+    {"id":"tower-003","kind":"normal","attempts":6,"par":33,"effort":28.2,"colors":4,"repeats":false,"expected":3,"answer":"023","given":["321"]},
+    {"id":"tower-004","kind":"normal","attempts":6,"par":33,"effort":27.7,"colors":4,"repeats":false,"expected":3,"answer":"320","given":["231"]},
+    {"id":"tower-005","kind":"normal","attempts":8,"par":49,"effort":43.8,"colors":5,"repeats":false,"expected":3,"answer":"0124","given":["2140","3042"]},
+    {"id":"tower-006","kind":"normal","attempts":8,"par":51,"effort":46.3,"colors":5,"repeats":false,"expected":3,"answer":"3240","given":["3421","2130"]},
+    {"id":"tower-007","kind":"normal","attempts":8,"par":43,"effort":38.4,"colors":5,"repeats":false,"expected":3,"answer":"0241","given":["0213"]},
+    {"id":"tower-008","kind":"normal","attempts":8,"par":57,"effort":51.8,"colors":5,"repeats":false,"expected":3,"answer":"0312","given":["4201","1340"]},
+    {"id":"tower-009","kind":"normal","attempts":8,"par":60,"effort":55,"colors":5,"repeats":false,"expected":4,"answer":"2304","given":["0213"]},
+    {"id":"tower-010","kind":"normal","attempts":8,"par":57,"effort":51.5,"colors":5,"repeats":true,"expected":3,"answer":"3444","given":["3013","3202"]},
+    {"id":"tower-011","kind":"normal","attempts":8,"par":56,"effort":51,"colors":5,"repeats":true,"expected":3,"answer":"2100","given":["3421","1103"]},
+    {"id":"tower-012","kind":"normal","attempts":8,"par":58,"effort":53,"colors":5,"repeats":true,"expected":4,"answer":"0231","given":["1301"]},
+    {"id":"tower-013","kind":"normal","attempts":8,"par":66,"effort":61.2,"colors":5,"repeats":true,"expected":3,"answer":"2240","given":["1400","1000"]},
+    {"id":"tower-014","kind":"normal","attempts":8,"par":59,"effort":54.4,"colors":5,"repeats":true,"expected":4,"answer":"0021","given":["1343"]},
+    {"id":"tower-015","kind":"bonus","attempts":6,"par":32,"effort":26.7,"colors":4,"repeats":false,"expected":3,"answer":"201","given":["031"]},
+    {"id":"tower-016","kind":"normal","attempts":7,"par":56,"effort":50.7,"colors":5,"repeats":true,"expected":4,"answer":"0034","given":["0010"]},
+    {"id":"tower-017","kind":"normal","attempts":7,"par":64,"effort":59.3,"colors":5,"repeats":true,"expected":4,"answer":"1131","given":["2232"]},
+    {"id":"tower-018","kind":"normal","attempts":7,"par":62,"effort":57.1,"colors":5,"repeats":true,"expected":3,"answer":"2143","given":["0122","1230"]},
+    {"id":"tower-019","kind":"normal","attempts":7,"par":66,"effort":60.7,"colors":5,"repeats":true,"expected":5,"answer":"0014","given":[]},
+    {"id":"tower-020","kind":"boss","attempts":6,"par":66,"effort":61.3,"colors":5,"repeats":true,"expected":5,"answer":"1341","given":[]}
+  ]
+]
