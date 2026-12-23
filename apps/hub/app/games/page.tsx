@@ -9,10 +9,10 @@ export default function GameDashboard() {
         <header className="mb-10 border-b border-slate-800/60 pb-6 flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-black text-white uppercase tracking-wider font-mono bg-linear-to-r from-blue-400 via-indigo-400 to-purple-400 bg-clip-text">
-              Koleksi Game Logika
+              Logic Games
             </h1>
             <p className="mt-1 text-xs font-mono text-slate-500 uppercase tracking-widest">
-              Library / Total: {allGames.length} Game Loaded
+              {allGames.length} games
             </p>
           </div>
           <div className="h-2 w-24 bg-linear-to-r from-blue-500 to-purple-500 rounded-full opacity-50 hidden sm:block" />
@@ -47,7 +47,7 @@ export default function GameDashboard() {
                       {game.description}
                     </p>
                     <span className="text-[10px] font-mono text-blue-400 font-bold tracking-wider uppercase">
-                      Klik untuk Bermain →
+                      Play →
                     </span>
                   </div>
                 </div>

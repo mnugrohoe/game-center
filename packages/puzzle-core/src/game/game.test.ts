@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import {
   ADD_TIME_MS, buyTool, canUse, elapsedAt, emptySave, isOpen, mergeSaves, noTools, parseSave, recordWin, reduce,
-  remainingAt, resultOf, rollTool, scoreOf, spendTool, starsOf, startSession, TOOL_DROP, toSaved, walletOf,
+  remainingAt, resultOf, rollTool, scoreOf, spendTool, starsOf, startSession, TOOL_DROP, toSaved, usedTool, walletOf,
   type Action, type GameRules, type Level, type LevelRules, type SaveData, type Session,
 } from "../game";
 
@@ -90,6 +90,16 @@ describe("session", () => {
     const lv = level(1, { timeLimit: 10 });
     const s = play(lv, [set(0, 1, 0), { type: "tick", now: 500_000 }, { type: "tool", tool: "time", now: 600_000 }]);
     expect(remainingAt(s, lv, 600_000)).toBe(ADD_TIME_MS);
+  });
+
+  it("does not use up a tool that is pressed when the time is already over", () => {
+    const lv = level(1, { timeLimit: 10 });
+    const before = play(lv, [set(0, 1, 0)]);
+    for (const tool of ["time", "hint"] as const) {
+      const late = reduce(rules, lv, before, { type: "tool", tool, now: 10_100 });
+      expect([late.phase, usedTool(before, late)]).toEqual(["lost", null]);
+      expect(usedTool(before, reduce(rules, lv, before, { type: "tool", tool, now: 5000 }))).toBe(tool);
+    }
   });
 
   it("refuses Add time without a time limit", () => {

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  recordLoss, recordPlay, recordWin, reduce, spendTool, startSession, toSaved, withSession,
+  recordLoss, recordPlay, recordWin, reduce, spendTool, startSession, toSaved, usedTool, withSession,
   type Action, type Level, type Reward, type SaveData, type Session,
 } from "@game-center/puzzle-core/game";
 import type { PlayableGame } from "./definition";
@@ -44,9 +44,10 @@ export function useSession<P, B, M>(game: PlayableGame<P, B, M>, level: Level<P>
       if (after === before) return false;
 
       let won: Reward | null = null;
+      const tool = usedTool(before, after);
       const done = saveStore.update((save): SaveData | null => {
         let next: SaveData | null = save;
-        if (action.type === "tool") next = spendTool(next, action.tool, uniqueId(), at);
+        if (tool) next = spendTool(next, tool, uniqueId(), at);
         if (!next) return null;
         if (before.phase === "ready" && after.phase !== "ready") next = recordPlay(next, level.id);
         if (after.phase === "lost" && before.phase !== "lost") next = recordLoss(next, level.id);
@@ -58,7 +59,7 @@ export function useSession<P, B, M>(game: PlayableGame<P, B, M>, level: Level<P>
       latest.current = after;
       setSession(after);
       setReward(won);
-      return true;
+      return action.type !== "tool" || tool !== null;
     },
     [game, level],
   );

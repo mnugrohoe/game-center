@@ -12,7 +12,7 @@
 ### Changed
 - `/games/mambo` is now the level map. The old screen is at `/sandbox/mambo`.
 - `/debug/*` moved to `/sandbox/*`.
-- Mambo's description and rules are in English.
+- Mambo and the game library are in English.
 - Documents follow the project standard: new `docs/PRD.md` and `docs/DESIGN.md`, README and the
   package READMEs rewritten from the code. The old algorithm guide, `useGameBoard.md`, and
   `grid.example.md` were merged into the package READMEs.

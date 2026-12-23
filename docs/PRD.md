@@ -34,6 +34,14 @@ How each of these works: [DESIGN.md](DESIGN.md).
 - Auto-solve for players, except as a very rare tool
 - Languages other than English; the texts are ready for them
 
+## Ideas for later
+
+Not planned, kept from the first README:
+
+- Games: Sudoku, Flow Free, Sliding Puzzle, Nonogram, Sokoban, Maze, Unblock Me
+- Daily challenges, leaderboards, replays, multiplayer
+- AI-generated puzzles, benchmark charts of the solvers
+
 ## Open questions
 
 - When do accounts come, and with which sign-in?

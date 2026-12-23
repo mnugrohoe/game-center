@@ -3,7 +3,7 @@
  * so tests and a future server can replay it.
  */
 import type { GameRules, Level } from "./contract";
-import { ADD_TIME_MS, noTools, type Tool, type ToolCounts } from "./economy";
+import { ADD_TIME_MS, noTools, TOOLS, type Tool, type ToolCounts } from "./economy";
 
 export type Phase = "ready" | "playing" | "paused" | "won" | "lost";
 
@@ -77,6 +77,13 @@ export function canUse(s: Session<unknown>, level: Level<unknown>, tool: Tool): 
   }
   return s.phase === "ready" || s.phase === "playing";
 }
+
+/**
+ * The tool that really worked between two states, or null. Take it from the bag only then:
+ * a tool pressed at the moment the time runs out loses the level without being used.
+ */
+export const usedTool = (before: Session<unknown>, after: Session<unknown>): Tool | null =>
+  TOOLS.find((tool) => after.tools[tool] > before.tools[tool]) ?? null;
 
 /** Returns the same object when the action does nothing. */
 export function reduce<P, B, M>(

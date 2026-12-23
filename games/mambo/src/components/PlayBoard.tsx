@@ -2,14 +2,21 @@
 
 import { Equal, Moon, Sun, X } from "lucide-react";
 import { cn } from "@game-center/ui/cn";
-import type { BoardProps } from "@game-center/ui/game";
+import { localize, type BoardProps } from "@game-center/ui/game";
 import { cellKey } from "@game-center/puzzle-core/cell";
 import type { Grid, MamboLevelPuzzle } from "../lib/reason";
 import { placeKey, type MamboMove } from "../lib/rules";
 import { validateMamboBoard } from "../lib/validation";
 import type { MamboCellValue, MamboConstraint } from "../types";
 
-const NAMES = ["empty", "sun", "moon"] as const;
+const text = localize({
+  en: {
+    place: (row: number, column: number) => `Row ${row}, column ${column}`,
+    values: ["empty", "sun", "moon"],
+    given: "given",
+    wrong: "has to change",
+  },
+});
 
 /** The badge on the edge between two cells, placed in percent of the board. */
 function Link({ link, size, broken }: { link: MamboConstraint; size: number; broken: boolean }) {
@@ -53,10 +60,10 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hinted }: BoardProps<M
             const marked = wrong.has(place);
             const Icon = value === 1 ? Sun : Moon;
             const label = [
-              `Row ${r + 1}, column ${c + 1}`,
-              NAMES[value],
-              given && "given",
-              (error || marked) && "has to change",
+              text.place(r + 1, c + 1),
+              text.values[value],
+              given && text.given,
+              (error || marked) && text.wrong,
             ];
             return (
               <button

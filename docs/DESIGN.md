@@ -16,7 +16,7 @@ What we build and why is in [PRD.md](PRD.md); where the code goes is in [ARCHITE
 ## Levels
 
 - A winding level map per game, in chapters. Chapters differ in length; no code may assume a
-  fixed number. Own design and artwork.
+  fixed number. Each chapter has its own name and colour. Own design and artwork.
 - Winning a level opens the next one. Old levels can be replayed. There are no lives.
 - Levels are a fixed catalogue in the repository, not generated while playing.
   First goal: about 100 levels per game; the number can grow.
