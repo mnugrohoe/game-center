@@ -11,7 +11,7 @@ export default function GameDashboard() {
             <h1 className="text-2xl font-black text-white uppercase tracking-wider font-mono bg-linear-to-r from-blue-400 via-indigo-400 to-purple-400 bg-clip-text">
               Logic Games
             </h1>
-            <p className="mt-1 text-xs font-mono text-slate-500 uppercase tracking-widest">
+            <p className="mt-1 text-sm text-slate-400">
               {allGames.length} games
             </p>
           </div>
@@ -46,7 +46,7 @@ export default function GameDashboard() {
                     <p className="text-xs text-slate-300 leading-relaxed line-clamp-6 font-medium">
                       {game.description}
                     </p>
-                    <span className="text-[10px] font-mono text-blue-400 font-bold tracking-wider uppercase">
+                    <span className="text-sm text-blue-400 font-bold">
                       Play →
                     </span>
                   </div>
@@ -58,7 +58,7 @@ export default function GameDashboard() {
                     <h2 className="text-sm font-bold text-slate-200 truncate group-hover:text-blue-400 transition-colors">
                       {game.name}
                     </h2>
-                    <span className="text-[10px] font-mono text-slate-600 block mt-0.5">
+                    <span className="text-xs text-slate-400 block mt-0.5">
                       V.{game.version}
                     </span>
                   </div>
@@ -68,7 +68,7 @@ export default function GameDashboard() {
                     {game.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-sm lowercase tracking-wide"
+                        className="text-xs font-medium px-1.5 py-0.5 rounded-sm lowercase tracking-wide"
                         style={{
                           background: `hsl(${colorId(tag).bg} / 0.85)`,
                           color: `hsl(${colorId(tag).text})`,

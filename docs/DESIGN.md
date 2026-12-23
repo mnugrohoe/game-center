@@ -112,6 +112,8 @@ One JSON object in the browser, `game-center:save`, version 1 (`packages/puzzle-
 | `/sandbox` | developer tools |
 
 - Phone first: status on top, board in the middle, tools at the bottom.
+- Text: short, plain, at least 12 px (sentences 16 px), contrast at least 4.5:1. Buttons are verbs.
+  One word per thing: *entry* is what the player fills in, *tool* what they spend, *try* one attempt.
 - English first, all text through the message files, ready for more languages.
 
 ## Contract check

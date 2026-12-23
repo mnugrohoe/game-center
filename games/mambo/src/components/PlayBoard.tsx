@@ -14,7 +14,7 @@ const text = localize({
     place: (row: number, column: number) => `Row ${row}, column ${column}`,
     values: ["empty", "sun", "moon"],
     given: "given",
-    wrong: "has to change",
+    wrong: "wrong",
   },
 });
 

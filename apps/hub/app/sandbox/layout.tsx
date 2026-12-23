@@ -15,7 +15,7 @@ export default function SandboxLayout({ children }: { children: ReactNode }) {
     <main className="play-screen flex min-h-dvh flex-col items-center justify-center gap-4 bg-night p-6 text-center">
       <h1 className="text-2xl font-bold">Nothing here</h1>
       <Link href="/" className="play-button">
-        Go to the games
+        Back to games
       </Link>
     </main>
   );

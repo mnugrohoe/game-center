@@ -7,7 +7,7 @@ const GAMES = [
     title: "Kings",
     icon: "♛",
     description:
-      "Place one king per region, row, and column. No two kings may be adjacent.",
+      "One king per row, column, and region. Kings never touch.",
     tags: ["Puzzle", "Logic"],
     status: "playable" as const,
   },
@@ -16,7 +16,7 @@ const GAMES = [
     title: "Mambo",
     icon: "☀",
     description:
-      "Fill the grid with equal suns and moons. No three identical symbols in a row.",
+      "As many suns as moons in every line. Never three in a row.",
     tags: ["Logic", "Casual"],
     status: "playable" as const,
   },
@@ -24,7 +24,7 @@ const GAMES = [
     href: "#",
     title: "Water Sort",
     icon: "🧪",
-    description: "Sort colored liquids into separate bottles.",
+    description: "Sort the colors into separate bottles.",
     tags: ["Puzzle", "Casual"],
     status: "coming" as const,
   },
@@ -32,7 +32,7 @@ const GAMES = [
     href: "#",
     title: "Connect Pipe",
     icon: "🔧",
-    description: "Connect all pipes so water flows from source to destination.",
+    description: "Connect the pipes so water can flow.",
     tags: ["Puzzle", "Logic"],
     status: "coming" as const,
   },
@@ -50,8 +50,8 @@ export default function Home() {
           </SecretTitle>
           <div className="h-px w-20 bg-linear-to-l from-transparent to-gold-500" />
         </div>
-        <p className="font-ui text-[0.6rem] tracking-[0.18em] text-gold-500">
-          PUZZLE GAMES · SOLVERS · GENERATORS
+        <p className="font-ui text-xs tracking-widest text-secondary">
+          LOGIC PUZZLES
         </p>
       </header>
 
@@ -78,8 +78,8 @@ export default function Home() {
         ))}
       </div>
 
-      <p className="font-ui text-[0.55rem] tracking-[0.14em] text-gold-600 mt-16">
-        MORE GAMES COMING SOON
+      <p className="font-ui text-sm text-secondary mt-16">
+        More games coming soon
       </p>
     </div>
   );
@@ -92,21 +92,21 @@ function CardInner({ game }: { game: (typeof GAMES)[number] }) {
 
       <div>
         <div className="flex items-center gap-2 mb-1">
-          <h2 className="font-ui text-[0.9rem] font-semibold text-gold-100 tracking-[0.08em]">
+          <h2 className="font-ui text-base font-semibold text-gold-100 tracking-[0.08em]">
             {game.title}
           </h2>
           {game.status === "coming" && (
-            <span className="chip chip-ghost text-[0.5rem]">SOON</span>
+            <span className="chip chip-ghost text-xs text-secondary">SOON</span>
           )}
         </div>
-        <p className="font-mono text-[0.75rem] text-secondary leading-relaxed">
+        <p className="font-mono text-sm text-secondary leading-relaxed">
           {game.description}
         </p>
       </div>
 
       <div className="flex gap-1.5 flex-wrap mt-auto">
         {game.tags.map((tag) => (
-          <span key={tag} className="chip chip-ghost text-[0.58rem]">
+          <span key={tag} className="chip chip-ghost text-xs text-secondary">
             {tag}
           </span>
         ))}

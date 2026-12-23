@@ -143,7 +143,7 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
           <game.Board puzzle={level.puzzle} board={session.board} onMove={onMove} wrong={wrong} hinted={hinted} />
         </div>
 
-        <p role="status" className="min-h-10 text-center text-sm text-haze">
+        <p role="status" className="min-h-12 text-center text-haze">
           {message || (phase === "ready" ? goal : "")}
         </p>
       </main>
@@ -187,7 +187,7 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
 
       {open?.kind === "help" ? (
         <Modal key="help" title={text.help} onClose={close}>
-          <ul className="list-disc space-y-2 pl-5 text-left text-sm">
+          <ul className="list-disc space-y-2 pl-5 text-left">
             {texts.howTo.map((line) => (
               <li key={line}>{line}</li>
             ))}
@@ -197,10 +197,10 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
           </button>
         </Modal>
       ) : open?.kind === "buy" ? (
-        <Modal key="buy" title={text.buyTitle(text.tools[open.tool].name)} onClose={close}>
-          <p className="text-sm">{text.tools[open.tool].text}</p>
+        <Modal key="buy" title={text.tools[open.tool].name} onClose={close}>
+          <p>{text.tools[open.tool].text}</p>
           {wallet.coins < TOOL_PRICE[open.tool] ? (
-            <p className="text-sm text-haze">{text.short(TOOL_PRICE[open.tool] - wallet.coins)}</p>
+            <p className="text-haze">{text.short(TOOL_PRICE[open.tool], TOOL_PRICE[open.tool] - wallet.coins)}</p>
           ) : (
             <button
               type="button"
@@ -219,7 +219,7 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
         </Modal>
       ) : open?.kind === "solve" ? (
         <Modal key="solve" title={text.tools.solve.name} onClose={close}>
-          <p className="text-sm">{text.tools.solve.text}</p>
+          <p>{text.tools.solve.text}</p>
           <button
             type="button"
             className="play-button"
@@ -236,7 +236,6 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
         </Modal>
       ) : phase === "paused" ? (
         <Modal key="paused" title={text.paused} onClose={() => act({ type: "resume" })}>
-          <p className="text-sm text-haze">{text.pausedText}</p>
           <button type="button" className="play-button" onClick={() => act({ type: "resume" })}>
             {text.resume}
           </button>
@@ -251,7 +250,7 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
         <Modal key="won" title={text.won}>
           <Stars count={reward.stars} className="size-10" />
           <p className="sr-only">{text.stars(reward.stars)}</p>
-          <p className="text-sm text-haze tabular-nums">
+          <p className="text-haze tabular-nums">
             {text.score} {reward.score} · {text.time} {formatTime(session.elapsedMs)}
           </p>
           {reward.coins > 0 && (
@@ -275,13 +274,13 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
         </Modal>
       ) : phase === "lost" ? (
         <Modal key="lost" title={session.lostBy === "time" ? text.lostTime : text.lostRules}>
-          <p className="text-sm text-haze">{text.lostText}</p>
+          <p className="text-haze">{text.lostText}</p>
           <button type="button" className="play-button" onClick={() => step("restart")}>
             {text.retry}
           </button>
           {canUse(session, level, "time") && (
             <button type="button" className="play-button-quiet" onClick={() => pressTool("time")}>
-              {text.toolLeft(text.tools.time.name, wallet.tools.time)}
+              {text.addTime}
             </button>
           )}
           <Link href={mapHref} className="play-button-quiet">

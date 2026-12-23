@@ -16,7 +16,7 @@ export default function SandboxPage() {
     <main className="play-screen min-h-dvh bg-night p-6">
       <div className="mx-auto flex max-w-md flex-col gap-6">
         <h1 className="text-2xl font-bold">Sandbox</h1>
-        <p className="text-sm text-haze">Generators and solvers. Progress, coins and tools are not touched here.</p>
+        <p className="text-sm text-haze">Generators and solvers. Player progress stays untouched.</p>
         {[{ title: "Games", links: games }, { title: "Tools", links: TOOLS }].map(({ title, links }) => (
           <section key={title}>
             <h2 className="mb-2 font-semibold">{title}</h2>

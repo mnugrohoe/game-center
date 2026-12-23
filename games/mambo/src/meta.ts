@@ -6,7 +6,7 @@ export const meta: GameMetadata = {
   id: "mambo",
   name: "Mambo",
   description:
-    "Fill the grid with suns and moons: equally many in every row and column, never three in a row, and true to every link between two cells.",
+    "Fill the grid with as many suns as moons in every line, never three in a row.",
   version: pkg.version,
   tags: [
     "puzzle",
@@ -17,8 +17,8 @@ export const meta: GameMetadata = {
   ],
   icon: MamboLogo,
   rules: [
-    "Every row and column has as many suns as moons.",
-    "Never three of the same next to each other, across or down.",
-    "Two cells joined by = are the same, two cells joined by × are different.",
+    "Every row and column needs as many suns as moons.",
+    "Never three of the same in a row.",
+    "= joins equal cells, × joins different ones.",
   ],
 };

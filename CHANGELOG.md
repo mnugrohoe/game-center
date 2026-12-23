@@ -12,7 +12,7 @@
 ### Changed
 - `/games/mambo` is now the level map. The old screen is at `/sandbox/mambo`.
 - `/debug/*` moved to `/sandbox/*`.
-- Mambo and the game library are in English.
+- Mambo, the home page, and the game library use short English texts of at least 12 px.
 - Documents follow the project standard: new `docs/PRD.md` and `docs/DESIGN.md`, README and the
   package READMEs rewritten from the code. The old algorithm guide, `useGameBoard.md`, and
   `grid.example.md` were merged into the package READMEs.
