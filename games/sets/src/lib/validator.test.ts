@@ -12,11 +12,11 @@ describe("validFeature", () => {
   });
 
   it("mengembalikan true jika semua nilai atribut unik (beda semua)", () => {
-    expect(validFeature(["orange", "blue", "purple"])).toBe(true);
+    expect(validFeature(["orange", "green", "purple"])).toBe(true);
   });
 
   it("mengembalikan false jika ditemukan nilai atribut duplikat parsial (dua sama, satu beda)", () => {
-    expect(validFeature(["orange", "orange", "blue"])).toBe(false);
+    expect(validFeature(["orange", "orange", "green"])).toBe(false);
   });
 
   it("berjalan dengan baik untuk nilai bertipe numerik (count)", () => {
@@ -77,7 +77,7 @@ describe("isValidSet", () => {
     const cardC: CardType = {
       id: "SQUIGGLE-GREEN-OPEN-3",
       symbol: "love",
-      color: "blue", // Berbeda sendiri (Pelanggaran: 2 merah, 1 hijau)
+      color: "green", // Berbeda sendiri (Pelanggaran: 2 merah, 1 hijau)
       texture: "outline",
       count: 3,
     };

@@ -47,7 +47,7 @@ const sets: PlayableGame<SetsPuzzle, SetsBoard, SetsMove> = {
           pictures: [
             { alt: "three hearts in three colors", mark: "right", show: <Row cards={["2020", "2120", "2220"]} /> },
             {
-              alt: "two orange hearts and a blue one",
+              alt: "two orange hearts and a green one",
               mark: "wrong",
               show: <Row cards={["2020", "2021", "2122"]} board={{ last: { cards: [0, 1, 2], result: "wrong" } }} />,
             },

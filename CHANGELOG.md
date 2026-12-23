@@ -9,7 +9,7 @@
   The old screen is in the sandbox.
 
 ### Changed
-- The card colors of Sets are orange, blue, and purple, so that color-blind players can tell them apart.
+- The card colors of Sets are a triad of orange, green, and purple, so that color-blind players can tell them apart.
 - Entries marked by Check stay marked until they are put right.
 - A rule broken by a final move counts as a mistake at once.
 - Mambo chapter 1 is made again, before its first release: it now teaches neighbours, counting, and whole lines one

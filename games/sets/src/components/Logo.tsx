@@ -37,7 +37,7 @@ export default function SetsLogo({ size = "md" }: { size?: SizeType }) {
       {/* Skala 0.625 didapat dari 0.75 / 1.2 */}
       <div className="z-30" style={{ gridArea: "1 / 1" }}>
         <SymbolRenderer
-          color="blue"
+          color="green"
           symbol="love"
           texture="solid"
           count={1}

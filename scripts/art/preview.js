@@ -30,7 +30,7 @@ function samples(files) {
       cells((x, y) => put("open", x, y))
       + [[1, 0, 0, 2, 2], [2, 2, 0, 3, 1], [3, 2, 1, 1, 3], [4, 0, 2, 2, 1]].map(([n, x, y, w, h]) => block(`block-${n}`, x, y, w, h) + text(w * h, x, y, w, h)).join("")),
     sets: () => board("sets", 6, 4, ({ put, block }) =>
-      [[0, 0, "diamond-orange-solid", 1], [3, 0, "love-purple-striped", 2], [0, 2, "hourglass-blue-outline", 3], [3, 2, "love-orange-solid", 3]].map(([x, y, name, count]) =>
+      [[0, 0, "diamond-orange-solid", 1], [3, 0, "love-purple-striped", 2], [0, 2, "hourglass-green-outline", 3], [3, 2, "love-orange-solid", 3]].map(([x, y, name, count]) =>
         block("card", x, y, 3, 2) + Array.from({ length: count }, (_, i) => put(name, x + 1 + (i - (count - 1) / 2) * 0.85, y + 0.5, 0.9)).join("")).join("")),
     arukone: () => board("arukone", 4, 4, ({ put, text, cells }) => {
       const line = ["e", "ew", "ew", "sw", "se", "ew", "ew", "nw", "ns", "", "", "", "n", "", "", ""];

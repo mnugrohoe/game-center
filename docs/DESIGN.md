@@ -229,7 +229,8 @@ The Sets board answers like this:
 | uses Hint | two cards of a Set are picked with a blue border; Hint again takes the third |
 | uses Check | cards that are in no Set left are dimmed |
 
-Card colors on `mist`: orange `#dd5a00`, blue `#2a80d8`, purple `#46106a`. They have a contrast of at least 3:1 and stay
+Card colors on `mist` are a triad, 120° apart: orange `#e55f06`, green `#07401e`, purple `#864eda`. The green has to be this
+dark: a lighter one looks like the orange to a color-blind player. All have a contrast of at least 3:1 and stay
 apart for color-blind players. Measure again before changing one.
 
 ### Rules per level
