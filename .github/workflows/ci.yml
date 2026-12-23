@@ -30,3 +30,4 @@ jobs:
       - run: pnpm run typecheck
       - run: pnpm run test
       - run: pnpm run build
+        if: success() || failure() # show the build result even when a test fails
