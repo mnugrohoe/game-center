@@ -8,6 +8,8 @@
 - Sets on the shared engine: level map, a first chapter of 20 levels, a new board, tools, and a guide with pictures.
   The old screen is in the sandbox.
 - Tower on the shared engine: a first chapter of 20 levels, a new board, a guide, and one extra guess as a tool.
+- Kings on the shared engine: rules, bot, and a first chapter of 20 levels that need no guessing. Players still see
+  the old screen.
 - A page per game with screenshots, rules, every level, the board, and the tools: `games/<id>/README.md`.
 
 ### Changed

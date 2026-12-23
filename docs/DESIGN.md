@@ -180,7 +180,7 @@ length. The usual order:
 The next chapter starts easier than the boss before it.
 
 A level is chosen by the thinking it needs, not only by its length: a chapter brings in one new way of thinking at a time.
-A puzzle does not need to have only one solution. The boss gives 1.75 times the
+A puzzle does not need to have only one solution. In Kings a level never needs a guess, and so has only one. The boss gives 1.75 times the
 estimated solving time; in Tower it gives fewer guesses instead.
 
 The rules, ways of thinking, levels, and board of one game are in its own page: [Mambo](../games/mambo/README.md),
@@ -267,7 +267,7 @@ The contract in `packages/puzzle-core/src/game/contract.ts` against every game:
 | Game | Board (plain JSON) | Move | Final moves | Lost | Level rule |
 |---|---|---|---|---|---|
 | Mambo | cell values | set a cell | none | time | time limit |
-| Kings | cell marks | set a cell | none | time | time limit |
+| Kings | cell marks | mark one or more cells | none | time | time limit |
 | Shikaku | rectangles | add or remove a rectangle | none | time | time limit |
 | Sets | picked cards, found Sets, wrong tries | tap a card | every third card | time | target |
 | Arukone | path as a list of cells | replace the path after a drag | none | time | time limit |
