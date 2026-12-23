@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Equal, Moon, Sun, X } from "lucide-react";
 import { cn } from "@game-center/ui/cn";
 import { localize, type BoardProps } from "@game-center/ui/game";
@@ -15,6 +16,8 @@ const text = localize({
     values: ["empty", "sun", "moon"],
     given: "given",
     wrong: "wrong",
+    hinted: "hint",
+    because: "reason for the hint",
   },
 });
 
@@ -39,8 +42,10 @@ function Link({ link, size, broken }: { link: MamboConstraint; size: number; bro
 }
 
 /** The player's board. A tap goes empty, sun, moon, empty. */
-export function PlayBoard({ puzzle, board, onMove, wrong, hinted, won }: BoardProps<MamboLevelPuzzle, Grid, MamboMove>) {
+export function PlayBoard({ puzzle, board, onMove, wrong, hinted, because, won }: BoardProps<MamboLevelPuzzle, Grid, MamboMove>) {
   const { size, grid, constraints } = puzzle;
+  /** The given cell that was tapped: it shakes to say it is fixed. */
+  const [refused, setRefused] = useState<string | null>(null);
   const errors = validateMamboBoard(board, constraints, size);
   const isBroken = ({ r1, c1, r2, c2, type }: MamboConstraint): boolean => {
     const a = board[r1][c1];
@@ -64,6 +69,8 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hinted, won }: BoardPr
               text.values[value],
               given && text.given,
               (error || marked) && text.wrong,
+              hinted === place && text.hinted,
+              because.has(place) && text.because,
             ];
             return (
               <button
@@ -71,7 +78,9 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hinted, won }: BoardPr
                 type="button"
                 aria-label={label.filter(Boolean).join(", ")}
                 aria-disabled={given}
-                onClick={() => !given && onMove({ r, c, v: ((value + 1) % 3) as MamboCellValue })}
+                onClick={() =>
+                  given ? setRefused(place) : onMove({ r, c, v: ((value + 1) % 3) as MamboCellValue })
+                }
                 className={cn(
                   "group play-focus aspect-square touch-manipulation rounded-2xl p-1",
                   given && "cursor-default",
@@ -80,9 +89,12 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hinted, won }: BoardPr
                 style={won ? { animationDelay: `${(r + c) * 40}ms` } : undefined}
               >
                 <span
+                  onAnimationEnd={() => given && setRefused(null)}
                   className={cn(
                     "flex size-full items-center justify-center rounded-xl border-2 border-transparent transition",
                     given ? "bg-night/70" : "bg-mist/15 group-hover:bg-mist/25 group-active:scale-90",
+                    refused === place && "animate-shake",
+                    because.has(place) && "border-dashed border-moonlight",
                     hinted === place && "border-moonlight",
                     // The delay lets a tap pass through "sun" on the way to "moon".
                     error && "border-red-400 delay-500",

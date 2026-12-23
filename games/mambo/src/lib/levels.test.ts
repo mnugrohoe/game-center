@@ -78,6 +78,23 @@ describe("Mambo rules", () => {
     expect(mamboRules.hint(puzzle, board)).toEqual({ move: { r, c, v: solution[r][c] }, reason: "fix" });
   });
 
+  it("explains a hint with the filled cells that force it", () => {
+    const empty = Array.from({ length: 4 }, () => [0, 0, 0, 0] as MamboCellValue[]);
+    const hintOn = (row: MamboCellValue[], constraints: typeof puzzle.constraints = []) => {
+      const grid = [row, ...empty.slice(1)];
+      return mamboRules.hint({ size: 4, grid, constraints }, grid);
+    };
+    expect(hintOn([1, 1, 0, 0])).toMatchObject({ move: { r: 0, c: 2, v: 2 }, reason: "neighbours", because: ["0-0", "0-1"] });
+    expect(hintOn([1, 0, 0, 0], [{ r1: 0, c1: 0, r2: 0, c2: 1, type: "=" }])).toMatchObject({ move: { r: 0, c: 1, v: 1 }, because: ["0-0"] });
+    expect(hintOn([1, 0, 0, 1])).toMatchObject({ reason: "count", because: ["0-0", "0-3"] });
+  });
+
+  it("counts too many of one symbol before the line is full", () => {
+    const row: MamboCellValue[] = [1, 1, 0, 1];
+    const grid = [row, ...Array.from({ length: 3 }, () => [0, 0, 0, 0] as MamboCellValue[])];
+    expect(mamboRules.violations({ size: 4, grid, constraints: [] }, grid)).toBe(3);
+  });
+
   it("solves whatever the player has filled in, even a board full of broken rules", () => {
     const board = puzzle.grid.map((row) => row.map((v): MamboCellValue => v || 1));
     expect(isRight(level, mamboRules.solve(puzzle, board)!)).toBe(true);

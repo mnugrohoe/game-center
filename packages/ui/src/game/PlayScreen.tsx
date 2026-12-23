@@ -41,11 +41,13 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
   const [message, setMessage] = useState("");
   const [wrong, setWrong] = useState(NOTHING);
   const [hinted, setHinted] = useState<string | null>(null);
+  const [because, setBecause] = useState(NOTHING);
 
   const clearMarks = useCallback(() => {
     setMessage("");
     setWrong(NOTHING);
     setHinted(null);
+    setBecause(NOTHING);
   }, []);
   const onMove = useCallback(
     (move: M) => {
@@ -80,6 +82,7 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
       const hint = game.rules.hint(level.puzzle, board);
       if (!hint || !act({ type: "tool", tool })) return;
       setHinted(game.rules.placeOf(hint.move));
+      setBecause(new Set(hint.because));
       setMessage(texts.reasons[hint.reason] ?? "");
     } else if (tool === "check") {
       if (!act({ type: "tool", tool })) return;
@@ -143,7 +146,15 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
         </dl>
 
         <div className={cn(phase === "paused" && "invisible")}>
-          <game.Board puzzle={level.puzzle} board={session.board} onMove={onMove} wrong={wrong} hinted={hinted} won={phase === "won"} />
+          <game.Board
+            puzzle={level.puzzle}
+            board={session.board}
+            onMove={onMove}
+            wrong={wrong}
+            hinted={hinted}
+            because={because}
+            won={phase === "won"}
+          />
         </div>
 
         <p role="status" className="min-h-12 text-center text-haze">

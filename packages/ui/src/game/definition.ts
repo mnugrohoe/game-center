@@ -10,6 +10,8 @@ export interface BoardProps<P, B, M> {
   wrong: ReadonlySet<string>;
   /** The place the last hint filled in. */
   hinted: string | null;
+  /** The places that explain the last hint. */
+  because: ReadonlySet<string>;
   won: boolean;
 }
 

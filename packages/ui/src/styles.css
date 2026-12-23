@@ -114,6 +114,7 @@
 
   --animate-pop:    pop 220ms ease-out;
   --animate-hop:    hop 450ms ease-out backwards;
+  --animate-shake:  shake 300ms ease-out;
   --animate-star:   pop 350ms ease-out backwards;
   --animate-appear: appear 350ms ease-out backwards;
   --animate-sunrise: sunrise 1000ms ease-out 850ms backwards;
@@ -124,6 +125,11 @@
   }
   @keyframes hop {
     40% { transform: translateY(-22%); }
+  }
+  @keyframes shake {
+    25% { transform: translateX(-6%); }
+    50% { transform: translateX(5%); }
+    75% { transform: translateX(-3%); }
   }
   @keyframes appear {
     from { opacity: 0; transform: translateY(12px); }

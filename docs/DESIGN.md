@@ -81,6 +81,7 @@ Sentence case everywhere, no wide letter spacing. Numbers that change use `tabul
 | Moment | Token | Time |
 |---|---|---|
 | symbol placed | `pop` | 220 ms |
+| fixed cell tapped | `shake` | 300 ms |
 | dialog opens | `appear` | 350 ms; 700 ms later on a win |
 | win: the board | `hop` | 450 ms, from one corner to the other, 40 ms per cell |
 | win: the sun | `sunrise` | 1000 ms, after 850 ms |
@@ -183,6 +184,15 @@ Mambo, from light to heavy:
 
 Two equal rows are allowed in Mambo, so there are only three rules to learn.
 
+The Mambo board answers like this:
+
+| The player | The board |
+|---|---|
+| taps a cell | empty, sun, moon, empty |
+| taps a fixed cell | the cell shakes |
+| breaks a rule: three in a row, a link, or too many of one symbol in a line | the cells or the link turn red after half a second, also while the line is not full |
+| uses Hint | the new entry has a solid blue border, the cells that explain it a dashed one, and a sentence says why |
+
 ### Rules per level
 
 A level can add a time limit, a number of attempts, or a target. In Sets the target may be lower than
@@ -210,7 +220,7 @@ One bag and one wallet for all games.
 
 | Tool | Does | Price | Drop chance |
 |---|---|---|---|
-| Hint | makes one correct step from the player's own board | 200 | 60% |
+| Hint | makes one correct step from the player's own board, corrects a wrong entry first | 200 | 60% |
 | Check | marks entries that make the board impossible to finish | 150 | 25% |
 | Add time | 60 more seconds, once per attempt | 250 | 14% |
 | Auto-solve | finishes the board | 5000 | 1% |

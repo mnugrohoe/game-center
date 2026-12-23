@@ -188,7 +188,7 @@ export function checkMamboComplete(
 export interface MamboValidationResult {
   /** Cells involved in a 3-in-a-row (or longer) run of the same symbol. */
   threeInRowCells: Set<CellKey>;
-  /** Cells in a row/col whose symbol counts are unbalanced. */
+  /** Cells of a symbol that a row/col has too many of, also while it still has empty cells. */
   countErrorCells: Set<CellKey>;
   /** Constraint gaps ("=" / "x") whose two cells violate the rule. */
   constraintErrorGaps: Set<string>; // key = `${edge}-${x}-${y}` matching GapCoord
@@ -264,13 +264,9 @@ export function findCountErrors(
   const maxPerLine = Math.ceil(size / 2);
 
   const checkLine = (cells: { val: MamboCellValue; key: CellKey }[]) => {
-    if (cells.some((c) => c.val === MAMBO_EMPTY.state)) return;
-
-    const sunCount = cells.filter((c) => c.val === MAMBO_SUN.state).length;
-    const moonCount = cells.filter((c) => c.val === MAMBO_MOON.state).length;
-
-    if (sunCount > maxPerLine || moonCount > maxPerLine) {
-      cells.forEach((c) => errors.add(c.key));
+    for (const symbol of [MAMBO_SUN.state, MAMBO_MOON.state]) {
+      const same = cells.filter((c) => c.val === symbol);
+      if (same.length > maxPerLine) same.forEach((c) => errors.add(c.key));
     }
   };
 

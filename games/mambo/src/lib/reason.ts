@@ -16,10 +16,14 @@ export interface MamboLevelPuzzle {
 
 /** "free": several solutions are left and any of them is right. */
 export type Reason = "neighbours" | "count" | "line" | "whatIf" | "free";
-export interface Step {
+interface Cell {
   r: number;
   c: number;
+}
+export interface Step extends Cell {
   v: MamboCellValue;
+  /** The filled cells that force it. */
+  because?: Cell[];
 }
 interface Found {
   reason: Reason;
@@ -62,7 +66,7 @@ function patterns(size: number): MamboCellValue[][] {
 }
 
 interface Line {
-  cells: { r: number; c: number }[];
+  cells: Cell[];
   /** links[i] joins cell i and i + 1. */
   links: (MamboConstraint["type"] | undefined)[];
 }
@@ -103,11 +107,13 @@ function byNeighbours(line: Line, grid: Grid): Step[] {
   return line.cells.flatMap(({ r, c }, i) => {
     if (grid[r][c] !== 0) return [];
     for (const [a, b] of [[i - 2, i - 1], [i - 1, i + 1], [i + 1, i + 2]]) {
-      if (at(a) !== 0 && at(a) === at(b)) return [{ r, c, v: other(at(a)) }];
+      if (at(a) !== 0 && at(a) === at(b)) {
+        return [{ r, c, v: other(at(a)), because: [line.cells[a], line.cells[b]] }];
+      }
     }
     for (const [neighbour, type] of [[i - 1, line.links[i - 1]], [i + 1, line.links[i]]] as const) {
       const v = at(neighbour);
-      if (type && v !== 0) return [{ r, c, v: type === "=" ? v : other(v) }];
+      if (type && v !== 0) return [{ r, c, v: type === "=" ? v : other(v), because: [line.cells[neighbour]] }];
     }
     return [];
   });
@@ -117,8 +123,9 @@ function byNeighbours(line: Line, grid: Grid): Step[] {
 function byCount(line: Line, grid: Grid, size: number): Step[] {
   const values = line.cells.map(({ r, c }) => grid[r][c]);
   for (const v of [1, 2] as const) {
-    if (values.filter((x) => x === v).length === size / 2) {
-      return line.cells.filter((_, i) => values[i] === 0).map(({ r, c }) => ({ r, c, v: other(v) }));
+    const because = line.cells.filter((_, i) => values[i] === v);
+    if (because.length === size / 2) {
+      return line.cells.filter((_, i) => values[i] === 0).map(({ r, c }) => ({ r, c, v: other(v), because }));
     }
   }
   return [];
@@ -127,8 +134,9 @@ function byCount(line: Line, grid: Grid, size: number): Step[] {
 /** The same in every filling of the line that is still possible. */
 function byLine(line: Line, grid: Grid, size: number): Step[] {
   const left = fillings(line, grid, size);
+  const because = line.cells.filter(({ r, c }) => grid[r][c] !== 0);
   return line.cells.flatMap(({ r, c }, i) =>
-    grid[r][c] === 0 && left.every((p) => p[i] === left[0][i]) ? [{ r, c, v: left[0][i] }] : [],
+    grid[r][c] === 0 && left.every((p) => p[i] === left[0][i]) ? [{ r, c, v: left[0][i], because }] : [],
   );
 }
 

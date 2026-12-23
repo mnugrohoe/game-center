@@ -10,6 +10,8 @@
 - Mambo chapter 1 is made again, before its first release: it now teaches neighbours, counting, and whole lines one
   after the other. The boss gives less time. An unfinished level from before has to be restarted.
 - Mambo levels may have several solutions; the bot and Hint can handle a free choice. Auto-solve shows one finished board.
+- Mambo's board: a fixed cell shakes when tapped, too many of one symbol turns red before the line is full, and Hint
+  marks the cells that explain it.
 
 ## 0.5.0 · 2026-12-23
 

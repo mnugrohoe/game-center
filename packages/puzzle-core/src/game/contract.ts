@@ -37,6 +37,8 @@ export interface Hint<M> {
   move: M;
   /** Why this step is right. The game translates it. */
   reason: string;
+  /** The places that force this step, named like placeOf. Left out when no few places explain it. */
+  because?: string[];
 }
 
 /** The rules of one game: pure functions, no React and no clock. */
