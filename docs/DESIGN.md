@@ -223,7 +223,7 @@ The Sets board answers like this:
 |---|---|
 | taps a card | the card rises with a yellow border; a second tap puts it back |
 | taps the third card | the three are checked at once, without a button. This cannot be undone |
-| finds a Set | the cards hop and the Set fills a place below the board; there are as many places as the target |
+| finds a Set | the cards hop and the Set fills a place above the board, upright, its three cards below each other; there are as many places as the target |
 | is wrong | the cards shake with a red border, and a sentence names the feature that does not fit |
 | repeats a Set | its place lights up and a sentence says so |
 | uses Hint | two cards of a Set are picked with a blue border; Hint again takes the third |

@@ -22,19 +22,19 @@ const Symbols = ({ card, size }: { card: CardType; size: string }) => (
   <SymbolRenderer symbol={card.symbol} color={card.color} texture={card.texture} count={card.count} size={size} />
 );
 
-/** One place to fill per Set of the target; the three cards lie on top of each other. */
+/** One place to fill per Set of the target; a small upright card with the three below each other. */
 function Slot({ cards, set, again }: { cards: CardType[]; set?: Triple; again: boolean }) {
   return (
     <li
       className={cn(
-        "@container flex h-14 max-w-24 flex-1 flex-col justify-center rounded-xl",
+        "@container flex h-19 max-w-14 flex-1 flex-col justify-evenly rounded-xl",
         set ? "animate-pop bg-mist" : "border-2 border-dashed border-haze/40",
         again && "ring-3 ring-sunlight",
       )}
     >
       {set?.map((place) => (
         <span key={place} role="img" aria-label={text.card(cards[place])}>
-          <Symbols card={cards[place]} size="min(1rem, 24cqw)" />
+          <Symbols card={cards[place]} size="25cqw" />
         </span>
       ))}
     </li>
@@ -49,7 +49,19 @@ export function PlayBoard({ puzzle, board, rules, onMove, wrong, hinted, won }: 
   const answer = (place: number) => (last?.cards.includes(place) ? last.result : null);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
+      {slots > 0 && (
+        <ul aria-label={text.foundOf(found.length, slots)} className="flex justify-center gap-2">
+          {Array.from({ length: slots }, (_, i) => (
+            <Slot
+              key={found[i] ? keyOf(found[i]) : i}
+              cards={cards}
+              set={found[i]}
+              again={last?.result === "again" && found[i] !== undefined && keyOf(found[i]) === keyOf(last.cards)}
+            />
+          ))}
+        </ul>
+      )}
       <div className="grid grid-cols-3 gap-2">
         {cards.map((card, place) => {
           const isPicked = picked.includes(place);
@@ -71,7 +83,7 @@ export function PlayBoard({ puzzle, board, rules, onMove, wrong, hinted, won }: 
             >
               <span
                 className={cn(
-                  "@container flex aspect-3/2 items-center justify-center rounded-2xl bg-mist transition",
+                  "@container flex aspect-8/5 items-center justify-center rounded-2xl bg-mist transition",
                   "group-hover:brightness-105 group-active:scale-95",
                   isPicked && "-translate-y-1 ring-3 ring-sunlight",
                   isHinted && "ring-moonlight",
@@ -85,18 +97,6 @@ export function PlayBoard({ puzzle, board, rules, onMove, wrong, hinted, won }: 
           );
         })}
       </div>
-      {slots > 0 && (
-        <ul aria-label={text.foundOf(found.length, slots)} className="flex justify-center gap-2">
-          {Array.from({ length: slots }, (_, i) => (
-            <Slot
-              key={found[i] ? keyOf(found[i]) : i}
-              cards={cards}
-              set={found[i]}
-              again={last?.result === "again" && found[i] !== undefined && keyOf(found[i]) === keyOf(last.cards)}
-            />
-          ))}
-        </ul>
-      )}
     </div>
   );
 }

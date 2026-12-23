@@ -54,7 +54,7 @@ const sets: PlayableGame<SetsPuzzle, SetsBoard, SetsMove> = {
           ],
         },
         {
-          text: "Fill every place below the cards. A card can be used again.",
+          text: "Fill every place above the cards. A card can be used again.",
           pictures: [
             {
               alt: "One of two places is filled with a Set.",
