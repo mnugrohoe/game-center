@@ -202,6 +202,21 @@ The Mambo board answers like this:
 | breaks a rule: three in a row, a link, or too many of one symbol in a line | the cells or the link turn red after half a second, also while the line is not full |
 | uses Hint | the new entry has a solid blue border, the cells that explain it a dashed one, and a sentence says why |
 
+Sets: three cards are a Set when each feature is the same on all three or different on all three. A Set is harder to see
+the more features differ. Chapter 1:
+
+| Levels | Cards | Features |
+|---|---|---|
+| 1 to 4 | 6 | symbol and color |
+| 5 to 9 | 9 | count as well |
+| 10 to 14 | 9 or 12 | texture as well |
+| 15, bonus | 9 | without texture |
+| 16 to 20 | 12 | all four, more Sets with three or four differences |
+
+- Every valid Set counts, and reaching the target wins. The cards stay on the board and can serve in another Set.
+- The same Set counts once; trying it again is not a mistake. Three cards that are no Set are one mistake, never a loss.
+- At most 12 cards in chapter 1, so that three columns fit a phone. The colors must differ for color-blind players too.
+
 ### Rules per level
 
 A level can add a time limit, a number of attempts, or a target. In Sets the target may be lower than
@@ -219,7 +234,7 @@ the number of sets on the board; reaching the target wins and locks the board.
 
 - The score comes from speed, minus mistakes and tools used. Undo costs nothing.
 - A mistake is a broken rule left on the board when the player goes on to another place,
-  so passing through "sun" on the way to "moon" is not a mistake.
+  so passing through "sun" on the way to "moon" is not a mistake. After a final move it counts at once.
 - 1 to 3 stars from the score. A win with Auto-solve gives at most 1 star.
 - Stars are for collecting; they do not open levels.
 
@@ -284,7 +299,7 @@ The contract in `packages/puzzle-core/src/game/contract.ts` against every game:
 | Mambo | cell values | set a cell | none | time | time limit |
 | Kings | cell marks | set a cell | none | time | time limit |
 | Shikaku | rectangles | add or remove a rectangle | none | time | time limit |
-| Sets | found sets, wrong tries | submit three cards | every submit | time | target |
+| Sets | picked cards, found Sets, wrong tries | tap a card | every third card | time | target |
 | Arukone | path as a list of cells | replace the path after a drag | none | time | time limit |
 | Tower | submitted rows, current row | set a slot, submit | submit | attempts | attempts |
 

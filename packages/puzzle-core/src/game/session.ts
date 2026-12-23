@@ -128,8 +128,11 @@ export function reduce<P, B, M>(
       if (!active) return state;
       const result = rules.applyMove(level.puzzle, state.board, action.move, level.rules);
       if (!result) return state;
-      const settled = settle(run(state), rules.placeOf(action.move));
-      return judge(place(settled, result.board, result.final));
+      const next = place(settle(run(state), rules.placeOf(action.move)), result.board, result.final);
+      if (!result.final) return judge(next);
+      // A final move cannot be corrected, so what it broke counts at once.
+      const broken = rules.violations(level.puzzle, result.board);
+      return judge({ ...next, lastPlace: null, settled: broken, mistakes: next.mistakes + (broken > next.settled ? 1 : 0) });
     }
     case "undo":
     case "redo": {

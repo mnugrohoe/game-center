@@ -72,6 +72,13 @@ describe("session", () => {
     expect(s.mistakes).toBe(1);
   });
 
+  it("counts a rule broken by a final move at once, and only once", () => {
+    const submit: Action<Move> = { type: "move", move: { slot: 0, value: 0, submit: true }, now: 0 };
+    const s = play(level(), [set(0, 2), submit]);
+    expect(s.mistakes).toBe(1);
+    expect(play(level(), [submit, set(1, 1), set(2, 1)], s).mistakes).toBe(1);
+  });
+
   it("loses at the time limit and continues once with more time", () => {
     const lv = level(1, { timeLimit: 10 });
     const lost = play(lv, [set(0, 1, 0), { type: "tick", now: 10_000 }]);

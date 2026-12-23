@@ -52,7 +52,7 @@ export interface GameRules<P, B, M> {
   status(puzzle: P, board: B, rules: LevelRules): "playing" | "won" | "lost";
   /** Number of rules broken on the board right now. */
   violations(puzzle: P, board: B): number;
-  /** Places the player must change before the board can still be finished. Empty = fine. */
+  /** What Check marks: places the player must change, or cannot use any more. Empty = fine. */
   wrongPlaces(puzzle: P, board: B): string[];
   /** One correct step from this board; it corrects a wrong place first. */
   hint(puzzle: P, board: B): Hint<M> | null;
