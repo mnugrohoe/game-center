@@ -1,5 +1,5 @@
 /**
- * shared/utils/fonts.ts
+ * apps/hub/lib/fonts.ts
  * Single font registry for the whole project.
  */
 
