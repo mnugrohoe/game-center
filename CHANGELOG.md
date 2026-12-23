@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Art standard in `docs/DESIGN.md`, "Art", and `pnpm art`, which makes boards, pieces, and icons with three.js.
+  The settings per game are drafts; no game uses the images yet.
+
 ## 0.5.0 · 2026-12-23
 
 ### Added

@@ -10,6 +10,7 @@
     "dev": "pnpm --filter @game-center/hub dev",
     "build": "pnpm --filter @game-center/hub build",
     "start": "pnpm --filter @game-center/hub start",
+    "art": "node scripts/art/render.mjs",
     "check": "node scripts/check-structure.mjs",
     "lint": "node scripts/check-structure.mjs && eslint",
     "typecheck": "tsc --noEmit",
@@ -27,6 +28,7 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "16.5.3",
     "jsdom": "^31.3.0",
+    "three": "^0.188.0",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vitest": "^5.1.2"
   }

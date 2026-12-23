@@ -27,10 +27,113 @@ Dials (antislop): ENERGY 2, RHYTHM 2, MOTION 2. Playful, never loud: nothing bli
 | Solid lower edge on buttons, which sink when pressed | they feel like pieces of a toy |
 | Hills and the sun | the motif: home, and the win dialog. More stars, higher sun |
 
-- Motion answers the player: a symbol pops in, the board hops once on a win, then the sun rises. Off when the
-  device asks for less motion.
-- Colours and motion are tokens in `packages/ui/src/styles.css`. Text has a contrast of at least 4.5:1.
+- The tokens below live in `packages/ui/src/styles.css`. Use the token, never a loose hex value or time.
+
+### Colours
+
+| Token | Value | Use |
+|---|---|---|
+| `night` | `#14122b` | page background; text on light colours |
+| `dusk` | `#3a2c63` | dialogs, tool buttons, upper end of the sky |
+| `dawn` | `#f0957a` | horizon, warnings |
+| `sunlight` | `#ffc54a` | main button, stars, sun, the current level |
+| `moonlight` | `#9ccbff` | moon, tool icons, focus ring, hint |
+| `mist` | `#f4effc` | main text |
+| `haze` | `#c0b5e0` | secondary text, quiet buttons |
+| `amber-edge` | `#b9741a` | lower edge of the main button |
+| red 400 (Tailwind) | | a wrong entry, always with a border or a word |
+
+Game cards: Mambo `#ffc54a`, Kings `#f7a8c4`, Shikaku `#8fe0c2`, Sets `#c9a7ff`, Arukone `#ffa78a`, Tower `#9ccbff`.
+Text has a contrast of at least 4.5:1, also on a gradient at its lightest point.
+
+### Type
+
+| Text | Font and size |
+|---|---|
+| Name of the site | Fredoka 600, 36 px |
+| Featured game, dialog title, map title | Fredoka 600, 24 to 30 px |
+| Section title, card title, level title, level number | Fredoka 600, 20 px |
+| Main button, chapter name | Fredoka, 18 px |
+| Sentences | Nunito 400 or 600, 16 px |
+| Card text, labels | Nunito, 14 px |
+| Tool names, counters | Nunito 700, 12 px; nothing is smaller |
+
+Sentence case everywhere, no wide letter spacing. Numbers that change use `tabular-nums`.
+
+### Shape and controls
+
+| Part | Standard |
+|---|---|
+| Main button (`play-button`) | one per screen or dialog; 48 px high, corners 16 px, 4 px lower edge |
+| Quiet button (`play-button-quiet`) | everything else in a dialog; 44 px high, no background |
+| Icon button (`play-icon-button`) | 44 px round, with an accessible name |
+| Dialog | `dusk`, corners 24 px, 320 px wide at most, main action first |
+| Card of a game | corners 24 px, dark lower edge |
+| Width | board and dialog screens 448 px at most, home 896 px |
+
+- Every control has the states hover, pressed (it sinks or shrinks), focus (4 px `moonlight` ring), and disabled (paler).
+- Touch targets are at least 44 px, except cells of large boards.
+
+### Motion
+
+| Moment | Token | Time |
+|---|---|---|
+| symbol placed | `pop` | 220 ms |
+| dialog opens | `appear` | 350 ms; 700 ms later on a win |
+| win: the board | `hop` | 450 ms, from one corner to the other, 40 ms per cell |
+| win: the sun | `sunrise` | 1000 ms, after 850 ms |
+| win: each star | `star` | 350 ms, from 1500 ms, 200 ms apart |
+
+Motion only answers the player; nothing loops, and nothing blocks the next tap. When the device asks for less
+motion, everything appears at once.
+
 - The old screens keep their look until their game joins the engine.
+
+## Art
+
+Boards, pieces, lines, and icons are soft toy shapes. They are made in three.js on our own computer and
+shipped as small WebP images; players never load three.js.
+
+**The same in every game** (`scripts/art/kit.js`), so that the games look like one family:
+
+| What | Standard |
+|---|---|
+| Material | smooth plastic with a small highlight, no texture, no metal |
+| Light | one white light from the upper left (-2.5, 5, 9) plus even light from all sides; soft shadow to the lower right |
+| Colour | the flat top of a piece has the colour in the settings, so it matches the CSS; `pnpm art` measures it. Nearly black colours come out a little lighter |
+| Edges | always rounded; the lower edge shows, like our buttons |
+| Shadow | on pieces that lie on a cell; not on blocks, trays, and cards |
+| Board view | flat camera, tilted 18° so that the lower edge shows; one image is exactly one cell, a tray is two |
+| Icon view | perspective camera, object turned 24° to the side and down, cropped to the object; for game icons and rewards only |
+| Size | 192 px for a board piece, 256 px for an icon, 64 to 128 px for small signs |
+| File | WebP, quality 88, transparent background |
+| Weight | at most 12 KB per image and 100 KB per game; `pnpm art` stops above that |
+
+**Different per game** (`settings` in `scripts/art/games/<id>.js`): colours, block height, corners, line width, shapes.
+They are chosen when the game joins the engine. The files there now are drafts.
+
+Starting values, to be changed per game: block 0.92 of a cell wide, 0.2 high, corner 0.09; a cell that cannot be
+changed is lower (0.08); line radius 0.17; piece about 0.84 of a cell.
+
+Names: `icon`, `tray`, `open`, `fixed`, then what it is and which one, with hyphens: `region-3`, `peg-2`,
+`link-equal`, `love-red-solid`. Lines are `path-` and the sides they touch: `path-ns`, `path-ne`; one letter is an end.
+
+To make the art of a game:
+
+1. Set the colours and sizes in `settings`; add shapes to `parts.js` only when a second game needs them.
+2. Run `pnpm art` and look at the sample board in the preview, on a phone width as well.
+3. Run `pnpm art <id>`, commit the images, and write the final choices of the game in this section.
+
+Rules for pieces:
+
+- A board is put together from pieces, never one picture, so every board size works. Blocks and trays stretch
+  as a `border-image` with 25% slices: the corners stay, the middle grows.
+- A line has one image per direction. Never turn or mirror an image, because the light would turn too.
+- Numbers and words stay text on top of a piece. Only game icons may contain a number or a question mark.
+- Selected, hinted, wrong, and pressed are CSS, not separate images.
+- A meaning never depends on colour alone: add a mark, a shape, or a border.
+- A piece must be clear on the smallest cell of the game on a 360 px phone. If not, make it simpler.
+- Buttons and tools keep the `lucide` icons.
 
 ## Levels
 

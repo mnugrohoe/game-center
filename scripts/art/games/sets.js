@@ -1,0 +1,39 @@
+import * as T from "three";
+import { box, group, place } from "../kit.js";
+import { block, icon, symbol } from "../parts.js";
+
+export const settings = { card: "#f4effc", red: "#e0454f", green: "#1d9e6c", purple: "#7a45d6" };
+const s = settings;
+
+// Counter-clockwise, within one cell.
+const SYMBOLS = {
+  diamond: [[0, 0.44], [-0.31, 0], [0, -0.44], [0.31, 0]],
+  hourglass: [[-0.32, 0.42], [-0.1, 0], [-0.32, -0.42], [0.32, -0.42], [0.1, 0], [0.32, 0.42]],
+  love: new T.Shape().moveTo(0, 0.24).bezierCurveTo(-0.16, 0.56, -0.66, 0.34, -0.38, -0.06)
+    .bezierCurveTo(-0.28, -0.2, -0.1, -0.32, 0, -0.42).bezierCurveTo(0.1, -0.32, 0.28, -0.2, 0.38, -0.06)
+    .bezierCurveTo(0.66, 0.34, 0.16, 0.56, 0, 0.24).getPoints(24).slice(0, -1).map(({ x, y }) => [x, y]),
+};
+
+function card(name, ink, x, turn, z) {
+  const mark = symbol(SYMBOLS[name], "solid", ink);
+  mark.scale.setScalar(1.4);
+  const result = group(box(1.42, 1.85, 0.16, s.card, 0, 0, 0, 0.07), place(mark, 0, 0, 0.13));
+  result.rotation.z = turn;
+  return place(result, x, -Math.abs(x) * 0.16, z);
+}
+
+const symbols = {};
+for (const [name, points] of Object.entries(SYMBOLS))
+  for (const color of ["red", "green", "purple"])
+    for (const texture of ["outline", "striped", "solid"])
+      symbols[`${name}-${color}-${texture}`] = { size: 128, make: () => symbol(points, texture, s[color]) };
+
+export const pieces = {
+  icon: icon(() => {
+    const result = group(card("diamond", s.purple, -1.12, 0.24, -0.25), card("hourglass", s.green, 1.12, -0.24, -0.12), card("love", s.red, 0, 0, 0.15));
+    result.rotation.set(-0.25, 0.3, 0.02);
+    return result;
+  }),
+  card: block(s.card, { height: 0.12 }),
+  ...symbols,
+};

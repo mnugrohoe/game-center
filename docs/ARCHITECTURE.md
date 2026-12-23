@@ -15,6 +15,7 @@ packages/ui/           shared screen parts, hooks, theme, design system CSS
 packages/puzzle-core/  shared pure logic: RNG, grid, backtracking, difficulty
   src/game/            the shared engine: session, score, coins, tools, save data
 scripts/               check-structure.mjs
+  art/                 makes the images with three.js: kit (standard), parts (shapes), games (settings)
 ```
 
 ## Dependency direction
@@ -45,6 +46,14 @@ then add the hash of the new chapter to `levels.test.ts`.
 
 Only the player screens may import `@game-center/ui/game`; `pnpm check` fails otherwise,
 so the sandbox cannot touch a player's progress.
+
+## Art
+
+`three` is a dev dependency of the root and is used only in `scripts/art/`. The standard is in [DESIGN.md](DESIGN.md), "Art".
+
+- `pnpm art` renders all games to `scripts/art/preview.html` (not in git) with a sample board per game.
+- `pnpm art <id>` writes the WebP files of one game to `games/<id>/src/art/`; `shared` goes to `packages/ui/src/art/`.
+- Needs Edge or Chrome; set `BROWSER_PATH` if it is not found. Not part of the build or CI.
 
 ## Monitoring
 
