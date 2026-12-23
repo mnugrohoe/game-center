@@ -37,7 +37,7 @@ export default function GeneratorDebug() {
   );
 
   const renderPuzzleCell = ({ coord, cellSize }: CellRenderProps) => {
-    const key = `${coord.x}-${coord.y}`;
+    const key = `${coord.x}-${coord.y}` as const;
     const value = grid[key];
 
     const isClue = value !== "";

@@ -12,7 +12,7 @@ describe("measureRegions", () => {
       [2, 2, 3, 3],
     ];
 
-    const result = measureRegions(grid, 4);
+    const result = measureRegions(grid);
 
     expect(result.minSize).toBe(4);
     expect(result.maxSize).toBe(4);
@@ -32,7 +32,7 @@ describe("measureRegions", () => {
       [0, 2, 3, 1],
     ];
 
-    const result = measureRegions(grid, 4);
+    const result = measureRegions(grid);
 
     expect(result.minSize).toBeGreaterThan(0);
     expect(result.maxSize).toBeGreaterThan(result.minSize);
@@ -55,8 +55,8 @@ describe("measureRegions", () => {
       [0, 3, 3, 3],
     ];
 
-    const compact = measureRegions(compactGrid, 4);
-    const spiky = measureRegions(spikyGrid, 4);
+    const compact = measureRegions(compactGrid);
+    const spiky = measureRegions(spikyGrid);
 
     expect(spiky.compactnessScore).toBeLessThan(compact.compactnessScore);
   });
@@ -67,7 +67,7 @@ describe("measureRegions", () => {
       [1, 1],
     ];
 
-    const result = measureRegions(grid, 2);
+    const result = measureRegions(grid);
 
     expect(result).toEqual({
       minSize: expect.any(Number),
@@ -84,7 +84,7 @@ describe("measureRegions", () => {
       [0, 1, 2],
     ];
 
-    const result = measureRegions(grid, 3);
+    const result = measureRegions(grid);
 
     expect(result.minSize).toBe(3);
     expect(result.maxSize).toBe(3);
@@ -102,8 +102,8 @@ describe("measureRegions", () => {
       [2, 2, 1],
     ];
 
-    const a = measureRegions(grid, 3);
-    const b = measureRegions(grid, 3);
+    const a = measureRegions(grid);
+    const b = measureRegions(grid);
 
     expect(a).toEqual(b);
   });
@@ -115,7 +115,7 @@ describe("measureRegions", () => {
       [2, 2, 1],
     ];
 
-    const result = measureRegions(grid, 3);
+    const result = measureRegions(grid);
 
     expect(result.compactnessScore).toBeLessThanOrEqual(1);
   });
@@ -127,7 +127,7 @@ describe("measureRegions", () => {
       [2, 2, 1],
     ];
 
-    const result = measureRegions(grid, 3);
+    const result = measureRegions(grid);
 
     expect(result.compactnessScore).toBeGreaterThan(0);
   });
@@ -138,7 +138,7 @@ describe("measureRegions", () => {
       [0, 0, 1, 1],
     ];
 
-    const result = measureRegions(grid, 2);
+    const result = measureRegions(grid);
 
     expect(result.sizeCV).toBeCloseTo(0);
   });
@@ -154,8 +154,8 @@ describe("measureRegions", () => {
       [0, 0, 0, 1],
     ];
 
-    const equal = measureRegions(equalGrid, 2);
-    const unequal = measureRegions(unequalGrid, 2);
+    const equal = measureRegions(equalGrid);
+    const unequal = measureRegions(unequalGrid);
 
     expect(unequal.sizeCV).toBeGreaterThan(equal.sizeCV);
   });
@@ -168,7 +168,7 @@ describe("measureRegions", () => {
       [0, 2, 3, 3],
     ];
 
-    const result = measureRegions(grid, 4);
+    const result = measureRegions(grid);
 
     expect(result.minSize).toBeGreaterThan(0);
     expect(result.maxSize).toBeGreaterThanOrEqual(result.minSize);
@@ -184,7 +184,7 @@ describe("measureRegions", () => {
       [6, 6, 7, 7, 8, 8],
     ];
 
-    const result = measureRegions(grid, 6);
+    const result = measureRegions(grid);
 
     expect(result.minSize).toBe(4);
     expect(result.maxSize).toBe(4);

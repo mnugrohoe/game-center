@@ -157,11 +157,11 @@ describe("validateArukone()", () => {
   });
 
   it("supports multi-digit clues", () => {
-    const path: string[] = [];
+    const path: `${number}-${number}`[] = [];
     const grid: Record<string, string> = {};
 
     for (let i = 1; i <= 12; i++) {
-      const key = `${i - 1}-0`;
+      const key = `${i - 1}-0` as const;
 
       path.push(key);
       grid[key] = String(i);

@@ -76,7 +76,6 @@ describe("isConnected", () => {
           [1, 1],
         ],
         grid,
-        1,
       ),
     ).toBe(true);
   });
@@ -89,13 +88,12 @@ describe("isConnected", () => {
           [2, 2],
         ],
         grid,
-        1,
       ),
     ).toBe(false);
   });
 
   it("returns true for empty cell list", () => {
-    expect(isConnected([], grid, 1)).toBe(true);
+    expect(isConnected([], grid)).toBe(true);
   });
 });
 

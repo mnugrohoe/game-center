@@ -68,7 +68,7 @@ describe("generateKingsBoard", () => {
       }
 
       expect(cells.length).toBeGreaterThanOrEqual(2);
-      expect(isConnected(cells, result!.grid, reg)).toBe(true);
+      expect(isConnected(cells, result!.grid)).toBe(true);
     }
   });
 
