@@ -41,6 +41,10 @@ for (const dir of packages) {
         const name = spec.split("/").slice(0, 2).join("/");
         if (name !== pkg.name && !declared.includes(name)) problems.push(`${file}: ${name} is not declared in ${dir}/package.json`);
         const shared = ["@game-center/ui", "@game-center/puzzle-core"].includes(name);
+        // Progress, coins, and tools belong to the player screens; the sandbox may not reach them.
+        if (spec === "@game-center/ui/game" && !/\/(play|components\/PlayBoard)\.tsx$/.test(file))
+          problems.push(`${file}: only the player screens may import ${spec}`);
+        if (file.startsWith("apps/hub/app/sandbox/") && spec.endsWith("/play")) problems.push(`${file}: the sandbox may not import ${spec}`);
         if (isGame && !shared) problems.push(`${file}: a game may not import ${name}`);
         if (dir.startsWith("packages/") && name !== pkg.name && !shared) problems.push(`${file}: a shared package may not import ${name}`);
       }

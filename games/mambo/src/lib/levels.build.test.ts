@@ -9,20 +9,35 @@ import { join } from "node:path";
 import { expect, it } from "vitest";
 import { MAMBO_TIERS } from "./difficulty";
 import { generateMamboBoard } from "./generator";
-import { CHAPTER_SIZE, encodePuzzle, type StoredLevel } from "./levels";
+import { encodePuzzle, type StoredLevel } from "./levels";
 import { rateMambo, type MamboLevelPuzzle, type Rating } from "./reason";
 
 const FILE = join(import.meta.dirname, "levels.json");
 
-/**
- * Wanted effort per level, 0 = easiest puzzle of the pool, 1 = hardest: waves, never a straight line.
- * Level 15 is the bonus stage, 20 the boss, which is a bit easier because time is limited.
- */
-const CURVE = [
-  0, 0.05, 0.12, 0.08, 0.18, 0.26, 0.2, 0.32, 0.4, 0.3, 0.44, 0.52, 0.42, 0.58, 0.22, 0.6, 0.72, 0.64, 0.85, 0.7,
+interface Plan {
+  /**
+   * Wanted effort per level, 0 = easiest puzzle of the pool, 1 = hardest: waves, never a straight line.
+   * The boss is a bit easier than the level before it, because its time is limited.
+   */
+  curve: number[];
+  /** Board size per level: small boards teach, then come back now and then as a breather. */
+  size: number[];
+  /** Level numbers inside the chapter. */
+  bonus: number[];
+  boss: number;
+}
+
+/** One plan per chapter. Chapters differ in length: add a plan of any length, then run the build. */
+const PLANS: Plan[] = [
+  {
+    curve: [
+      0, 0.05, 0.12, 0.08, 0.18, 0.26, 0.2, 0.32, 0.4, 0.3, 0.44, 0.52, 0.42, 0.58, 0.22, 0.6, 0.72, 0.64, 0.85, 0.7,
+    ],
+    size: [4, 4, 4, 4, 4, 6, 4, 6, 6, 4, 6, 6, 6, 6, 4, 6, 6, 6, 6, 6],
+    bonus: [15],
+    boss: 20,
+  },
 ];
-/** Board size per level: small boards teach, then come back now and then as a breather. */
-const SIZE = [4, 4, 4, 4, 4, 6, 4, 6, 6, 4, 6, 6, 6, 6, 4, 6, 6, 6, 6, 6];
 const POOL_PER_SHAPE = 60;
 /** The boss gives this many times the estimated solving time. */
 const BOSS_TIME = 2.5;
@@ -36,9 +51,12 @@ function shapes(): [number, number, number][] {
 }
 
 it.skipIf(!process.env.BUILD_LEVELS)("builds the next chapter", { timeout: 600_000 }, () => {
-  const stored = JSON.parse(readFileSync(FILE, "utf8")) as StoredLevel[];
-  const chapter = stored.length / CHAPTER_SIZE;
-  expect(Number.isInteger(chapter)).toBe(true);
+  const stored = JSON.parse(readFileSync(FILE, "utf8")) as StoredLevel[][];
+  const chapter = stored.length;
+  const released = stored.flat().length;
+  const plan = PLANS[chapter];
+  expect(plan, "add a plan for the next chapter first").toBeDefined();
+  expect(plan.size).toHaveLength(plan.curve.length);
 
   const pool: { puzzle: MamboLevelPuzzle; rating: Rating }[] = [];
   shapes().forEach(([gridSize, targetInitCount, targetLinksCount], shape) => {
@@ -55,14 +73,14 @@ it.skipIf(!process.env.BUILD_LEVELS)("builds the next chapter", { timeout: 600_0
   const low = Math.log(pool[0].rating.effort);
   const high = Math.log(pool[Math.floor(pool.length * 0.98)].rating.effort);
 
-  const added = CURVE.map((want, i): StoredLevel => {
+  const added = plan.curve.map((want, i): StoredLevel => {
     const target = Math.exp(low + (high - low) * want);
-    const best = pool.filter((p) => p.puzzle.size === SIZE[i]).reduce((a, b) =>
+    const best = pool.filter((p) => p.puzzle.size === plan.size[i]).reduce((a, b) =>
       Math.abs(b.rating.effort - target) < Math.abs(a.rating.effort - target) ? b : a,
     );
     pool.splice(pool.indexOf(best), 1); // never the same puzzle twice
-    const n = stored.length + i + 1;
-    const kind = i === CHAPTER_SIZE - 1 ? "boss" : i === 14 ? "bonus" : "normal";
+    const n = released + i + 1;
+    const kind = i + 1 === plan.boss ? "boss" : plan.bonus.includes(i + 1) ? "bonus" : "normal";
     const { par, effort } = best.rating;
     return {
       id: `mambo-${String(n).padStart(3, "0")}`,
@@ -73,6 +91,8 @@ it.skipIf(!process.env.BUILD_LEVELS)("builds the next chapter", { timeout: 600_0
       ...encodePuzzle(best.puzzle),
     };
   });
-  const lines = [...stored, ...added].map((level) => `  ${JSON.stringify(level)}`);
-  writeFileSync(FILE, `[\n${lines.join(",\n")}\n]\n`);
+  const chapters = [...stored, added].map(
+    (levels) => `  [\n${levels.map((level) => `    ${JSON.stringify(level)}`).join(",\n")}\n  ]`,
+  );
+  writeFileSync(FILE, `[\n${chapters.join(",\n")}\n]\n`);
 });

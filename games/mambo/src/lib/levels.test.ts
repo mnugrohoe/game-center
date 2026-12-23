@@ -20,17 +20,17 @@ describe("Mambo levels", () => {
     // One hash per released chapter. Add a line for a new chapter; never edit an old one.
     const released = ["0baf492a1b0de139"];
     const hashes = released.map((_, i) =>
-      createHash("sha256").update(JSON.stringify(data.slice(i * 20, i * 20 + 20))).digest("hex").slice(0, 16),
+      createHash("sha256").update(JSON.stringify(data[i])).digest("hex").slice(0, 16),
     );
     expect(hashes).toEqual(released);
-    expect(data).toHaveLength(released.length * 20);
+    expect(data).toHaveLength(released.length);
   });
 
-  it("have unique ids and the bonus stage and boss in place", () => {
+  it("have unique ids, and every chapter of any length ends with its only boss", () => {
     expect(new Set(mamboLevels.map((l) => l.id)).size).toBe(mamboLevels.length);
     for (const level of mamboLevels) {
-      const place = ((level.n - 1) % 20) + 1;
-      expect(level.kind).toBe(place === 20 ? "boss" : place === 15 ? "bonus" : "normal");
+      const last = mamboLevels[level.n]?.chapter !== level.chapter;
+      expect(level.kind === "boss").toBe(last);
       expect(level.rules.timeLimit !== undefined).toBe(level.kind === "boss");
     }
   });

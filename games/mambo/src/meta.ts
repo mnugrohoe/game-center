@@ -6,7 +6,7 @@ export const meta: GameMetadata = {
   id: "mambo",
   name: "Mambo",
   description:
-    "Isi papan grid genap dengan komponen Matahari (Sun) dan Bulan (Moon). Jaga keseimbangan jumlah komponen di setiap baris dan kolom, hindari deretan beruntun, serta patuhi batasan hubungan antar sel.",
+    "Fill the grid with suns and moons: equally many in every row and column, never three in a row, and true to every link between two cells.",
   version: pkg.version,
   tags: [
     "puzzle",
@@ -17,8 +17,8 @@ export const meta: GameMetadata = {
   ],
   icon: MamboLogo,
   rules: [
-    "Setiap baris dan kolom harus memiliki jumlah Matahari (Sun) dan Bulan (Moon) yang sama rata (tepat setengah dari ukuran grid).",
-    "Tidak boleh ada lebih dari dua komponen yang sama berderet secara berurutan (maksimal 2 in a row), baik secara horizontal maupun vertikal.",
-    "Patuhi tanda pembatas (constraint) antar kotak: gunakan simbol Hubungan untuk memastikan dua kotak yang bertetangga bernilai sama (=) atau berlawanan (x).",
+    "Every row and column has as many suns as moons.",
+    "Never three of the same next to each other, across or down.",
+    "Two cells joined by = are the same, two cells joined by × are different.",
   ],
 };

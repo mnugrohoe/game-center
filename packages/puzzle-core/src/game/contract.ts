@@ -1,5 +1,5 @@
 /**
- * What a game supplies to the shared engine. See docs/GAME-DESIGN.md.
+ * What a game supplies to the shared engine. See docs/DESIGN.md.
  * Boards and moves are plain JSON: the engine saves and compares them.
  */
 

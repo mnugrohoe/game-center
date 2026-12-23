@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.4.0 · 2026-12-23
+
+### Added
+- Shared game engine: clock, pause, undo and redo, time limits, score and stars, coins, tools,
+  and progress saved in the browser. Decisions are in `docs/DESIGN.md`.
+- Mambo has a level map and a phone-first play screen, with a first chapter of 20 fixed levels
+  rated by a solver bot, a bonus stage, and a timed boss. Chapters can have any length.
+- `/sandbox` with the generators and solvers, opened with a cheat code on the home page.
+
+### Changed
+- `/games/mambo` is now the level map. The old screen is at `/sandbox/mambo`.
+- `/debug/*` moved to `/sandbox/*`.
+- Mambo's description and rules are in English.
+- Documents follow the project standard: new `docs/PRD.md` and `docs/DESIGN.md`, README and the
+  package READMEs rewritten from the code. The old algorithm guide, `useGameBoard.md`, and
+  `grid.example.md` were merged into the package READMEs.
+
 ## 0.3.0 · 2026-12-23
 
 ### Changed

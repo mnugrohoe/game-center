@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SecretTitle } from "./SecretTitle";
 
 const GAMES = [
   {
@@ -44,9 +45,9 @@ export default function Home() {
       <header className="text-center mb-14">
         <div className="flex items-center justify-center gap-4 mb-2">
           <div className="h-px w-20 bg-linear-to-r from-transparent to-gold-500" />
-          <h1 className="font-display text-3xl font-bold text-gold-100 tracking-[0.12em]">
+          <SecretTitle className="font-display text-3xl font-bold text-gold-100 tracking-[0.12em]">
             GAME CENTER
-          </h1>
+          </SecretTitle>
           <div className="h-px w-20 bg-linear-to-l from-transparent to-gold-500" />
         </div>
         <p className="font-ui text-[0.6rem] tracking-[0.18em] text-gold-500">

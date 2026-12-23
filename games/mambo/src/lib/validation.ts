@@ -1,4 +1,4 @@
-// games/mambo/lib/validation.ts
+// games/mambo/src/lib/validation.ts
 
 import { cellKey, type CellKey, type GapCoord } from "@game-center/puzzle-core/cell";
 import { MamboCellValue, MamboConstraint, MamboPuzzle } from "../types";

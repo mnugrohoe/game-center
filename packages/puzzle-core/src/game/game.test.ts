@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import {
   ADD_TIME_MS, buyTool, canUse, elapsedAt, emptySave, isOpen, mergeSaves, noTools, parseSave, recordWin, reduce,
-  resultOf, rollTool, scoreOf, spendTool, starsOf, startSession, TOOL_DROP, toSaved, walletOf,
+  remainingAt, resultOf, rollTool, scoreOf, spendTool, starsOf, startSession, TOOL_DROP, toSaved, walletOf,
   type Action, type GameRules, type Level, type LevelRules, type SaveData, type Session,
 } from "../game";
 
@@ -84,6 +84,12 @@ describe("session", () => {
     const again = reduce(rules, lv, more, { type: "tick", now: 20_000 + ADD_TIME_MS });
     expect(again.phase).toBe("lost");
     expect(canUse(again, lv, "time")).toBe(false);
+  });
+
+  it("gives the full extra time even when the device slept past the limit", () => {
+    const lv = level(1, { timeLimit: 10 });
+    const s = play(lv, [set(0, 1, 0), { type: "tick", now: 500_000 }, { type: "tool", tool: "time", now: 600_000 }]);
+    expect(remainingAt(s, lv, 600_000)).toBe(ADD_TIME_MS);
   });
 
   it("refuses Add time without a time limit", () => {

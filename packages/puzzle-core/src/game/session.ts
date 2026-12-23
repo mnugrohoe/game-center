@@ -90,7 +90,9 @@ export function reduce<P, B, M>(
 
   // Time runs out before anything else can happen.
   if (state.phase === "playing" && remainingAt(state, level, now) === 0) {
-    return { ...stopClock(state, now), phase: "lost", lostBy: "time" };
+    // Exactly the limit, even when the device slept past it, so Add time always gives its full time.
+    const elapsedMs = (level.rules.timeLimit ?? 0) * 1000 + state.extraMs;
+    return { ...state, elapsedMs, runningSince: null, phase: "lost", lostBy: "time" };
   }
 
   const run = (s: Session<B>): Session<B> =>

@@ -87,6 +87,22 @@
   --radius-lg:         var(--radius-lg);
 }
 
+/* ── Player screens: from night to sunrise ─────────────────── */
+@theme inline {
+  --color-night:     #14122b;
+  --color-dusk:      #3a2c63;
+  --color-dawn:      #f0957a;
+  --color-sunlight:  #ffc54a;
+  --color-moonlight: #9ccbff;
+  --color-mist:      #f4effc;
+  --color-haze:      #c0b5e0;
+  --font-play:       var(--font-geist-sans), system-ui, sans-serif;
+}
+
+@utility play-focus {
+  @apply outline-none focus-visible:ring-4 focus-visible:ring-moonlight;
+}
+
 /* ── Base ─────────────────────────────────────────────────── */
 body {
   background: var(--color-bg);
@@ -144,6 +160,24 @@ input[type="number"] { -moz-appearance: textfield; }
            border border-gold-600 bg-transparent text-muted
            cursor-pointer transition-all duration-150
            hover:border-gold-500 hover:text-secondary;
+  }
+
+  /* ── Player screens ── */
+
+  .play-screen {
+    @apply font-play text-mist;
+  }
+  .play-icon-button {
+    @apply play-focus flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full
+           text-mist hover:bg-mist/10 disabled:cursor-default disabled:opacity-35;
+  }
+  .play-button {
+    @apply play-focus flex min-h-12 cursor-pointer items-center justify-center rounded-full
+           bg-sunlight px-6 font-bold text-night hover:bg-sunlight/90;
+  }
+  .play-button-quiet {
+    @apply play-focus flex min-h-11 cursor-pointer items-center justify-center rounded-full
+           px-6 font-semibold text-haze hover:bg-mist/10;
   }
 
   /* ── Status chips / badges ── */

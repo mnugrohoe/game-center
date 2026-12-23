@@ -1,5 +1,5 @@
 /**
- * games/mambo/lib/difficulty.ts
+ * games/mambo/src/lib/difficulty.ts
  *
  * Mambo difficulty config — uses the shared wave system.
  * DIFF_TIERS defined ONCE here (not duplicated in mambo/const.ts — delete that file).

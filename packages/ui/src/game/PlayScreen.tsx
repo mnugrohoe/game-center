@@ -1,0 +1,313 @@
+"use client";
+
+import { useCallback, useState, type ReactNode } from "react";
+import Link from "next/link";
+import { ChevronLeft, CircleQuestionMark, Coins, Pause, Redo2, RotateCcw, Undo2 } from "lucide-react";
+import {
+  buyTool, canUse, elapsedAt, isOpen, remainingAt, resultOf, TOOL_PRICE, walletOf, type Level, type Tool,
+} from "@game-center/puzzle-core/game";
+import { cn } from "../cn";
+import { formatTime } from "../components/ui/tokens";
+import type { PlayableGame } from "./definition";
+import { localize, text } from "./i18n";
+import { Stars } from "./LevelMap";
+import { Modal } from "./Modal";
+import { saveStore, useSave } from "./store";
+import { TOOL_ICONS } from "./tools";
+import { uniqueId, useSession } from "./useSession";
+
+type Open = { kind: "help" } | { kind: "buy"; tool: Tool } | { kind: "solve" } | null;
+const NOTHING: ReadonlySet<string> = new Set();
+
+function IconButton({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled?: boolean; children: ReactNode }) {
+  return (
+    <button type="button" aria-label={label} title={label} onClick={onClick} disabled={disabled} className="play-icon-button">
+      {children}
+    </button>
+  );
+}
+
+function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Level<P> }) {
+  const { session, now, reward, act } = useSession(game, level);
+  const save = useSave();
+  const texts = localize(game.texts);
+  const mapHref = `/games/${game.id}`;
+
+  const [open, setOpen] = useState<Open>(() =>
+    level.n === 1 && save && resultOf(save, level.id).plays === 0 ? { kind: "help" } : null,
+  );
+  const [message, setMessage] = useState("");
+  const [wrong, setWrong] = useState(NOTHING);
+  const [hinted, setHinted] = useState<string | null>(null);
+
+  const clearMarks = useCallback(() => {
+    setMessage("");
+    setWrong(NOTHING);
+    setHinted(null);
+  }, []);
+  const onMove = useCallback(
+    (move: M) => {
+      clearMarks();
+      act({ type: "move", move });
+    },
+    [act, clearMarks],
+  );
+  const step = (type: "undo" | "redo" | "restart") => {
+    clearMarks();
+    act({ type });
+  };
+  const show = (dialog: Open) => {
+    act({ type: "pause" });
+    setOpen(dialog);
+  };
+  const close = () => {
+    setOpen(null);
+    act({ type: "resume" });
+  };
+
+  if (!save) return null;
+  const wallet = walletOf(save);
+  const { phase } = session;
+  const remaining = remainingAt(session, level, now);
+  const last = level.n === game.levels.length;
+
+  const applyTool = (tool: Tool) => {
+    clearMarks();
+    const { board } = session;
+    if (tool === "hint") {
+      const hint = game.rules.hint(level.puzzle, board);
+      if (!hint || !act({ type: "tool", tool })) return;
+      setHinted(game.rules.placeOf(hint.move));
+      setMessage(texts.reasons[hint.reason] ?? "");
+    } else if (tool === "check") {
+      if (!act({ type: "tool", tool })) return;
+      const places = game.rules.wrongPlaces(level.puzzle, board);
+      setWrong(new Set(places));
+      setMessage(places.length === 0 ? text.checkFine : text.checkWrong(places.length));
+    } else if (act({ type: "tool", tool }) && tool === "time") {
+      setMessage(text.timeAdded);
+    }
+  };
+  const pressTool = (tool: Tool) => {
+    if (wallet.tools[tool] === 0) show({ kind: "buy", tool });
+    else if (tool === "solve") show({ kind: "solve" });
+    else applyTool(tool);
+  };
+
+  const goal =
+    level.kind === "boss" && level.rules.timeLimit
+      ? text.goalBoss(formatTime(level.rules.timeLimit * 1000))
+      : level.kind === "bonus" && save && resultOf(save, level.id).wins === 0
+        ? text.goalBonus
+        : text.goalNormal;
+
+  return (
+    <div className="play-screen flex min-h-dvh flex-col bg-linear-to-t from-night to-dusk">
+      <header className="mx-auto flex w-full max-w-md items-center gap-1 px-2 pt-2">
+        <Link href={mapHref} aria-label={text.map} title={text.map} className="play-icon-button">
+          <ChevronLeft className="size-6" aria-hidden />
+        </Link>
+        <h1 className="flex-1 text-lg font-bold">{text.level(level.n)}</h1>
+        <span className="flex items-center gap-1 px-2 font-semibold tabular-nums">
+          <Coins className="size-4 text-sunlight" aria-hidden />
+          <span aria-label={text.coins(wallet.coins)}>{wallet.coins}</span>
+        </span>
+        <IconButton label={text.help} onClick={() => show({ kind: "help" })}>
+          <CircleQuestionMark className="size-5" aria-hidden />
+        </IconButton>
+        <IconButton label={text.pause} onClick={() => act({ type: "pause" })} disabled={phase !== "playing"}>
+          <Pause className="size-5" aria-hidden />
+        </IconButton>
+      </header>
+
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-4 p-4">
+        <dl className="flex justify-between text-sm text-haze">
+          <div>
+            <dt>{remaining === null ? text.time : text.timeLeft}</dt>
+            <dd
+              className={cn(
+                "text-2xl font-bold tabular-nums text-mist",
+                remaining !== null && remaining < 30_000 && phase === "playing" && "text-dawn",
+              )}
+            >
+              {formatTime(remaining === null ? elapsedAt(session, now) : Math.ceil(remaining / 1000) * 1000)}
+            </dd>
+          </div>
+          <div className="text-right">
+            <dt>{text.mistakes}</dt>
+            <dd className="text-2xl font-bold tabular-nums text-mist">{session.mistakes}</dd>
+          </div>
+        </dl>
+
+        <div className={cn(phase === "paused" && "invisible")}>
+          <game.Board puzzle={level.puzzle} board={session.board} onMove={onMove} wrong={wrong} hinted={hinted} />
+        </div>
+
+        <p role="status" className="min-h-10 text-center text-sm text-haze">
+          {message || (phase === "ready" ? goal : "")}
+        </p>
+      </main>
+
+      <footer className="mx-auto w-full max-w-md px-4 pb-6">
+        <div className="mb-3 flex justify-center gap-4">
+          <IconButton label={text.undo} onClick={() => step("undo")} disabled={session.past.length === 0}>
+            <Undo2 className="size-5" aria-hidden />
+          </IconButton>
+          <IconButton label={text.redo} onClick={() => step("redo")} disabled={session.future.length === 0}>
+            <Redo2 className="size-5" aria-hidden />
+          </IconButton>
+          <IconButton label={text.restart} onClick={() => step("restart")} disabled={phase === "ready"}>
+            <RotateCcw className="size-5" aria-hidden />
+          </IconButton>
+        </div>
+        <div className="grid grid-cols-4 gap-2">
+          {TOOL_ICONS.map(([tool, Icon]) => (
+            <button
+              key={tool}
+              type="button"
+              onClick={() => pressTool(tool)}
+              disabled={!canUse(session, level, tool)}
+              aria-label={text.toolLeft(text.tools[tool].name, wallet.tools[tool])}
+              className="play-focus relative flex flex-col items-center gap-1 rounded-2xl bg-mist/10 px-1 py-3 text-xs font-medium hover:bg-mist/15 disabled:opacity-40"
+            >
+              <Icon className="size-6 text-moonlight" aria-hidden />
+              {text.tools[tool].name}
+              <span
+                className={cn(
+                  "absolute -top-1.5 right-1 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs font-bold tabular-nums",
+                  wallet.tools[tool] > 0 ? "bg-sunlight text-night" : "bg-night text-haze",
+                )}
+              >
+                {wallet.tools[tool]}
+              </span>
+            </button>
+          ))}
+        </div>
+      </footer>
+
+      {open?.kind === "help" ? (
+        <Modal key="help" title={text.help} onClose={close}>
+          <ul className="list-disc space-y-2 pl-5 text-left text-sm">
+            {texts.howTo.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+          <button type="button" className="play-button" onClick={close}>
+            {text.gotIt}
+          </button>
+        </Modal>
+      ) : open?.kind === "buy" ? (
+        <Modal key="buy" title={text.buyTitle(text.tools[open.tool].name)} onClose={close}>
+          <p className="text-sm">{text.tools[open.tool].text}</p>
+          {wallet.coins < TOOL_PRICE[open.tool] ? (
+            <p className="text-sm text-haze">{text.short(TOOL_PRICE[open.tool] - wallet.coins)}</p>
+          ) : (
+            <button
+              type="button"
+              className="play-button"
+              onClick={() => {
+                saveStore.update((data) => buyTool(data, open.tool, uniqueId(), Date.now()));
+                close();
+              }}
+            >
+              {text.buy(TOOL_PRICE[open.tool])}
+            </button>
+          )}
+          <button type="button" className="play-button-quiet" onClick={close}>
+            {text.cancel}
+          </button>
+        </Modal>
+      ) : open?.kind === "solve" ? (
+        <Modal key="solve" title={text.tools.solve.name} onClose={close}>
+          <p className="text-sm">{text.tools.solve.text}</p>
+          <button
+            type="button"
+            className="play-button"
+            onClick={() => {
+              close();
+              act({ type: "tool", tool: "solve" });
+            }}
+          >
+            {text.useSolve}
+          </button>
+          <button type="button" className="play-button-quiet" onClick={close}>
+            {text.cancel}
+          </button>
+        </Modal>
+      ) : phase === "paused" ? (
+        <Modal key="paused" title={text.paused} onClose={() => act({ type: "resume" })}>
+          <p className="text-sm text-haze">{text.pausedText}</p>
+          <button type="button" className="play-button" onClick={() => act({ type: "resume" })}>
+            {text.resume}
+          </button>
+          <button type="button" className="play-button-quiet" onClick={() => step("restart")}>
+            {text.restart}
+          </button>
+          <Link href={mapHref} className="play-button-quiet">
+            {text.map}
+          </Link>
+        </Modal>
+      ) : phase === "won" && reward ? (
+        <Modal key="won" title={text.won}>
+          <Stars count={reward.stars} className="size-10" />
+          <p className="sr-only">{text.stars(reward.stars)}</p>
+          <p className="text-sm text-haze tabular-nums">
+            {text.score} {reward.score} · {text.time} {formatTime(session.elapsedMs)}
+          </p>
+          {reward.coins > 0 && (
+            <p className="flex items-center justify-center gap-2 font-semibold tabular-nums">
+              <Coins className="size-5 text-sunlight" aria-hidden />
+              {text.earned(reward.coins)}
+            </p>
+          )}
+          {reward.tool && <p className="font-semibold">{text.gotTool(text.tools[reward.tool].name)}</p>}
+          <Link href={last ? mapHref : `${mapHref}/${level.n + 1}`} className="play-button">
+            {last ? text.map : text.next}
+          </Link>
+          <button type="button" className="play-button-quiet" onClick={() => step("restart")}>
+            {text.replay}
+          </button>
+          {!last && (
+            <Link href={mapHref} className="play-button-quiet">
+              {text.map}
+            </Link>
+          )}
+        </Modal>
+      ) : phase === "lost" ? (
+        <Modal key="lost" title={session.lostBy === "time" ? text.lostTime : text.lostRules}>
+          <p className="text-sm text-haze">{text.lostText}</p>
+          <button type="button" className="play-button" onClick={() => step("restart")}>
+            {text.retry}
+          </button>
+          {canUse(session, level, "time") && (
+            <button type="button" className="play-button-quiet" onClick={() => pressTool("time")}>
+              {text.toolLeft(text.tools.time.name, wallet.tools.time)}
+            </button>
+          )}
+          <Link href={mapHref} className="play-button-quiet">
+            {text.map}
+          </Link>
+        </Modal>
+      ) : null}
+    </div>
+  );
+}
+
+/** One level, or a notice when it is still locked. `n` counts from 1. */
+export function PlayScreen<P, B, M>({ game, n }: { game: PlayableGame<P, B, M>; n: number }) {
+  const save = useSave();
+  const level = game.levels[n - 1];
+  if (!save || !level) return <div className="play-screen min-h-dvh bg-night" aria-busy={!save} />;
+  if (!isOpen(save, game.levels, n)) {
+    return (
+      <main className="play-screen flex min-h-dvh flex-col items-center justify-center gap-4 bg-night p-6 text-center">
+        <h1 className="text-2xl font-bold">{text.lockedTitle}</h1>
+        <p className="text-haze">{text.lockedText(n - 1)}</p>
+        <Link href={`/games/${game.id}`} className="play-button">
+          {text.map}
+        </Link>
+      </main>
+    );
+  }
+  return <Play key={level.id} game={game} level={level} />;
+}

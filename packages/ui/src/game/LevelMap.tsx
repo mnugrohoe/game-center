@@ -1,0 +1,190 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import Link from "next/link";
+import { ChevronLeft, Coins, Crown, Gift, Lock, Star, Sun } from "lucide-react";
+import { isOpen, isWon, resultOf, walletOf, type Level, type SaveData } from "@game-center/puzzle-core/game";
+import { cn } from "../cn";
+import { localize, text } from "./i18n";
+import type { PlayableGame } from "./definition";
+import { useSave } from "./store";
+import { TOOL_ICONS, ToolCount } from "./tools";
+
+const ROW = 92; // px between two levels
+const TOP = 170; // room for the sunrise above the last level
+const BOTTOM = 100;
+const CHAPTER_GAP = 56; // extra room for the name of the next chapter
+
+/** Percent from the left: a path that swings from side to side. */
+const xOf = (n: number): number => 50 + 32 * Math.sin((n - 1) * 0.85);
+
+/** Distance of a level from the bottom of the map. Chapters may have any length. */
+const upOf = ({ n, chapter }: Level<unknown>): number => BOTTOM + (n - 1) * ROW + (chapter - 1) * CHAPTER_GAP;
+
+/** A smooth line through every level, drawn from the bottom up. */
+function pathOf(levels: readonly Level<unknown>[], height: number): string {
+  const y = (n: number): number => height - upOf(levels[n - 1]);
+  let d = `M ${xOf(1)} ${y(1)}`;
+  for (let n = 2; n <= levels.length; n++) {
+    d += ` C ${xOf(n - 1)} ${y(n - 1) - ROW / 2}, ${xOf(n)} ${y(n) + ROW / 2}, ${xOf(n)} ${y(n)}`;
+  }
+  return d;
+}
+
+export function Stars({ count, className }: { count: number; className?: string }) {
+  return (
+    <span className="flex justify-center gap-0.5" aria-hidden>
+      {[1, 2, 3].map((n) => (
+        <Star
+          key={n}
+          className={cn("size-3.5", n <= count ? "fill-sunlight text-sunlight" : "fill-night/60 text-haze/50", className)}
+        />
+      ))}
+    </span>
+  );
+}
+
+function LevelNode({ level, save, href, current }: { level: Level<unknown>; save: SaveData; href: string; current: boolean }) {
+  const won = isWon(save, level.id);
+  const open = won || current;
+  const { stars } = resultOf(save, level.id);
+  const special = level.kind !== "normal";
+  const kind = level.kind === "boss" ? text.boss : level.kind === "bonus" ? text.bonus : null;
+  const label = [text.level(level.n), kind, open ? (won ? text.stars(stars) : null) : text.locked].filter(Boolean).join(", ");
+
+  const circle = (
+    <span
+      className={cn(
+        "flex items-center justify-center rounded-full border-2 text-lg font-bold",
+        special ? "size-16" : "size-13",
+        won && "border-sunlight bg-dusk text-mist",
+        current && "border-mist bg-sunlight text-night shadow-lg shadow-sunlight/40",
+        !open && "border-haze/50 bg-night text-haze",
+      )}
+    >
+      {level.kind === "boss" ? (
+        <Crown className="size-7" aria-hidden />
+      ) : level.kind === "bonus" ? (
+        <Gift className="size-7" aria-hidden />
+      ) : open ? (
+        level.n
+      ) : (
+        <Lock className="size-4" aria-hidden />
+      )}
+    </span>
+  );
+  const body = (
+    <>
+      {circle}
+      {(won || special || !open) && (
+        <span className="rounded-full bg-night px-2 py-0.5 text-xs text-haze">
+          {won ? <Stars count={stars} /> : level.n}
+        </span>
+      )}
+    </>
+  );
+  const shared = "flex flex-col items-center gap-1 rounded-2xl p-1";
+  return open ? (
+    <Link href={href} aria-label={label} aria-current={current ? "step" : undefined} className={cn(shared, "play-focus transition-transform hover:scale-105")}>
+      {body}
+    </Link>
+  ) : (
+    <span role="img" aria-label={label} className={shared}>
+      {body}
+    </span>
+  );
+}
+
+export function LevelMap<P, B, M>({ game }: { game: PlayableGame<P, B, M> }) {
+  const save = useSave();
+  const here = useRef<HTMLLIElement>(null);
+  const loaded = save !== null;
+  useEffect(() => {
+    if (loaded) here.current?.scrollIntoView({ block: "center" });
+  }, [loaded]);
+
+  const { levels } = game;
+  const { chapters } = localize(game.texts);
+  const height = TOP + upOf(levels[levels.length - 1]);
+  const current = save && levels.find((level) => isOpen(save, levels, level.n) && !isWon(save, level.id))?.n;
+  const starCount = save ? levels.reduce((sum, level) => sum + resultOf(save, level.id).stars, 0) : 0;
+  const wallet = save && walletOf(save);
+
+  return (
+    <div className="play-screen min-h-dvh bg-night">
+      <header className="sticky top-0 z-20 border-b border-haze/15 bg-night">
+        <div className="mx-auto flex max-w-md items-center gap-2 px-2 py-2">
+          <Link href="/games" aria-label={text.games} className="play-icon-button">
+            <ChevronLeft className="size-6" aria-hidden />
+          </Link>
+          <h1 className="flex-1 text-xl font-bold">{game.name}</h1>
+          {wallet && (
+            <p className="flex items-center gap-3 pr-2 font-semibold tabular-nums">
+              <span className="flex items-center gap-1" title={text.starsOf(starCount, levels.length * 3)}>
+                <Star className="size-4 fill-sunlight text-sunlight" aria-hidden />
+                <span aria-label={text.starsOf(starCount, levels.length * 3)}>{starCount}</span>
+              </span>
+              <span className="flex items-center gap-1" title={text.coins(wallet.coins)}>
+                <Coins className="size-4 text-sunlight" aria-hidden />
+                <span aria-label={text.coins(wallet.coins)}>{wallet.coins}</span>
+              </span>
+            </p>
+          )}
+        </div>
+        {wallet && (
+          <ul className="mx-auto flex max-w-md justify-around px-4 pb-2 text-sm text-haze">
+            {TOOL_ICONS.map(([tool]) => (
+              <li key={tool}>
+                <ToolCount tool={tool} count={wallet.tools[tool]} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </header>
+
+      <main className="mx-auto max-w-md bg-linear-to-t from-night via-dusk via-70% to-dawn" aria-busy={!save}>
+        <div className="relative" style={{ height }}>
+          <p className="absolute inset-x-0 top-6 flex flex-col items-center gap-2 text-center text-sm font-medium text-night">
+            <Sun className="size-14 fill-sunlight text-sunlight" aria-hidden />
+            {text.moreSoon}
+          </p>
+          <svg className="absolute inset-0 size-full" viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" aria-hidden>
+            <path
+              d={pathOf(levels, height)}
+              className="fill-none stroke-mist/35"
+              strokeWidth={6}
+              strokeLinecap="round"
+              strokeDasharray="1 14"
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
+          {levels
+            .filter((level, i) => level.chapter !== levels[i - 1]?.chapter)
+            .map((first) => (
+              <h2
+                key={first.chapter}
+                className="absolute inset-x-0 text-center text-sm font-semibold text-mist"
+                style={{ bottom: upOf(first) - 80 }}
+              >
+                {text.chapter(first.chapter, chapters[first.chapter - 1])}
+              </h2>
+            ))}
+          {save && (
+            <ol>
+              {levels.map((level) => (
+                <li
+                  key={level.id}
+                  ref={level.n === (current ?? levels.length) ? here : undefined}
+                  className="absolute -translate-x-1/2 translate-y-1/2"
+                  style={{ left: `${xOf(level.n)}%`, bottom: upOf(level) }}
+                >
+                  <LevelNode level={level} save={save} href={`/games/${game.id}/${level.n}`} current={level.n === current} />
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}

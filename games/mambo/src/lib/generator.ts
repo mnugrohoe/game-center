@@ -1,5 +1,5 @@
 /**
- * games/mambo/lib/generator.ts
+ * games/mambo/src/lib/generator.ts
  * Production-ready Mambo board and puzzle generator.
  * Integrated with the shared wave seed framework and type system.
  */

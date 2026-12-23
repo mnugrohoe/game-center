@@ -1,13 +1,11 @@
 /**
- * The released levels. levels.json is made by levels.build.test.ts and never changes afterwards:
+ * The released levels, one list per chapter; chapters differ in length. levels.json is made by levels.build.test.ts and never changes afterwards:
  * players' progress is stored under these ids.
  */
 import type { Level, LevelKind } from "@game-center/puzzle-core/game";
 import type { MamboCellValue, MamboConstraint } from "../types";
 import data from "./levels.json";
 import type { MamboLevelPuzzle } from "./reason";
-
-export const CHAPTER_SIZE = 20;
 
 /** Compact form: one string per row, 0 = empty, 1 = sun, 2 = moon. A link is "r1 c1 = r2 c2". */
 export interface StoredLevel {
@@ -38,10 +36,12 @@ export function decodePuzzle({ grid, links }: Pick<StoredLevel, "grid" | "links"
   };
 }
 
-export const mamboLevels: Level<MamboLevelPuzzle>[] = (data as StoredLevel[]).map((level, i) => ({
+export const mamboLevels: Level<MamboLevelPuzzle>[] = (data as StoredLevel[][])
+  .flatMap((levels, i) => levels.map((level) => ({ level, chapter: i + 1 })))
+  .map(({ level, chapter }, i) => ({
   id: level.id,
   n: i + 1,
-  chapter: Math.floor(i / CHAPTER_SIZE) + 1,
+  chapter,
   kind: level.kind as LevelKind,
   rules: level.timeLimit === undefined ? {} : { timeLimit: level.timeLimit },
   par: level.par,
