@@ -12,6 +12,19 @@ The purpose of this project is to explore game logic, algorithms, procedural gen
 
 ---
 
+# 🚀 Development
+
+A pnpm workspace with one hub app and one package per game. Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+```bash
+pnpm install
+pnpm dev      # hub
+pnpm check    # structure monitor
+pnpm test     # all games and shared packages
+```
+
+---
+
 # ✨ Features
 
 - Multiple puzzle games in one platform

@@ -17,7 +17,7 @@ Dokumentasi lengkap algoritma Game Center telah dikumpulkan dan diorganisir.
 │  │ Quick example           │ ALGORITHMS_QUICK_GUIDE.md     │        │
 │  │ Full API docs           │ shared/ALGORITHMS.md          │        │
 │  │ Architecture overview   │ ALGORITHMS_ECOSYSTEM.md       │        │
-│  │ Module folder info      │ shared/algorithms/README.md   │        │
+│  │ Module folder info      │ packages/puzzle-core/README.md   │        │
 │  └─────────────────────────┴───────────────────────────────┘        │
 │                                                                      │
 └──────────────────────────────────────────────────────────────────────┘
@@ -58,7 +58,7 @@ game-center/
 ```
 1. ALGORITHMS_INDEX.md
    ↓
-2. shared/algorithms/README.md
+2. packages/puzzle-core/README.md
    ↓
 3. ALGORITHMS_QUICK_GUIDE.md
 ```
@@ -157,11 +157,11 @@ Example: "How do I shuffle?" → See RNG section
 
 ### ⚡ Quick Patterns
 
-[shared/algorithms/ALGORITHMS_QUICK_GUIDE.md](./shared/algorithms/ALGORITHMS_QUICK_GUIDE.md) - 3.6 KB, copy-paste
+[packages/puzzle-core/ALGORITHMS_QUICK_GUIDE.md](./packages/puzzle-core/ALGORITHMS_QUICK_GUIDE.md) - 3.6 KB, copy-paste
 
 ### 📂 Folder Overview
 
-[shared/algorithms/README.md](./shared/algorithms/README.md) - 2 KB, folder info
+[packages/puzzle-core/README.md](./packages/puzzle-core/README.md) - 2 KB, folder info
 
 ---
 
@@ -281,7 +281,7 @@ Code: See pattern in ALGORITHMS_QUICK_GUIDE.md (Pattern 2)
 All algorithms have tests:
 
 ```bash
-npm run test -- shared/algorithms
+npm run test -- packages/puzzle-core
 ```
 
 Individual tests:
@@ -309,7 +309,7 @@ A: Yes! Check ALGORITHMS_QUICK_GUIDE.md for ready-to-use patterns.
 A: Read ALGORITHMS_ECOSYSTEM.md for complete system design.
 
 **Q: What if I need more examples?**
-A: Check test files in shared/algorithms/\*.test.ts
+A: Check test files in packages/puzzle-core/\*.test.ts
 
 **Q: Can these algorithms work with my game?**
 A: Yes! They're game-agnostic. See ALGORITHMS_ECOSYSTEM.md for details.
@@ -340,7 +340,7 @@ import {
   // Formatting
   formatTime,
   formatScore,
-} from "@/shared/algorithms";
+} from "@game-center/puzzle-core";
 ```
 
 ### Common Patterns
@@ -356,7 +356,7 @@ import {
 ## 📈 Next Steps
 
 1. ✅ **Read** → Pick your learning path above
-2. ✅ **Explore** → Look at source code (shared/algorithms/\*.ts)
+2. ✅ **Explore** → Look at source code (packages/puzzle-core/\*.ts)
 3. ✅ **Understand** → Study test files
 4. ✅ **Practice** → Use in your game code
 5. ✅ **Master** → Build complete game with algorithms

@@ -1,17 +1,11 @@
 /// <reference types="vitest" />
 
 import { defineConfig } from "vitest/config";
-import path from "path";
 
+// One test run for the whole workspace.
 export default defineConfig({
   test: {
     globals: true,
     environment: "jsdom",
-  },
-
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname),
-    },
   },
 });

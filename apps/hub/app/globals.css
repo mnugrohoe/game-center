@@ -1,0 +1,7 @@
+@import "tailwindcss";
+
+/* Tailwind only scans this app by itself; point it at the workspace packages. */
+@source "../../../games";
+@source "../../../packages/ui/src";
+
+@import "../../../packages/ui/src/styles.css";

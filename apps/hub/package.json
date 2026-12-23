@@ -1,0 +1,27 @@
+{
+  "name": "@game-center/hub",
+  "version": "0.2.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "@game-center/arukone": "workspace:*",
+    "@game-center/kings": "workspace:*",
+    "@game-center/mambo": "workspace:*",
+    "@game-center/puzzle-core": "workspace:*",
+    "@game-center/sets": "workspace:*",
+    "@game-center/shikaku": "workspace:*",
+    "@game-center/tower": "workspace:*",
+    "@game-center/ui": "workspace:*",
+    "next": "16.2.6",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "tailwindcss": "^4"
+  }
+}

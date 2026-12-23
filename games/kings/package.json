@@ -1,0 +1,20 @@
+{
+  "name": "@game-center/kings",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./meta": "./src/meta.ts",
+    "./screen": "./src/screen.tsx",
+    "./components/*": "./src/components/*.tsx"
+  },
+  "scripts": {
+    "test": "vitest run --root ../.. games/kings/"
+  },
+  "dependencies": {
+    "@game-center/puzzle-core": "workspace:*",
+    "@game-center/ui": "workspace:*",
+    "react": "19.2.4"
+  }
+}
