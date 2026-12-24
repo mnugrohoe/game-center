@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.7.0 · 2026-12-24
+
 ### Added
 - About 100 levels in every game: five more chapters each, of 10 to 24 levels, with their own names.
 - Every level shows how hard it is before it is opened: easy, normal, hard, or super hard, each with its own color and
