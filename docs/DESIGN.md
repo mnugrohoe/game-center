@@ -210,11 +210,14 @@ shipped as small WebP images; players never load three.js.
 They are chosen when the game joins the engine. The files there now are drafts, except these:
 
 - Orbit: the night tray, blocks in `tile`, lower `dusk` blocks for fixed cells, a `sunlight` sun, a `moonlight` moon,
-  and white badges with the link sign, 42% of a cell wide and 24 px at most. A broken link gets a red ring.
+  and white badges with the link sign, 42% of a cell wide and 24 px at most. A broken link gets a red ring. On the board
+  the sun and the moon are flat `lucide` icons (decided by the owner on 2026-12-24); the 3D ones are the cover and what
+  flies on a win.
 - Trio: cards are one `mist` block stretched as a `border-image`, on a tray. The symbols are matte, without the shine of
   the other pieces, so that their colours match the CSS: a shine turns the dark green grey, and the colour is a rule.
 - Tower: round pegs with their sign (red plus, yellow star, green triangle, blue line, purple diamond), an empty slot
-  with a rim, a full yellow pin and a white ring as clue. The floors are `dusk` blocks on a tray.
+  with a rim, a full yellow pin and a white ring as clue. The floors are `dusk` blocks on a tray. The slots, the pegs of
+  every floor, and the Guess button share one middle line; the pins are small (12 px), in two rows beside their floor.
 - Kings: the crown and the cross on the board are flat `lucide` icons, which read better than 3D pieces on a small cell
   (decided by the owner on 2026-12-24). The regions stay flat CSS colours with thick `night`
   borders, not blocks: a block in every cell would blur where a region ends. The lower edge of a region shows.

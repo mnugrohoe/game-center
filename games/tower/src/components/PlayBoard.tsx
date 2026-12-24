@@ -52,15 +52,15 @@ function Peg({ color, className }: { color: number | null; className?: string })
   );
 }
 
-/** A full pin for every color in the right place, a ring for every color in the wrong one. */
+/** A full pin for every color in the right place, a ring for every color in the wrong one: small, in two rows. */
 function Clue({ place, color }: { place: number; color: number }) {
   return (
-    <span className="flex w-25 items-center">
+    <span className={cn("grid w-9 content-center justify-items-center gap-0.5", place + color > 4 ? "grid-cols-3" : "grid-cols-2")}>
       {Array.from({ length: place + color }, (_, i) => (
         // eslint-disable-next-line @next/next/no-img-element -- a tiny WebP file
-        <img key={i} src={(i < place ? pinPlace : pinColor).src} alt="" className="size-5" />
+        <img key={i} src={(i < place ? pinPlace : pinColor).src} alt="" className="size-3" />
       ))}
-      {place + color === 0 && <span className="h-0.5 w-4 rounded-full bg-haze" />}
+      {place + color === 0 && <span className="col-span-full h-0.5 w-4 rounded-full bg-haze" />}
     </span>
   );
 }
@@ -69,10 +69,14 @@ function Clue({ place, color }: { place: number; color: number }) {
 export function Floor({ row, answer, small }: { row: readonly number[]; answer?: readonly number[]; small?: boolean }) {
   const clue = answer && validateTowerGuess([...row], [...answer]);
   return (
-    <span className="flex items-center justify-center gap-6">
-      <span className="flex gap-2">
+    <span className="flex items-center justify-center gap-1">
+      {/* As wide as the clue, so the pegs stand under the slots, in the middle. */}
+      {clue && <span className="w-9" />}
+      <span className="flex gap-0.5">
         {row.map((color, i) => (
-          <Peg key={i} color={color} className={small ? "size-6" : "size-7"} />
+          <span key={i} className="flex w-11 justify-center">
+            <Peg color={color} className={small ? "size-6" : "size-7"} />
+          </span>
         ))}
       </span>
       {clue && <Clue place={clue.exactMatches} color={clue.partialMatches} />}
@@ -83,7 +87,7 @@ export function Floor({ row, answer, small }: { row: readonly number[]; answer?:
 /** The row being filled. A tap on a slot empties it. */
 export function CurrentRow({ current, known, onClear }: Pick<TowerBoard, "current" | "known"> & { onClear: (slot: number) => void }) {
   return (
-    <div className="flex items-center justify-center gap-2 rounded-2xl bg-mist/15 p-1.5">
+    <div className="flex items-center justify-center gap-0.5 rounded-2xl bg-mist/15 p-1.5">
       {current.map((color, slot) => {
         const fixed = known[slot] !== null && known[slot] === color;
         return (
@@ -166,15 +170,15 @@ export function PlayBoard({ puzzle, board, onMove, wrong, won }: BoardProps<Towe
             <Peg color={color} className="aspect-square w-full" />
           </button>
         ))}
-        <button
-          type="button"
-          aria-disabled={!ready}
-          onClick={() => ready && onMove({ submit: true })}
-          className="play-button ml-1.5 px-3 aria-disabled:opacity-50"
-        >
-          {text.guess}
-        </button>
       </div>
+      <button
+        type="button"
+        aria-disabled={!ready}
+        onClick={() => ready && onMove({ submit: true })}
+        className="play-button w-44 self-center aria-disabled:opacity-50"
+      >
+        {text.guess}
+      </button>
     </div>
   );
 }

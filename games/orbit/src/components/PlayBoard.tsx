@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Moon, Sun } from "lucide-react";
 import { cn } from "@game-center/ui/cn";
 import { localize, type BoardProps, beat } from "@game-center/ui/game";
 import { cellKey } from "@game-center/puzzle-core/cell";
@@ -11,9 +12,7 @@ import type { OrbitCellValue, OrbitConstraint } from "../types";
 import fixedBlock from "../art/fixed.webp";
 import linkCross from "../art/link-cross.webp";
 import linkEqual from "../art/link-equal.webp";
-import moon from "../art/moon.webp";
 import openBlock from "../art/open.webp";
-import sun from "../art/sun.webp";
 
 const text = localize({
   en: {
@@ -107,8 +106,14 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hinted, because, won }
                     />
                     {value !== 0 && (
                       <span className="idle-piece absolute inset-0" style={beat(r + c)}>
-                        {/* eslint-disable-next-line @next/next/no-img-element -- as above */}
-                        <img key={value} src={(value === 1 ? sun : moon).src} alt="" className={cn("size-full", !given && "animate-orbit-in")} />
+                        {/* Flat, and apart by shape as well as by color. */}
+                        <span key={value} className={cn("flex size-full items-center justify-center", !given && "animate-orbit-in")}>
+                          {value === 1 ? (
+                            <Sun className="size-3/5 fill-sunlight text-sunlight" strokeWidth={2.5} aria-hidden />
+                          ) : (
+                            <Moon className="size-3/5 fill-moonlight text-moonlight" aria-hidden />
+                          )}
+                        </span>
                       </span>
                     )}
                     <span
