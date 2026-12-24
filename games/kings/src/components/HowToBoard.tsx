@@ -14,7 +14,7 @@ export function Piece({ regions, marks, hinted = [], because = [] }: {
 }) {
   const digits = (rows: string[]) => rows.map((row) => [...row].map(Number));
   return (
-    <div style={{ width: `${regions[0].length * 2}rem` }}>
+    <div style={{ width: `${Math.max(regions[0].length * 2, 3.5)}rem` }}>
       <PlayBoard
         puzzle={{ size: regions.length, regions: digits(regions) }}
         board={digits(marks) as Mark[][]}

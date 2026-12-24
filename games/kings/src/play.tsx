@@ -19,6 +19,12 @@ const CONFLICTS: Record<Conflict, string> = {
 
 export const kings: PlayableGame<KingsLevelPuzzle, Marks, KingsMove> = {
   art,
+  // Castle towers beside the path, and each level a shield.
+  theme: {
+    plots: ["h-20 w-14 rounded-t-full rounded-b-md bg-game-kings/30", "h-24 w-12 rounded-t-full rounded-b-md bg-mist/20", "h-16 w-14 rounded-t-full rounded-b-md bg-sunlight/30", "h-20 w-12 rounded-t-full rounded-b-md bg-game-trio/30"],
+    shape: "rounded-t-lg rounded-b-full",
+    won: "bg-game-kings",
+  },
   id: "kings",
   name: "Kings",
   rules: kingsRules,

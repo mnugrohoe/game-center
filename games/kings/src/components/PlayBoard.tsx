@@ -1,12 +1,13 @@
 "use client";
 
 import { useRef, useState, type PointerEvent } from "react";
-import { Crown, X } from "lucide-react";
 import { cn } from "@game-center/ui/cn";
 import { localize, type BoardProps, beat } from "@game-center/ui/game";
 import { getRegionBorders } from "@game-center/puzzle-core/grid";
 import { attacks, kingsOn, type Cell, type KingsLevelPuzzle, type Mark, type Marks } from "../lib/reason";
 import { conflictsOf, placeKey, type KingsMove } from "../lib/rules";
+import king from "../art/king.webp";
+import cross from "../art/mark.webp";
 
 /** Regions next to each other often have numbers next to each other, so those differ the most. */
 const REGION_COLORS = ["#f7a8c4", "#8fe0c2", "#c9a7ff", "#ffd97a", "#9ccbff", "#ffa78a", "#ddd6ee", "#c5e384"];
@@ -107,7 +108,7 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hintMove, because, won
   const drawn = new Set(stroke?.cells.map(placeKey));
 
   return (
-    <div className="rounded-2xl bg-night p-1">
+    <div className="rounded-2xl border-2 border-dusk bg-night p-1 shadow-press-dark">
       <div
         {...handlers}
         className="grid touch-none select-none"
@@ -142,6 +143,8 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hintMove, because, won
                   edge.left ? "border-l-2 border-l-night" : "border-l-0",
                   edge.bottom ? "border-b-2 border-b-night" : "border-b",
                   edge.right ? "border-r-2 border-r-night" : "border-r",
+                  // The lower edge of a region shows, like the pieces of a toy.
+                  edge.bottom && "shadow-block",
                   edge.top && edge.left && "rounded-tl-xl",
                   edge.top && edge.right && "rounded-tr-xl",
                   edge.bottom && edge.left && "rounded-bl-xl",
@@ -151,24 +154,28 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hintMove, because, won
               >
                 <span
                   className={cn(
-                    "flex size-full items-center justify-center rounded-lg border-2 border-transparent text-night",
+                    "flex size-full items-center justify-center rounded-lg border-2 border-transparent",
                     because.has(place) && "border-dashed border-night",
                     hinted.has(place) && "border-night bg-mist",
                     // The delay lets a tap pass through "king" on the way to "empty".
-                    conflict && "animate-shake bg-red-700 text-mist transition-colors delay-500",
-                    marked && "bg-red-700 text-mist",
+                    conflict && "animate-shake border-red-700 bg-red-400 transition-colors delay-500",
+                    marked && "border-red-700 bg-red-400",
                   )}
                   style={conflict ? { animationDelay: "500ms" } : undefined}
                 >
                   {mark === 2 && (
-                    <Crown
+                    // eslint-disable-next-line @next/next/no-img-element -- a tiny WebP file
+                    <img
                       key={won ? "won" : "king"}
-                      aria-hidden
-                      className={cn("size-7/10 fill-current", won ? "animate-hop" : "animate-pop")}
+                      src={king.src}
+                      alt=""
+                      // Larger than its box: the image has room around the crown.
+                      className={cn("size-full scale-125", won ? "animate-hop" : "animate-crown")}
                       style={won ? { animationDelay: `${r * 80}ms` } : undefined}
                     />
                   )}
-                  {mark === 1 && <X aria-hidden className="size-1/2 opacity-70" strokeWidth={3} />}
+                  {/* eslint-disable-next-line @next/next/no-img-element -- a tiny WebP file */}
+                  {mark === 1 && <img src={cross.src} alt="" className="size-full opacity-75" />}
                   {blocked && <span className="size-1.5 rounded-full bg-night/45" />}
                 </span>
               </button>

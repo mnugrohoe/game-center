@@ -127,6 +127,7 @@
   --animate-orbit-in: orbit-in 350ms ease-out;
   --animate-deal:   deal 300ms ease-out backwards;
   --animate-drop:   drop 350ms ease-in backwards;
+  --animate-crown:  crown 300ms ease-out;
   --animate-hop:    hop 450ms ease-out backwards;
   --animate-shake:  shake 300ms ease-out;
   --animate-star:   pop 350ms ease-out backwards;
@@ -146,6 +147,11 @@
   @keyframes drop {
     from { opacity: 0; transform: translateY(-2.5rem); }
     75% { transform: translateY(2px); }
+  }
+
+  /* A crown is set down on its cell. */
+  @keyframes crown {
+    from { opacity: 0; transform: translateY(-70%) scale(1.3); }
   }
 
   @keyframes pop {

@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Kings has its own place: toy crowns that are set down on the board, and a map among castle towers.
 - Tower has its own place: toy pegs, floors that drop onto the tower on a tray, and a map among building blocks.
 - Trio has its own place: toy cards dealt onto a tray, and a map among loose cards.
 - Orbit has its own place: a board of toy blocks on a tray, suns and moons that swing in, and a map among planets.
