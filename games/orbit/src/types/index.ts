@@ -1,0 +1,50 @@
+// ─── Cell values ─────────────────────────────────────────────────────────────
+
+import { DiffTier } from "@game-center/puzzle-core/types";
+
+// 0 = blank, 1 = Sun (☀), 2 = Moon (◑)
+export type OrbitCellValue = 0 | 1 | 2;
+
+// ─── Constraint between two adjacent cells ────────────────────────────────────
+export type OrbitConstraintType = "=" | "x";
+
+export interface OrbitConstraint {
+  r1: number;
+  c1: number;
+  r2: number;
+  c2: number;
+  type: OrbitConstraintType;
+}
+
+export interface OrbitParams {
+  gridSize: number; /* Size of the board (NxN) */
+  targetInitCount: number; /* Exact count of pre-filled cell clues */
+  targetLinksCount: number; /* Exact count of relationship constraints (= or x) */
+  tier: OrbitDiffTier;
+  seed: number;
+}
+
+export interface OrbitDiffTier extends DiffTier {
+  sub: string; /* short card subtitle                        */
+  gridSize: number; /* even number matrix size                    */
+  initRatio: number; /* fraction of cells pre-filled               */
+  constraintRatio: number; /* fraction of inner edges with constraints  */
+}
+
+// ─── A generated puzzle ───────────────────────────────────────────────────────
+export interface OrbitPuzzle {
+  /** Initial board — 0 where player must fill, non-zero where pre-filled. */
+  puzzle: OrbitCellValue[][];
+
+  /** Full correct solution. */
+  solution: OrbitCellValue[][];
+
+  /** Adjacency relationship constraints (= or x). */
+  constraints: OrbitConstraint[];
+
+  /** Grid side length (even number). */
+  size: number;
+
+  /** The full dynamic difficulty parameters used to build this level instance. */
+  params: OrbitParams;
+}

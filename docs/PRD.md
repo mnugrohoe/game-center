@@ -19,10 +19,10 @@ has no levels to go through, no progress, and no reason to come back.
 - [x] One shared game engine with a level map, score, stars, tools, and coins
 - [x] Progress saved in the browser, ready to move to an account
 - [x] Sandbox behind a cheat code
-- [x] Mambo with a first chapter
-- [ ] Mambo played and approved by the owner
-- [x] Sets with a first chapter
-- [ ] Sets played and approved by the owner
+- [x] Orbit with a first chapter
+- [ ] Orbit played and approved by the owner
+- [x] Trio with a first chapter
+- [ ] Trio played and approved by the owner
 - [x] Tower with a first chapter
 - [ ] Tower played and approved by the owner
 - [x] Kings with a first chapter

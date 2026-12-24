@@ -7,7 +7,7 @@ export const meta: GameMetadata = {
   name: "Tower",
   description: "Find the hidden order of colors from the clues.",
   version: pkg.version,
-  tags: ["puzzle", "logic", "deduction", "color-matching", "mastermind"],
+  tags: ["puzzle", "logic", "deduction", "color-matching"],
   icon: TowerLogo,
   rules: [
     "Guess the order of the colors.",

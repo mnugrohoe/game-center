@@ -16,7 +16,7 @@ function samples(files) {
     return `<div style="${around}"><div style="position:relative;width:${w * CELL}px;height:${h * CELL}px">${draw({ put, block, text, cells })}</div></div>`;
   };
   const make = {
-    mambo: () => board("mambo", 4, 4, ({ put, cells }) => {
+    orbit: () => board("orbit", 4, 4, ({ put, cells }) => {
       const grid = ["0201", "0220", "1012", "2110"];
       return cells((x, y) => put((x + y) % 3 ? "open" : "fixed", x, y) + ["", put("sun", x, y), put("moon", x, y)][grid[y][x]])
         + put("link-equal", 0.5, 1, 0.42) + put("link-cross", 2, 2.5, 0.42);
@@ -29,7 +29,7 @@ function samples(files) {
     shikaku: () => board("shikaku", 5, 4, ({ put, block, text, cells }) =>
       cells((x, y) => put("open", x, y))
       + [[1, 0, 0, 2, 2], [2, 2, 0, 3, 1], [3, 2, 1, 1, 3], [4, 0, 2, 2, 1]].map(([n, x, y, w, h]) => block(`block-${n}`, x, y, w, h) + text(w * h, x, y, w, h)).join("")),
-    sets: () => board("sets", 6, 4, ({ put, block }) =>
+    trio: () => board("trio", 6, 4, ({ put, block }) =>
       [[0, 0, "diamond-orange-solid", 1], [3, 0, "love-purple-striped", 2], [0, 2, "hourglass-green-outline", 3], [3, 2, "love-orange-solid", 3]].map(([x, y, name, count]) =>
         block("card", x, y, 3, 2) + Array.from({ length: count }, (_, i) => put(name, x + 1 + (i - (count - 1) / 2) * 0.85, y + 0.5, 0.9)).join("")).join("")),
     trail: () => board("trail", 4, 4, ({ put, text, cells }) => {

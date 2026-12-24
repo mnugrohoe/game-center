@@ -1,4 +1,4 @@
-// `pnpm art` renders every game to preview.html. `pnpm art mambo` writes the WebP files of that game into its package.
+// `pnpm art` renders every game to preview.html. `pnpm art orbit` writes the WebP files of that game into its package.
 // Uses three.js in a headless Edge or Chrome, by hand only: the build and the players never load it.
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";

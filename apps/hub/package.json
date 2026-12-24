@@ -10,9 +10,9 @@
   "dependencies": {
     "@game-center/trail": "workspace:*",
     "@game-center/kings": "workspace:*",
-    "@game-center/mambo": "workspace:*",
+    "@game-center/orbit": "workspace:*",
     "@game-center/puzzle-core": "workspace:*",
-    "@game-center/sets": "workspace:*",
+    "@game-center/trio": "workspace:*",
     "@game-center/shikaku": "workspace:*",
     "@game-center/tower": "workspace:*",
     "@game-center/ui": "workspace:*",

@@ -8,6 +8,9 @@ const nextConfig: NextConfig = {
   // Trail was called Arukone until version 0.5.
   redirects: async () => [
     { source: "/games", destination: "/", permanent: false },
+    // Orbit was called Mambo and Trio was called Sets until version 0.5.
+    { source: "/games/mambo/:path*", destination: "/games/orbit/:path*", permanent: true },
+    { source: "/games/sets/:path*", destination: "/games/trio/:path*", permanent: true },
     { source: "/games/arukone", destination: "/games/trail", permanent: true },
   ],
 };

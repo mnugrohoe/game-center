@@ -45,7 +45,7 @@ Dials (antislop): ENERGY 2, RHYTHM 2, MOTION 2. Playful, never loud: nothing bli
 | `amber-edge` | `#b9741a` | lower edge of the main button |
 | red 400 (Tailwind) | | a wrong entry, always with a border or a word |
 
-Game cards: Mambo `#ffc54a`, Kings `#f7a8c4`, Shikaku `#8fe0c2`, Sets `#c9a7ff`, Trail `#ffa78a`, Tower `#9ccbff`.
+Game cards: Orbit `#ffc54a`, Kings `#f7a8c4`, Shikaku `#8fe0c2`, trios `#c9a7ff`, Trail `#ffa78a`, Tower `#9ccbff`.
 Text has a contrast of at least 4.5:1, also on a gradient at its lightest point.
 
 ### Type
@@ -134,7 +134,7 @@ Names: `icon`, `tray`, `open`, `fixed`, then what it is and which one, with hyph
 
 To make the art of a game:
 
-1. Set the colours and sizes in `settings`; add shapes to `parts.js` only when a second game needs them.
+1. trio the colours and sizes in `settings`; add shapes to `parts.js` only when a second game needs them.
 2. Run `pnpm art` and look at the sample board in the preview, on a phone width as well.
 3. Run `pnpm art <id>`, commit the images, and write the final choices of the game in this section.
 
@@ -183,8 +183,8 @@ A level is chosen by the thinking it needs, not only by its length: a chapter br
 A puzzle does not need to have only one solution. In Kings, Shikaku, and Trail a level never needs a guess, and so has only one. The boss gives 1.75 times the
 estimated solving time; in Tower it gives fewer guesses instead.
 
-The rules, ways of thinking, levels, and board of one game are in its own page: [Mambo](../games/mambo/README.md),
-[Sets](../games/sets/README.md), [Tower](../games/tower/README.md), [Kings](../games/kings/README.md), [Shikaku](../games/shikaku/README.md), [Trail](../games/trail/README.md).
+The rules, ways of thinking, levels, and board of one game are in its own page: [Orbit](../games/orbit/README.md),
+[Trio](../games/trio/README.md), [Tower](../games/tower/README.md), [Kings](../games/kings/README.md), [Shikaku](../games/shikaku/README.md), [Trail](../games/trail/README.md).
 
 ### Rules per level
 
@@ -196,7 +196,7 @@ locks the board.
 - States: `ready -> playing <-> paused -> won / lost`. The board is locked after `won` and `lost`.
 - The clock starts with the first move. It counts up, or down on levels with a time limit.
 - The clock stops when the player pauses or leaves the tab. The board is hidden while paused.
-- Undo and redo in every game, except for moves that are final (a submitted guess, a found set).
+- Undo and redo in every game, except for moves that are final (a submitted guess, a found trio).
 - Lost: retry the same puzzle for free. Tower mixes the colors with every try, so its answer cannot be learned by heart. After running out of time, "Add time" continues once.
   In a game with a hidden answer, "Show the answer" ends the try for good.
 
@@ -216,7 +216,7 @@ One bag and one wallet for all games.
 | Tool | Does | Price | Drop chance |
 |---|---|---|---|
 | Hint | makes one correct step from the player's own board, corrects a wrong entry first | 200 | 60% |
-| Check | marks entries that make the board impossible to finish, until they are put right; in Sets, cards without a Set | 150 | 25% |
+| Check | marks entries that make the board impossible to finish, until they are put right; in Trio, cards without a trio | 150 | 25% |
 | Add time | 60 more seconds, once per attempt; one more guess on a level with limited guesses and no clock | 250 | 14% |
 | Auto-solve | finishes the board | 5000 | 1% |
 
@@ -270,16 +270,16 @@ The contract in `packages/puzzle-core/src/game/contract.ts` against every game:
 
 | Game | Board (plain JSON) | Move | Final moves | Lost | Level rule |
 |---|---|---|---|---|---|
-| Mambo | cell values | set a cell | none | time | time limit |
+| Orbit | cell values | set a cell | none | time | time limit |
 | Kings | cell marks | mark one or more cells | none | time | time limit |
 | Shikaku | rectangles | add or remove a rectangle | none | time | time limit |
-| Sets | picked cards, found Sets, wrong tries | tap a card | every third card | time | target |
+| Trio | picked cards, found trios, wrong tries | tap a card | every third card | time | target |
 | Trail | path as a list of cells | replace the path after a drag | none | time | time limit |
 | Tower | answer of this try, guesses, current row | set a slot, submit | submit | attempts | attempts |
 
 ## Order of work
 
-From easy to hard to build: Mambo, Sets, Tower, and Kings (chapter 1 is done), Shikaku, Trail. A game keeps its old screen
+From easy to hard to build: Orbit, Trio, Tower, and Kings (chapter 1 is done), Shikaku, Trail. A game keeps its old screen
 until its turn.
 
 Every game goes through the same steps. The owner decides at steps 2, 4, and 7:

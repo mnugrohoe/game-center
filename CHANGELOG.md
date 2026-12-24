@@ -14,6 +14,8 @@
 - A page per game with screenshots, rules, every level, the board, and the tools: `games/<id>/README.md`.
 
 ### Changed
+- Mambo is now called Orbit and Sets is now called Trio; three matching cards are a trio. Old addresses forward.
+  Progress in these two games starts over, because it was saved under the old names.
 - Difficulty tiers in the sandbox and the old screens: names that fit each game, lucide icons, and the card color of
   the game. The puzzles are the same.
 - Arukone is now called Trail, its original name belonging to a puzzle that connects pairs. The old address forwards.

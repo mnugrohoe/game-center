@@ -1,12 +1,12 @@
 import type { Level } from "@game-center/puzzle-core/game";
 import { GameMetadata } from "@game-center/ui/types";
 import { meta as shikakuMeta } from "@game-center/shikaku/meta";
-import { meta as setsMeta } from "@game-center/sets/meta";
-import { setsLevels } from "@game-center/sets/levels";
+import { meta as trioMeta } from "@game-center/trio/meta";
+import { trioLevels } from "@game-center/trio/levels";
 import { meta as kingsMeta } from "@game-center/kings/meta";
 import { kingsLevels } from "@game-center/kings/levels";
-import { meta as mamboMeta } from "@game-center/mambo/meta";
-import { mamboLevels } from "@game-center/mambo/levels";
+import { meta as orbitMeta } from "@game-center/orbit/meta";
+import { orbitLevels } from "@game-center/orbit/levels";
 import { meta as towerMeta } from "@game-center/tower/meta";
 import { towerLevels } from "@game-center/tower/levels";
 import { meta as trailMeta } from "@game-center/trail/meta";
@@ -20,10 +20,10 @@ export interface HubGame {
 }
 
 export const games: HubGame[] = [
-  { meta: mamboMeta, accent: "bg-game-mambo", levels: mamboLevels },
+  { meta: orbitMeta, accent: "bg-game-orbit", levels: orbitLevels },
   { meta: kingsMeta, accent: "bg-game-kings", levels: kingsLevels },
   { meta: shikakuMeta, accent: "bg-game-shikaku" },
-  { meta: setsMeta, accent: "bg-game-sets", levels: setsLevels },
+  { meta: trioMeta, accent: "bg-game-trio", levels: trioLevels },
   { meta: trailMeta, accent: "bg-game-trail" },
   { meta: towerMeta, accent: "bg-game-tower", levels: towerLevels },
 ];
