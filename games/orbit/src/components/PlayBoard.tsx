@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Equal, Moon, Sun, X } from "lucide-react";
 import { cn } from "@game-center/ui/cn";
 import { localize, type BoardProps, beat } from "@game-center/ui/game";
 import { cellKey } from "@game-center/puzzle-core/cell";
@@ -9,6 +8,12 @@ import type { Grid, OrbitLevelPuzzle } from "../lib/reason";
 import { placeKey, type OrbitMove } from "../lib/rules";
 import { validateOrbitBoard } from "../lib/validation";
 import type { OrbitCellValue, OrbitConstraint } from "../types";
+import fixedBlock from "../art/fixed.webp";
+import linkCross from "../art/link-cross.webp";
+import linkEqual from "../art/link-equal.webp";
+import moon from "../art/moon.webp";
+import openBlock from "../art/open.webp";
+import sun from "../art/sun.webp";
 
 const text = localize({
   en: {
@@ -23,20 +28,20 @@ const text = localize({
 
 /** The badge on the edge between two cells, placed in percent of the board. */
 function Link({ link, rows, columns, broken }: { link: OrbitConstraint; rows: number; columns: number; broken: boolean }) {
-  const Icon = link.type === "=" ? Equal : X;
   return (
     <span
       aria-hidden
       className={cn(
-        "pointer-events-none absolute z-10 flex size-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-mist text-night",
-        broken && "bg-red-400 delay-500",
+        "pointer-events-none absolute z-10 size-6 -translate-x-1/2 -translate-y-1/2 rounded-full",
+        broken && "ring-3 ring-red-400 delay-500",
       )}
       style={{
         left: `${((link.c1 + link.c2 + 1) / 2 / columns) * 100}%`,
         top: `${((link.r1 + link.r2 + 1) / 2 / rows) * 100}%`,
       }}
     >
-      <Icon className="size-3.5" strokeWidth={3.5} />
+      {/* eslint-disable-next-line @next/next/no-img-element -- a tiny WebP file */}
+      <img src={(link.type === "=" ? linkEqual : linkCross).src} alt="" className="size-full" />
     </span>
   );
 }
@@ -54,6 +59,7 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hinted, because, won }
   };
 
   return (
+    <div className="rounded-2xl border-2 border-dusk bg-tray p-1 shadow-press-dark">
     <div className="relative">
       <div className="grid" style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}>
         {board.map((row, r) =>
@@ -63,7 +69,6 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hinted, because, won }
             const given = grid[r][c] !== 0;
             const error = errors.threeInRowCells.has(key) || errors.countErrorCells.has(key);
             const marked = wrong.has(place);
-            const Icon = value === 1 ? Sun : Moon;
             const label = [
               text.place(r + 1, c + 1),
               text.values[value],
@@ -82,34 +87,39 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hinted, because, won }
                   given ? setRefused(place) : onMove({ r, c, v: ((value + 1) % 3) as OrbitCellValue })
                 }
                 className={cn(
-                  "group play-focus aspect-square touch-manipulation rounded-2xl p-1",
+                  "group play-focus aspect-square touch-manipulation rounded-2xl",
                   given && "cursor-default",
                   won && "animate-hop",
                 )}
                 style={won ? { animationDelay: `${(r + c) * 40}ms` } : undefined}
               >
+                {/* A block from the art, what stands on it, and over both the marks of the board. */}
                 <span
                   onAnimationEnd={() => given && setRefused(null)}
-                  className={cn(
-                    "flex size-full items-center justify-center rounded-xl border-2 border-transparent transition",
-                    given ? "bg-night/70" : "bg-mist/15 group-hover:bg-mist/25 group-active:scale-90",
-                    refused === place && "animate-shake",
-                    because.has(place) && "border-dashed border-moonlight",
-                    hinted === place && "border-moonlight",
-                    // The delay lets a tap pass through "sun" on the way to "moon".
-                    error && "border-red-400 delay-500",
-                    marked && "border-red-400 bg-red-400/30",
-                  )}
+                  className={cn("relative block size-full", refused === place && "animate-shake")}
                 >
+                  {/* eslint-disable-next-line @next/next/no-img-element -- a tiny WebP file */}
+                  <img
+                    src={(given ? fixedBlock : openBlock).src}
+                    alt=""
+                    className={cn("size-full transition", !given && "group-hover:brightness-110 group-active:scale-90")}
+                  />
                   {value !== 0 && (
-                    <span className="idle-piece flex size-full items-center justify-center" style={beat(r + c)}>
-                      <Icon
-                        key={value}
-                        aria-hidden
-                        className={cn("size-3/5 fill-current", !given && "animate-pop", value === 1 ? "text-sunlight" : "text-moonlight")}
-                      />
+                    <span className="idle-piece absolute inset-0" style={beat(r + c)}>
+                      {/* eslint-disable-next-line @next/next/no-img-element -- as above */}
+                      <img key={value} src={(value === 1 ? sun : moon).src} alt="" className={cn("size-full", !given && "animate-orbit-in")} />
                     </span>
                   )}
+                  <span
+                    className={cn(
+                      "absolute inset-1 rounded-lg border-2 border-transparent transition",
+                      because.has(place) && "border-dashed border-moonlight",
+                      hinted === place && "border-moonlight",
+                      // The delay lets a tap pass through "sun" on the way to "moon".
+                      error && "border-red-400 delay-500",
+                      marked && "border-red-400 bg-red-400/30",
+                    )}
+                  />
                 </span>
               </button>
             );
@@ -119,6 +129,7 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hinted, because, won }
       {constraints.map((link) => (
         <Link key={`${link.r1}-${link.c1}-${link.r2}-${link.c2}`} link={link} rows={board.length} columns={size} broken={isBroken(link)} />
       ))}
+    </div>
     </div>
   );
 }

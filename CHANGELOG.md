@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Orbit has its own place: a board of toy blocks on a tray, suns and moons that swing in, and a map among planets.
 - Each game's pieces stir in their own way when left alone, also on the home page covers.
 - Gems, a second and rare currency, from bosses, perfect chapters, and the win streak.
 - Play on after a loss for 3 gems, on a new lost screen.

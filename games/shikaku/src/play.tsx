@@ -21,7 +21,7 @@ const BOTTOM = { x: 0, y: 1, w: 3, h: 1 };
 
 export const shikaku: PlayableGame<ShikakuLevelPuzzle, Box[], ShikakuMove> = {
   art,
-  theme: { plots: ["bg-game-shikaku/40", "bg-sunlight/40", "bg-moonlight/40", "bg-dawn/40"] },
+  theme: { plots: ["bg-game-shikaku/40", "bg-sunlight/40", "bg-moonlight/40", "bg-dawn/40"], shape: "rounded-2xl", won: "bg-game-shikaku" },
   id: "shikaku",
   name: "Shikaku",
   rules: shikakuRules,

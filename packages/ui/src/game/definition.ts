@@ -44,6 +44,9 @@ export interface PlayableGame<P, B, M> {
   theme?: {
     /** Background classes of the shapes beside the path of the map. */
     plots: readonly string[];
+    /** The shape of every level on the map, and the colour of one that is won. */
+    shape: string;
+    won: string;
   };
   /** What the player was looking for, shown after a loss. Only for a game with a hidden answer. */
   Answer?: ComponentType<{ puzzle: P; board: B }>;

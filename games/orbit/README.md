@@ -62,6 +62,8 @@ These numbers come from the frozen `src/lib/levels.json`; the times are estimate
 
 ## The board answers
 
+The board is a tray with one toy block per cell; a fixed cell is a lower, darker block. The map lies among planets.
+
 | The player | The board |
 |---|---|
 | taps a cell | empty, sun, moon, empty |

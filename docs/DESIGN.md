@@ -103,6 +103,7 @@ Sentence case everywhere, no wide letter spacing. Numbers that change use `tabul
 |---|---|---|
 | symbol placed | `pop` | 220 ms |
 | fixed cell tapped | `shake` | 300 ms |
+| Orbit: a sun or moon arrives | `orbit-in` | 350 ms, it swings in on its path |
 | dialog opens | `appear` | 350 ms |
 | win: the board | `hop` | 450 ms, from one corner to the other |
 | win: the screen | `win` | 250 ms, after 450 ms; the board stays in view until then |
@@ -159,7 +160,9 @@ board, and not at all with reduced motion.
 - Home: the game played last as a wide cover with Play or Continue and its progress, then a card per game with its cover,
   level, and stars. Only numbers from the save; no ratings or player counts. A game without levels says "Coming soon".
 - A themed game gives its map square level markers and plots beside the path; layout, buttons, and dialogs stay shared.
-  Shikaku is themed (a garden); the others follow one by one. Ornaments never lie on a board or a touch target.
+  Each theme sets the shapes beside the path, the
+  shape of a level, and the colour of a won one. Themed: Shikaku (a garden of plots, square levels in mint) and Orbit
+  (space: planets, round levels in moonlight). The others follow one by one. Ornaments never lie on a board or a touch target.
 
 - The old screens keep their look until their game joins the engine.
 
@@ -194,7 +197,10 @@ shipped as small WebP images; players never load three.js.
 | Weight | at most 12 KB per image and 100 KB per game; `pnpm art` stops above that |
 
 **Different per game** (`settings` in `scripts/art/games/<id>.js`): colours, block height, corners, line width, shapes.
-They are chosen when the game joins the engine. The files there now are drafts.
+They are chosen when the game joins the engine. The files there now are drafts, except these:
+
+- Orbit: the night tray, blocks in `tile`, lower `dusk` blocks for fixed cells, a `sunlight` sun, a `moonlight` moon,
+  and white badges with the link sign. A broken link gets a red ring.
 
 Starting values, to be changed per game: block 0.92 of a cell wide, 0.2 high, corner 0.09; a cell that cannot be
 changed is lower (0.08); line radius 0.17.

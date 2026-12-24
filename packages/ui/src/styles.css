@@ -124,10 +124,16 @@
   --shadow-block:      inset 0 -4px 0 rgb(0 0 0 / 0.22), inset 0 1px 0 rgb(255 255 255 / 0.45);
 
   --animate-pop:    pop 220ms ease-out;
+  --animate-orbit-in: orbit-in 350ms ease-out;
   --animate-hop:    hop 450ms ease-out backwards;
   --animate-shake:  shake 300ms ease-out;
   --animate-star:   pop 350ms ease-out backwards;
   --animate-appear: appear 350ms ease-out backwards;
+
+  /* A sun or a moon swings in on its path. */
+  @keyframes orbit-in {
+    from { opacity: 0; transform: rotate(-150deg) scale(0.4); }
+  }
 
   @keyframes pop {
     from { opacity: 0; transform: scale(0.4); }

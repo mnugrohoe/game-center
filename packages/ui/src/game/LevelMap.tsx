@@ -59,8 +59,8 @@ export function Stars({ count, className, animated = false }: { count: number; c
 }
 
 function LevelNode({
-  level, save, href, current, themed,
-}: { level: Level<unknown>; save: SaveData; href: string; current: boolean; themed: boolean }) {
+  level, save, href, current, theme,
+}: { level: Level<unknown>; save: SaveData; href: string; current: boolean; theme?: { shape: string; won: string } }) {
   const won = isWon(save, level.id);
   const open = won || current;
   const { stars } = resultOf(save, level.id);
@@ -72,10 +72,10 @@ function LevelNode({
     <span
       className={cn(
         "flex items-center justify-center border-2 font-title text-xl font-semibold",
-        themed ? "rounded-2xl" : "rounded-full",
+        theme?.shape ?? "rounded-full",
         special ? "size-16" : "size-13",
         won && "shadow-press-dark",
-        won && (themed ? "border-mist/40 bg-game-shikaku text-night" : "border-sunlight bg-dusk text-mist"),
+        won && (theme ? cn("border-mist/40 text-night", theme.won) : "border-sunlight bg-dusk text-mist"),
         current && "border-mist bg-sunlight text-night shadow-press",
         !open && "border-haze/50 bg-night text-haze",
       )}
@@ -234,7 +234,7 @@ export function LevelMap<P, B, M>({ game }: { game: PlayableGame<P, B, M> }) {
                   className="absolute -translate-x-1/2 translate-y-1/2"
                   style={{ left: `${xOf(level.n)}%`, bottom: upOf(level) }}
                 >
-                  <LevelNode level={level} save={save} href={`/games/${game.id}/${level.n}`} current={level.n === current} themed={game.theme !== undefined} />
+                  <LevelNode level={level} save={save} href={`/games/${game.id}/${level.n}`} current={level.n === current} theme={game.theme} />
                 </li>
               ))}
             </ol>
