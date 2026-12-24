@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- About 100 levels in every game: five more chapters each, of 10 to 24 levels, with their own names and colours on the map.
+
 ## 0.6.0 · 2026-12-24
 
 ### Added
