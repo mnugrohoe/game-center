@@ -99,9 +99,7 @@ function Card({ game, save, place }: { game: HubGame; save: SaveData | null; pla
       <div className="relative flex h-32 items-center justify-center overflow-hidden">
         <Ornament game={meta.id} />
         {/* The cover leans when the card is pointed at or pressed. */}
-        <m.span className="relative" variants={{ lift: { scale: 1.12, rotate: -6 } }} transition={{ type: "spring", stiffness: 300, damping: 14 }}>
-          <Cover game={game} className="size-28" />
-        </m.span>
+        <Cover game={game} className="size-28 transition-transform group-hover:scale-110 group-hover:-rotate-6 group-active:scale-110 group-active:-rotate-6" />
       </div>
       <div className="flex flex-1 flex-col bg-night/45 px-3 py-2 text-xs">
         <h3 className="font-title text-xl font-semibold">{meta.name}</h3>
@@ -125,11 +123,9 @@ function Card({ game, save, place }: { game: HubGame; save: SaveData | null; pla
       initial={{ y: 24, scale: 0.92 }}
       animate={{ y: 0, scale: 1 }}
       transition={{ type: "spring", stiffness: 260, damping: 18, delay: place * 0.06 }}
-      whileHover={levels ? "lift" : undefined}
-      whileTap={levels ? "lift" : undefined}
     >
       {levels ? (
-        <Link href={`/games/${meta.id}`} className={`play-focus ${box} transition hover:-translate-y-1 active:translate-y-1 active:shadow-none`}>
+        <Link href={`/games/${meta.id}`} className={`group play-focus ${box} transition hover:-translate-y-1 active:translate-y-1 active:shadow-none`}>
           {body}
         </Link>
       ) : (

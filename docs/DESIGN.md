@@ -24,7 +24,7 @@ loops, or hurries the player.
 
 | Choice | Reason |
 |---|---|
-| Dark violet night as the only theme | calm for the eyes, and the sunrise needs a night |
+| Dark violet night behind everything | calm for the eyes, and the games' colours stand out on it |
 | Sunlight yellow as the accent | yellow means "go here" or "you earned this" |
 | A sky and a deep colour per game | the game's card and its win screen; also its map and play screen once it has a theme |
 | Fredoka for titles, Nunito for the rest | round letters feel friendly; Nunito stays readable when small |
@@ -39,7 +39,7 @@ loops, or hurries the player.
 |---|---|---|
 | `night` | `#14122b` | page background; text on light colours |
 | `dusk` | `#3a2c63` | dialogs, tool buttons, upper end of the sky |
-| `dawn` | `#f0957a` | horizon, warnings |
+| `dawn` | `#f0957a` | warnings, the top of an unthemed map |
 | `sunlight` | `#ffc54a` | main button, stars, the current level |
 | `moonlight` | `#9ccbff` | moon, tool icons, focus ring, hint |
 | `tray` | `#211d42` | the tray a board lies in |
@@ -109,7 +109,7 @@ Sentence case everywhere, no wide letter spacing. Numbers that change use `tabul
 | win: the praise | `ribbon` | 350 ms, at 1600 ms |
 | win: the score counts up | | 900 ms, from 900 ms |
 
-Motion only answers the player; nothing loops, and nothing blocks the next tap. When the device asks for less
+Motion answers the player, and the cards on home are dealt in once; nothing loops, and nothing blocks the next tap. When the device asks for less
 motion, everything appears at once.
 A tap on the win screen ends the celebration; its buttons work from the first frame. Praise: "Well done!", "Great!",
 "Perfect!" for 1, 2, and 3 stars. Small effects for routine moves, big ones only for a win.
@@ -127,7 +127,7 @@ Each game moves its pieces its own way when a level is won:
 
 CSS does the one-off effects that need no state (`pop`, `hop`, `shake`, `rays`). Motion (`motion/react`) does what CSS
 cannot: springs, per-game paths, and leaving animations. Also with Motion: a removed Shikaku block shrinks away, and the
-cards on home are dealt in one after another, their covers leaning when pressed.
+cards on home are dealt in one after another. Their covers lean when pressed (CSS).
 
 ## Home and themes
 

@@ -43,7 +43,7 @@ export function flightOf(flight: Flight, i: number, count: number): Path {
       };
     // Cards turn over as they fly.
     case "flip":
-      return { initial: { ...start, rotateY: 540 }, animate: end, transition: { duration: 1.2, ease: "easeOut", delay } };
+      return { initial: { ...start, rotateY: 540, transformPerspective: 400 }, animate: { ...end, transformPerspective: 400 }, transition: { duration: 1.2, ease: "easeOut", delay } };
     // Pegs rise from below, one after another.
     case "rise":
       return { initial: { ...start, x: end.x, y: vmin(90), scale: 1 }, animate: end, transition: { ...spring, delay: 0.7 + i * 0.03 } };

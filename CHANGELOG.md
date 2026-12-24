@@ -13,6 +13,9 @@
   instead of cutting the board with straight lines. Players still see the old screen.
 - A page per game with screenshots, rules, every level, the board, and the tools: `games/<id>/README.md`.
 
+### Removed
+- The old screens of Orbit, Kings, Shikaku, Trio, and Tower, and the shared parts only they used.
+
 ### Changed
 - Animations use Motion: every game's pieces move their own way on a win, Shikaku blocks spring in and shrink away,
   and the cards on home are dealt in.

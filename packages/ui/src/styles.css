@@ -178,6 +178,8 @@
 
 @utility win-rays {
   background: repeating-conic-gradient(rgb(255 255 255 / 0.08) 0 9deg, transparent 9deg 22deg);
+  /* Fades out, so the disc has no edge. */
+  mask-image: radial-gradient(closest-side, black 40%, transparent);
 }
 
 @utility play-focus {
