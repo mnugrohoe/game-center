@@ -16,26 +16,24 @@ const text = localize({
     play: "Play",
     resume: "Continue",
     more: "More games",
-    soon: "Coming soon",
     progress: (n: number, all: number) => `Level ${n} of ${all}`,
     short: (n: number, all: number) => `Level ${n} / ${all}`,
     done: "All levels won",
   },
 });
 
-/** The game with levels that was played last; the first one for a new player. */
+/** The game that was played last; the first one for a new player. */
 function lastPlayed(save: SaveData | null): HubGame {
-  const withLevels = games.filter((game) => game.levels);
   const at = (game: HubGame): number => save?.sessions[game.meta.id]?.at ?? 0;
-  return withLevels.reduce((a, b) => (at(b) > at(a) ? b : a));
+  return games.reduce((a, b) => (at(b) > at(a) ? b : a));
 }
 
 /** Where a player stands in one game, from the save only. */
-function progressOf({ levels = [] }: HubGame, save: SaveData | null) {
+function progressOf({ levels }: HubGame, save: SaveData | null) {
   const next = save ? levels.find((level) => isOpen(save, levels, level.n) && !isWon(save, level.id)) : undefined;
   const stars = save ? levels.reduce((sum, level) => sum + resultOf(save, level.id).stars, 0) : 0;
   const won = save ? levels.filter((level) => isWon(save, level.id)).length : 0;
-  const started = save !== null && levels.length > 0 && (next?.n !== 1 || resultOf(save, levels[0].id).plays > 0);
+  const started = save !== null && (next?.n !== 1 || resultOf(save, levels[0].id).plays > 0);
   return { next, stars, won, started, count: levels.length };
 }
 
@@ -97,7 +95,7 @@ function Featured({ game, save }: { game: HubGame; save: SaveData | null }) {
 }
 
 function Card({ game, save, place }: { game: HubGame; save: SaveData | null; place: number }) {
-  const { meta, levels } = game;
+  const { meta } = game;
   const { next, stars, started, count } = progressOf(game, save);
   const body = (
     <>
@@ -108,14 +106,10 @@ function Card({ game, save, place }: { game: HubGame; save: SaveData | null; pla
       </div>
       <div className="flex flex-1 flex-col bg-night/45 px-3 py-2 text-xs">
         <h3 className="font-title text-xl font-semibold">{meta.name}</h3>
-        {!levels ? (
-          <p>{text.soon}</p>
-        ) : (
-          <p className="flex justify-between gap-2 tabular-nums">
-            <span>{started && !next ? text.done : text.short(next?.n ?? 1, count)}</span>
-            <StarCount count={stars} />
-          </p>
-        )}
+        <p className="flex justify-between gap-2 tabular-nums">
+          <span>{started && !next ? text.done : text.short(next?.n ?? 1, count)}</span>
+          <StarCount count={stars} />
+        </p>
       </div>
     </>
   );
@@ -124,19 +118,16 @@ function Card({ game, save, place }: { game: HubGame; save: SaveData | null; pla
     <m.li
       data-game={meta.id}
       data-idle={meta.id}
-      className={levels ? undefined : "col-span-full"}
+      // A lone last card fills its row.
+      className="last:odd:col-span-full"
       // Cards are dealt one after another. Only movement, so they are never hidden without it.
       initial={{ y: 24, scale: 0.92 }}
       animate={{ y: 0, scale: 1 }}
       transition={{ type: "spring", stiffness: 260, damping: 18, delay: place * 0.06 }}
     >
-      {levels ? (
-        <Link href={`/games/${meta.id}`} className={`group play-focus ${box} transition hover:-translate-y-1 active:translate-y-1 active:shadow-none`}>
-          {body}
-        </Link>
-      ) : (
-        <div className={box}>{body}</div>
-      )}
+      <Link href={`/games/${meta.id}`} className={`group play-focus ${box} transition hover:-translate-y-1 active:translate-y-1 active:shadow-none`}>
+        {body}
+      </Link>
     </m.li>
   );
 }
@@ -162,7 +153,6 @@ export function Home() {
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {games
               .filter((game) => game !== featured)
-              .sort((a, b) => Number(!a.levels) - Number(!b.levels))
               .map((game, i) => (
                 <Card key={game.meta.id} game={game} save={save} place={i} />
               ))}

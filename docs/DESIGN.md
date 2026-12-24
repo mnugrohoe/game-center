@@ -63,7 +63,7 @@ Game accents: Orbit `#ffc54a`, Kings `#f7a8c4`, Shikaku `#8fe0c2`, Trio `#c9a7ff
 | Kings | `#7d2b59` | `#3d122f` |
 | Trio | `#523896` | `#261850` |
 | Tower | `#1b4d7b` | `#102c4c` |
-| Trail | `#8f4228` | `#451b10` |
+| Trail | `#763521` | `#451b10` |
 
 Set them with `data-game`; without it the two are `dusk` and `night`.
 Text has a contrast of at least 4.5:1, also on a gradient at its lightest point.
@@ -107,6 +107,7 @@ Sentence case everywhere, no wide letter spacing. Numbers that change use `tabul
 | Trio: the cards are dealt | `deal` | 300 ms each, 40 ms apart |
 | Tower: a new floor | `drop` | 350 ms, it falls onto the tower |
 | Kings: a king is placed | `crown` | 300 ms, the crown is set down |
+| Trail: a link is drawn | `trace` | 150 ms, the line swells to its width |
 | dialog opens | `appear` | 350 ms |
 | win: the board | `hop` | 450 ms, from one corner to the other |
 | win: the screen | `win` | 250 ms, after 450 ms; the board stays in view until then |
@@ -154,16 +155,16 @@ claims the player was close.
 ### Idle
 
 A game is also known by how it rests. When nothing is touched for 5 s, its pieces stir, one after the other: Orbit's
-suns and moons turn, the Kings realms light up in turn, the Trio cards riffle, the Tower's choice of pegs bounces, and
-the Shikaku numbers and blocks breathe. Each wave is short, with a rest after it. It never runs on a paused or finished
+suns and moons turn, the Kings realms light up in turn, the Trio cards riffle, the Tower's choice of pegs bounces, the
+Shikaku numbers and blocks breathe, and the Trail numbers step up in their order. Each wave is short, with a rest after it. It never runs on a paused or finished
 board, and not at all with reduced motion.
 
 ## Home and themes
 
 - Home: the game played last as a wide cover with Play or Continue and its progress, then a card per game with its cover,
-  level, and stars. Only numbers from the save; no ratings or player counts. A game without levels says "Coming soon".
+  level, and stars. Only numbers from the save; no ratings or player counts.
 - A themed game sets the shapes beside the path of its map, the shape of a level, and the colour of a won one; layout,
-  buttons, and dialogs stay shared. Ornaments never lie on a board or a touch target. Trail follows when it is on the engine.
+  buttons, and dialogs stay shared. Ornaments never lie on a board or a touch target.
 
   | Themed | Beside the path | Levels |
   |---|---|---|
@@ -172,8 +173,8 @@ board, and not at all with reduced motion.
   | Trio | loose cards | cards, lilac |
   | Tower | building blocks | square, moonlight |
   | Kings | castle towers | shields, pink |
+  | Trail | hills and stones | markers, coral |
 
-- The old screens keep their look until their game joins the engine.
 
 ### How to play
 
@@ -217,6 +218,8 @@ They are chosen when the game joins the engine. The files there now are drafts, 
 - Kings: the crown and the cross on the board are flat `lucide` icons, which read better than 3D pieces on a small cell
   (decided by the owner on 2026-12-24). The regions stay flat CSS colours with thick `night`
   borders, not blocks: a block in every cell would blur where a region ends. The lower edge of a region shows.
+- Trail: the line, the numbers, and the walls on the board are flat; a coral line, `sunlight` walls, `mist` numbers on
+  `dusk` cells. The 3D images are the cover and the beads of a win.
 
 Starting values, to be changed per game: block 0.92 of a cell wide, 0.2 high, corner 0.09; a cell that cannot be
 changed is lower (0.08); line radius 0.17.
@@ -368,7 +371,7 @@ One JSON object in the browser, `game-center:save`, version 1 (`packages/puzzle-
 | Route | Screen |
 |---|---|
 | `/` | home; the cheat code works here |
-| `/games/<id>` | level map, or the old screen of a game not yet on the engine |
+| `/games/<id>` | level map |
 | `/games/<id>/<level>` | play one level; a locked level says so |
 | `/sandbox` | developer tools |
 
@@ -387,13 +390,12 @@ The contract in `packages/puzzle-core/src/game/contract.ts` against every game:
 | Kings | cell marks | mark one or more cells | none | time | time limit |
 | Shikaku | rectangles | draw a rectangle, or remove the one tapped | none | time | time limit |
 | Trio | picked cards, found trios, wrong tries | tap a card | every third card | time | target |
-| Trail | path as a list of cells | replace the path after a drag | none | time | time limit |
+| Trail | links between cells | links rubbed out and drawn by one drag or tap | none | time | time limit |
 | Tower | answer of this try, guesses, current row | set a slot, submit | submit | attempts | attempts |
 
 ## Order of work
 
-From easy to hard to build: Orbit, Trio, Tower, Kings, and Shikaku (chapter 1 is done), Trail. A game keeps its old screen
-until its turn.
+From easy to hard to build: Orbit, Trio, Tower, Kings, Shikaku, Trail. Chapter 1 of all six is built.
 
 Every game goes through the same steps. The owner decides at steps 2, 4, and 7:
 

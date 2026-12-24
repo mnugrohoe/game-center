@@ -3,6 +3,8 @@
 ## Unreleased
 
 ### Added
+- Trail on the shared engine: a first chapter of 20 levels that need no guessing, a new board to drag or tap a line on,
+  a guide, and a map among hills.
 - Kings has its own place: crowns that are set down on the board, and a map among castle towers.
 - Tower has its own place: toy pegs, floors that drop onto the tower on a tray, and a map among building blocks.
 - Trio has its own place: toy cards dealt onto a tray, and a map among loose cards.
@@ -22,7 +24,7 @@
 - A page per game with screenshots, rules, every level, the board, and the tools: `games/<id>/README.md`.
 
 ### Removed
-- The old screens of Orbit, Kings, Shikaku, Trio, and Tower, and the shared parts only they used.
+- The old screens of all six games, and the shared parts only they used.
 
 ### Changed
 - The win screen is a framed panel with the level sign, a close button, stars, a score plate, the best time, the way
@@ -31,7 +33,7 @@
   a level for its map.
 - Animations use Motion: every game's pieces move their own way on a win, Shikaku blocks spring in and shrink away,
   and the cards on home are dealt in.
-- Home shows cover cards with the 3D art, progress, and stars. Trail says "Coming soon" there.
+- Home shows cover cards with the 3D art, progress, and stars.
 - A win fills the screen: rays, the game's own pieces, stars that drop in, praise, and a score that counts up.
 - Shikaku has a garden theme on its map and play screen.
 - The sandbox is one screen for Orbit, Trio, Tower, Kings, and Shikaku: editable params with tier presets, a bot

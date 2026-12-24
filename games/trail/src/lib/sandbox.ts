@@ -1,7 +1,6 @@
 /** The sandbox of this game: its params, presets, generator, and bot report. */
 import type { SandboxDef } from "@game-center/ui/sandbox";
 import { makeBoard } from "./boards";
-import { TRAIL_TIERS } from "./difficulty";
 import { rateTrail, type TrailLevelPuzzle } from "./reason";
 
 type Def = Omit<SandboxDef<TrailLevelPuzzle, unknown, unknown>, "game">;
@@ -36,8 +35,10 @@ export const report: Def["report"] = (puzzle) => {
   ];
 };
 
-export const presets = [4, 5, 6, 7, 8].map((size, i) => ({
-  name: TRAIL_TIERS[i].name,
-  icon: TRAIL_TIERS[i].icon,
-  values: { size },
-}));
+export const presets = [
+  { name: "Stroll", icon: "Footprints", values: { size: 4 } },
+  { name: "Path", icon: "Route", values: { size: 5 } },
+  { name: "Walk", icon: "Signpost", values: { size: 6 } },
+  { name: "Hike", icon: "Tent", values: { size: 7 } },
+  { name: "Trek", icon: "Compass", values: { size: 8 } },
+];

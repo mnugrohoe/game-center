@@ -131,7 +131,7 @@ describe("Trail rules", () => {
     // From 3 straight to 1, leaving 2 out.
     expect(brokenOf(puzzle, draw([], [8, 7], [7, 4], [4, 1], [1, 0])).kind).toBe("order");
     // 1, 2 and 3 in order, with cells left over.
-    expect(brokenOf(puzzle, draw([], [0, 1], [1, 2], [2, 5], [5, 8])).kind).toBe("order");
+    expect(brokenOf(puzzle, draw([], [0, 1], [1, 2], [2, 5], [5, 8])).kind).toBe("early");
     expect(brokenOf(puzzle, draw([], [0, 1], [1, 2])).kind).toBeNull();
   });
 

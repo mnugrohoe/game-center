@@ -19,11 +19,6 @@ Design tokens and classes such as `play-button` are in `src/styles.css`.
 A game passes one `PlayableGame` object; see `games/orbit/src/play.tsx`. Texts of the screens are
 in `src/game/i18n.ts`. Progress goes through `src/game/store.ts` only.
 
-## Hooks of the old screens
-
-`useGameBoard` (puzzle and moves), `useGenerator`, `useSolver`, `useTimer`. New games use the
-engine instead; these go away when the last game has moved, apart from what the sandbox needs.
-
 ## Grid
 
 `GridWrapper` draws the board and reports pointer events; `useGrid` turns them into a selection.

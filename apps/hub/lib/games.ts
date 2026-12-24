@@ -17,12 +17,12 @@ import { art as towerArt } from "@game-center/tower/art";
 import { towerLevels } from "@game-center/tower/levels";
 import { meta as trailMeta } from "@game-center/trail/meta";
 import { art as trailArt } from "@game-center/trail/art";
+import { trailLevels } from "@game-center/trail/levels";
 
 export interface HubGame {
   meta: GameMetadata;
   art: GameArt;
-  /** Only games on the shared engine have levels. */
-  levels?: readonly Level<unknown>[];
+  levels: readonly Level<unknown>[];
 }
 
 export const games: HubGame[] = [
@@ -30,6 +30,6 @@ export const games: HubGame[] = [
   { meta: kingsMeta, art: kingsArt, levels: kingsLevels },
   { meta: shikakuMeta, art: shikakuArt, levels: shikakuLevels },
   { meta: trioMeta, art: trioArt, levels: trioLevels },
-  { meta: trailMeta, art: trailArt },
+  { meta: trailMeta, art: trailArt, levels: trailLevels },
   { meta: towerMeta, art: towerArt, levels: towerLevels },
 ];

@@ -2,14 +2,12 @@ import Link from "next/link";
 import { games as hubGames } from "@/lib/games";
 
 const TOOLS = [
-  { href: "/sandbox/game-data", name: "Generator data" },
   { href: "/sandbox/grid", name: "Grid" },
   { href: "/sandbox/logo", name: "Logos" },
 ];
 
 export default function SandboxPage() {
-  // Games on the engine have their old screen here; the others still have it on their own page.
-  const games = hubGames.map(({ meta: { id, name }, levels }) => ({ href: levels ? `/sandbox/${id}` : `/games/${id}`, name }));
+  const games = hubGames.map(({ meta: { id, name } }) => ({ href: `/sandbox/${id}`, name }));
   return (
     <main className="play-screen min-h-dvh bg-night p-6">
       <div className="mx-auto flex max-w-md flex-col gap-6">

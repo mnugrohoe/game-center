@@ -35,28 +35,6 @@ export function disc(r, h, color) {
 export const cross = (size, r, color) =>
   group(stroke([[-size, -size], [size, size]], r, color), stroke([[-size, size], [size, -size]], r, color));
 
-const SIDES = { n: [0, 1], e: [1, 0], s: [0, -1], w: [-1, 0] };
-/**
- * A line through a cell, from one side to another or to the middle. It runs on past the cell, so neighbours join
- * without a seam. Every direction is its own image, because a turned image would turn the light as well.
- */
-export function path(from, to, { r, color }) {
-  const [a, b] = [SIDES[from], to ? SIDES[to] : [0, 0]];
-  const far = (side) => side.map((v) => v * 1.4);
-  let points = [far(a), to ? far(b) : [0, 0]];
-  if (to && a[0] * b[0] + a[1] * b[1] === 0) {
-    const turn = 0.28;
-    const bend = Array.from({ length: 17 }, (_, i) => {
-      const t = i / 16;
-      return [0, 1].map((k) => a[k] * turn * (1 - t) ** 2 + b[k] * turn * t ** 2);
-    });
-    points = [far(a), ...bend, far(b)];
-  }
-  const z = r * 0.8;
-  return place(stroke(points, r, color, 0.8), 0, -lift(z), z);
-}
-export const PATHS = ["ns", "ew", "ne", "nw", "se", "sw", "n", "e", "s", "w"];
-
 const DIGITS = {
   1: [[[-0.13, 0.2], [0.04, 0.33], [0.04, -0.33]]],
   2: [[...arc(0, 0.14, 0.19, 165, -35), [-0.19, -0.33], [0.2, -0.33]]],

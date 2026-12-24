@@ -130,6 +130,7 @@
   --animate-deal:   deal 300ms ease-out backwards;
   --animate-drop:   drop 350ms ease-in backwards;
   --animate-crown:  crown 300ms ease-out;
+  --animate-trace:  trace 150ms ease-out;
   --animate-hop:    hop 450ms ease-out backwards;
   --animate-shake:  shake 300ms ease-out;
   --animate-star:   pop 350ms ease-out backwards;
@@ -154,6 +155,11 @@
   /* A crown is set down on its cell. */
   @keyframes crown {
     from { opacity: 0; transform: translateY(-70%) scale(1.3); }
+  }
+
+  /* A line is drawn: it swells to its width. */
+  @keyframes trace {
+    from { opacity: 0.3; stroke-width: 0.08; }
   }
 
   @keyframes pop {
@@ -200,7 +206,7 @@
 [data-game="kings"]   { --theme-sky: #7d2b59; --theme-deep: #3d122f; }
 [data-game="trio"]    { --theme-sky: #523896; --theme-deep: #261850; }
 [data-game="tower"]   { --theme-sky: #1b4d7b; --theme-deep: #102c4c; }
-[data-game="trail"]   { --theme-sky: #8f4228; --theme-deep: #451b10; }
+[data-game="trail"]   { --theme-sky: #763521; --theme-deep: #451b10; }
 
 /* A striped frame in the game's colour. */
 @utility win-frame {
@@ -352,7 +358,7 @@ input[type="number"] { -moz-appearance: textfield; }
   [data-idle="trio"]    { --idle: idle-trio; }
   [data-idle="tower"]   { --idle: idle-tower; }
   [data-idle="shikaku"] { --idle: idle-shikaku; }
-  [data-idle="trail"]   { --idle: idle-shikaku; }
+  [data-idle="trail"]   { --idle: idle-trail; }
 }
 @keyframes idle-orbit {
   0%, 45%, 100% { transform: none; }
@@ -373,6 +379,11 @@ input[type="number"] { -moz-appearance: textfield; }
   12% { transform: translateY(-10px); }
   23% { transform: scale(1.12, 0.86); }
   29% { transform: translateY(-3px); }
+}
+/* The numbers step up one after another, the way the line goes. */
+@keyframes idle-trail {
+  0%, 35%, 100% { transform: none; }
+  14% { transform: translateY(-6px) scale(1.12); }
 }
 @keyframes idle-shikaku {
   0%, 40%, 100% { transform: none; }

@@ -1,4 +1,9 @@
-import { TrailPuzzle } from "./generator";
+/** The check of the old game, kept to test the rules against. Cells are named "column-row". */
+interface TrailPuzzle {
+  solutionPath: string[];
+  grid: Record<string, string>;
+  walls: { r1: number; c1: number; r2: number; c2: number }[];
+}
 
 export interface TrailValidationResult {
   isComplete: boolean;

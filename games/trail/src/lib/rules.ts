@@ -2,7 +2,7 @@
 import type { GameRules } from "@game-center/puzzle-core/game";
 import {
   cellsOf, inOrder, joinedTo, linkOf, needOf, neighbours, nextStep, piecesOf, solveByThinking,
-  type Link, type TrailLevelPuzzle,
+  type Link, type Piece, type TrailLevelPuzzle,
 } from "./reason";
 
 /** The links drawn, in the order they were drawn. */
@@ -24,15 +24,23 @@ export function answerOf(puzzle: TrailLevelPuzzle): ReadonlySet<Link> | null {
   return answers.get(puzzle)!;
 }
 
-export type Broken = "loop" | "order";
+/** early: the first and the last number are joined, in order, while cells are still left over. */
+export type Broken = "loop" | "order" | "early";
 
 /** The cells of every piece that cannot be part of a line, and the rule the first one breaks. */
 export function brokenOf(puzzle: TrailLevelPuzzle, board: TrailBoard): { cells: ReadonlySet<number>; pieces: number; kind: Broken | null } {
   const broken = piecesOf(puzzle, board).filter((piece) => piece.loop || !inOrder(puzzle, piece.cells));
+  const kindOf = ({ loop, cells }: Piece): Broken => {
+    if (loop) return "loop";
+    const found = cells.map((cell) => puzzle.numbers.indexOf(cell)).filter((i) => i >= 0);
+    const step = found[1] - found[0];
+    const inTurn = Math.abs(step) === 1 && found.every((n, i) => i === 0 || n - found[i - 1] === step);
+    return inTurn ? "early" : "order";
+  };
   return {
     cells: new Set(broken.flatMap((piece) => piece.cells)),
     pieces: broken.length,
-    kind: broken.length === 0 ? null : broken[0].loop ? "loop" : "order",
+    kind: broken.length === 0 ? null : kindOf(broken[0]),
   };
 }
 

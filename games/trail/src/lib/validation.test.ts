@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import { validateTrail } from "./validation";
-import type { TrailPuzzle } from "./generator";
 
 describe("validateTrail()", () => {
   it("returns empty state when path is empty", () => {
@@ -99,7 +98,7 @@ describe("validateTrail()", () => {
   });
 
   it("detects crossing a wall", () => {
-    const walls: TrailPuzzle["walls"] = [
+    const walls: Parameters<typeof validateTrail>[2] = [
       {
         r1: 0,
         c1: 0,
