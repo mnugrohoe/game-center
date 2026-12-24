@@ -6,8 +6,10 @@ import { PlayBoard } from "./components/PlayBoard";
 import { orbitLevels } from "./lib/levels";
 import type { Grid, OrbitLevelPuzzle } from "./lib/reason";
 import { orbitRules, type OrbitMove } from "./lib/rules";
+import { art } from "./art";
 
 export const orbit: PlayableGame<OrbitLevelPuzzle, Grid, OrbitMove> = {
+  art,
   id: "orbit",
   name: "Orbit",
   rules: orbitRules,

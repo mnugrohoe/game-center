@@ -57,7 +57,9 @@ export function Stars({ count, className, animated = false }: { count: number; c
   );
 }
 
-function LevelNode({ level, save, href, current }: { level: Level<unknown>; save: SaveData; href: string; current: boolean }) {
+function LevelNode({
+  level, save, href, current, themed,
+}: { level: Level<unknown>; save: SaveData; href: string; current: boolean; themed: boolean }) {
   const won = isWon(save, level.id);
   const open = won || current;
   const { stars } = resultOf(save, level.id);
@@ -68,9 +70,11 @@ function LevelNode({ level, save, href, current }: { level: Level<unknown>; save
   const circle = (
     <span
       className={cn(
-        "flex items-center justify-center rounded-full border-2 font-title text-xl font-semibold",
+        "flex items-center justify-center border-2 font-title text-xl font-semibold",
+        themed ? "rounded-2xl" : "rounded-full",
         special ? "size-16" : "size-13",
-        won && "border-sunlight bg-dusk text-mist shadow-press-dark",
+        won && "shadow-press-dark",
+        won && (themed ? "border-mist/40 bg-game-shikaku text-night" : "border-sunlight bg-dusk text-mist"),
         current && "border-mist bg-sunlight text-night shadow-press",
         !open && "border-haze/50 bg-night text-haze",
       )}
@@ -124,7 +128,7 @@ export function LevelMap<P, B, M>({ game }: { game: PlayableGame<P, B, M> }) {
   const wallet = save && walletOf(save);
 
   return (
-    <div className="play-screen min-h-dvh bg-night">
+    <div data-game={game.theme && game.id} className="play-screen min-h-dvh bg-theme-deep">
       <SaveWarning />
       <header className="sticky top-0 z-20 border-b border-haze/15 bg-night">
         <div className="mx-auto flex max-w-md items-center gap-2 px-2 py-2">
@@ -156,12 +160,40 @@ export function LevelMap<P, B, M>({ game }: { game: PlayableGame<P, B, M> }) {
         )}
       </header>
 
-      <main className="mx-auto max-w-md bg-linear-to-t from-night via-dusk via-70% to-dawn" aria-busy={!save}>
+      <main
+        className={cn(
+          "mx-auto max-w-md bg-linear-to-t",
+          game.theme ? "from-theme-deep to-theme-sky" : "from-night via-dusk via-70% to-dawn",
+        )}
+        aria-busy={!save}
+      >
         <div className="relative" style={{ height }}>
-          <p className="absolute inset-x-0 top-6 flex flex-col items-center gap-2 text-center text-sm font-medium text-night">
+          <p
+            className={cn(
+              "absolute inset-x-0 top-6 flex flex-col items-center gap-2 text-center text-sm font-medium",
+              game.theme ? "text-mist" : "text-night",
+            )}
+          >
             <Sun className="size-14 fill-sunlight text-sunlight" aria-hidden />
             {text.moreSoon}
           </p>
+          {/* Plots lie on the side the path is not. */}
+          {game.theme &&
+            levels.map(({ n }, i) => (
+              <span
+                key={n}
+                aria-hidden
+                className={cn(
+                  "pointer-events-none absolute rounded-2xl shadow-block",
+                  xOf(n) > 50 ? "left-5" : "right-5",
+                  ["h-16 w-20", "h-20 w-16", "h-14 w-24"][n % 3],
+                  game.theme!.plots[i % game.theme!.plots.length],
+                  // Near the middle of the path there is no room beside it.
+                  Math.abs(xOf(n) - 50) < 14 && "hidden",
+                )}
+                style={{ bottom: upOf(levels[i]) - 32 }}
+              />
+            ))}
           <svg className="absolute inset-0 size-full" viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" aria-hidden>
             <path
               d={skyOf(height)}
@@ -184,7 +216,12 @@ export function LevelMap<P, B, M>({ game }: { game: PlayableGame<P, B, M> }) {
             .map((first) => (
               <h2
                 key={first.chapter}
-                className="absolute inset-x-0 text-center font-title text-lg font-medium text-mist"
+                className={cn(
+                  "absolute text-center font-title text-lg font-medium",
+                  game.theme
+                    ? "left-1/2 -translate-x-1/2 rounded-xl bg-sunlight px-4 py-1 whitespace-nowrap text-night shadow-press"
+                    : "inset-x-0 text-mist",
+                )}
                 style={{ bottom: upOf(first) - 80 }}
               >
                 {text.chapter(first.chapter, chapters[first.chapter - 1])}
@@ -199,7 +236,7 @@ export function LevelMap<P, B, M>({ game }: { game: PlayableGame<P, B, M> }) {
                   className="absolute -translate-x-1/2 translate-y-1/2"
                   style={{ left: `${xOf(level.n)}%`, bottom: upOf(level) }}
                 >
-                  <LevelNode level={level} save={save} href={`/games/${game.id}/${level.n}`} current={level.n === current} />
+                  <LevelNode level={level} save={save} href={`/games/${game.id}/${level.n}`} current={level.n === current} themed={game.theme !== undefined} />
                 </li>
               ))}
             </ol>

@@ -42,6 +42,7 @@ const messages = {
     paused: "Paused",
     resume: "Continue",
     won: "Level complete",
+    praise: ["", "Well done!", "Great!", "Perfect!"],
     score: "Score",
     earned: (n: number) => `+${n} coins`,
     gotTool: (tool: string) => `New tool: ${tool}`,

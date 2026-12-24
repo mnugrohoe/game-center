@@ -6,10 +6,12 @@ import { PlayBoard } from "./components/PlayBoard";
 import { trioLevels } from "./lib/levels";
 import { mismatchOf, type TrioPuzzle } from "./lib/reason";
 import { trioRules, type TrioBoard, type TrioMove } from "./lib/rules";
+import { art } from "./art";
 
 const PLURAL = { symbol: "shapes", color: "colors", texture: "fillings", count: "numbers" } as const;
 
 export const trios: PlayableGame<TrioPuzzle, TrioBoard, TrioMove> = {
+  art,
   id: "trio",
   name: "Trio",
   rules: trioRules,

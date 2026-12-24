@@ -6,6 +6,7 @@ import { PlayBoard } from "./components/PlayBoard";
 import { kingsLevels } from "./lib/levels";
 import type { KingsLevelPuzzle, Marks } from "./lib/reason";
 import { conflictsOf, kingsRules, type Conflict, type KingsMove } from "./lib/rules";
+import { art } from "./art";
 
 const REGIONS = ["0001", "2011", "2231", "2333"];
 
@@ -17,6 +18,7 @@ const CONFLICTS: Record<Conflict, string> = {
 };
 
 export const kings: PlayableGame<KingsLevelPuzzle, Marks, KingsMove> = {
+  art,
   id: "kings",
   name: "Kings",
   rules: kingsRules,

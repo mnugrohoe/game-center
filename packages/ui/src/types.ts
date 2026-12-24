@@ -56,6 +56,21 @@ export type StateProp<T> = {
   setValue: React.Dispatch<React.SetStateAction<T>>;
 };
 
+/** A rendered WebP, as a static import gives it. */
+export interface ArtImage {
+  src: string;
+  width: number;
+  height: number;
+}
+
+/** The pictures of one game, from scripts/art. */
+export interface GameArt {
+  /** Shown on the game's card. */
+  cover: ArtImage;
+  /** Fly about when a level is won. */
+  pieces: readonly ArtImage[];
+}
+
 export interface GameMetadata {
   id: string;
   name: string;

@@ -1,5 +1,6 @@
 import type { ComponentType, ReactNode } from "react";
 import type { GameRules, Level, LevelRules } from "@game-center/puzzle-core/game";
+import type { GameArt } from "../types";
 import type { Localized } from "./i18n";
 
 export interface BoardProps<P, B, M> {
@@ -38,6 +39,12 @@ export interface PlayableGame<P, B, M> {
   rules: GameRules<P, B, M>;
   levels: readonly Level<P>[];
   Board: ComponentType<BoardProps<P, B, M>>;
+  art?: GameArt;
+  /** A place of its own for the map and the play screen. Without it they keep the night. */
+  theme?: {
+    /** Background classes of the shapes beside the path of the map. */
+    plots: readonly string[];
+  };
   /** What the player was looking for, shown after a loss. Only for a game with a hidden answer. */
   Answer?: ComponentType<{ puzzle: P; board: B }>;
   /** Shown in place of the mistakes, on levels with a limited number of attempts. */

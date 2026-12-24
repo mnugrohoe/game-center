@@ -14,6 +14,9 @@
 - A page per game with screenshots, rules, every level, the board, and the tools: `games/<id>/README.md`.
 
 ### Changed
+- Home shows cover cards with the 3D art, progress, and stars. Trail says "Coming soon" there.
+- A win fills the screen: rays, the game's own pieces, stars that drop in, praise, and a score that counts up.
+- Shikaku has a garden theme on its map and play screen.
 - The sandbox is one screen for Orbit, Trio, Tower, Kings, and Shikaku: editable params with tier presets, a bot
   report, and the player's board with unlimited tools. The old generator and solver screens of these games are gone.
 - Shikaku is played on the shared engine: a level map with chapter 1 (20 levels, one solution each), drag to draw,

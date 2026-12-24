@@ -12,7 +12,8 @@
     "./theme/*": "./src/theme/*.ts",
     "./tokens": "./src/components/ui/tokens.ts",
     "./cn": "./src/cn.ts",
-    "./types": "./src/types.ts"
+    "./types": "./src/types.ts",
+    "./art/*": "./src/art/*"
   },
   "dependencies": {
     "@game-center/puzzle-core": "workspace:*",

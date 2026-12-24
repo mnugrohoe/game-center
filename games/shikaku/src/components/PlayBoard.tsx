@@ -125,11 +125,17 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hintMove, because, won
         className="relative touch-none select-none"
       >
         <div aria-hidden className="absolute inset-0 grid" style={{ gridTemplateColumns: `repeat(${width}, minmax(0, 1fr))` }}>
-          {Array.from({ length: width * height }, (_, i) => (
-            <span key={i} className="aspect-square p-px">
-              <span className="block size-full rounded-md bg-tile" />
-            </span>
-          ))}
+          {Array.from({ length: width * height }, (_, i) => {
+            // No tile under a block: its corners would peek out around the block's.
+            const x = i % width;
+            const y = Math.floor(i / width);
+            const covered = board.some((box) => x >= box.x && x < box.x + box.w && y >= box.y && y < box.y + box.h);
+            return (
+              <span key={i} className="aspect-square p-px">
+                {!covered && <span className="block size-full rounded-md bg-tile" />}
+              </span>
+            );
+          })}
         </div>
         {board.map((box) => {
           const key = boxKey(box);

@@ -5,4 +5,3 @@ export { LevelMap } from "./LevelMap";
 export { PlayScreen } from "./PlayScreen";
 export { SaveWarning } from "./SaveWarning";
 export { useSave } from "./store";
-export { Hills } from "./Sunrise";

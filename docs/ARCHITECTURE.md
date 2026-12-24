@@ -50,6 +50,11 @@ read into the try or saved, and `LevelRules.unlimited` lets Add time be used aga
 
 ## Art
 
+`pnpm art <game>` writes a game's WebP files to `games/<id>/src/art` (`shared` to `packages/ui/src/art`). `src/art.ts`
+(export `./art`) lists the cover and the pieces that fly on a win. A `PlayableGame` takes them as `art`, and a `theme`
+when its map and play screen have their own place. Colours of a game are CSS variables under `[data-game]` in
+`packages/ui/src/styles.css`.
+
 `three` is a dev dependency of the root and is used only in `scripts/art/`. The standard is in [DESIGN.md](DESIGN.md), "Art".
 
 - `pnpm art` renders all games to `scripts/art/preview.html` (not in git) with a sample board per game.

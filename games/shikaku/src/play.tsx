@@ -6,6 +6,7 @@ import { PlayBoard } from "./components/PlayBoard";
 import { shikakuLevels } from "./lib/levels";
 import type { Box, ShikakuLevelPuzzle } from "./lib/reason";
 import { faultOf, shikakuRules, type Fault, type ShikakuMove } from "./lib/rules";
+import { art } from "./art";
 
 const FAULTS: Record<Fault, string> = {
   none: "This rectangle has no number.",
@@ -19,6 +20,8 @@ const TOP = { x: 0, y: 0, w: 3, h: 1 };
 const BOTTOM = { x: 0, y: 1, w: 3, h: 1 };
 
 export const shikaku: PlayableGame<ShikakuLevelPuzzle, Box[], ShikakuMove> = {
+  art,
+  theme: { plots: ["bg-game-shikaku/40", "bg-sunlight/40", "bg-moonlight/40", "bg-dawn/40"] },
   id: "shikaku",
   name: "Shikaku",
   rules: shikakuRules,

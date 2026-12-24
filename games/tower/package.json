@@ -10,7 +10,8 @@
     "./play": "./src/play.tsx",
     "./sandbox": "./src/sandbox.tsx",
     "./screen": "./src/screen.tsx",
-    "./components/*": "./src/components/*.tsx"
+    "./components/*": "./src/components/*.tsx",
+    "./art": "./src/art.ts"
   },
   "scripts": {
     "test": "vitest run --root ../.. games/tower/"

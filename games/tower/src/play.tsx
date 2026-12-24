@@ -7,6 +7,7 @@ import { towerLevels } from "./lib/levels";
 import type { TowerLevelPuzzle } from "./lib/reason";
 import { guessesOf, towerRules, type TowerBoard, type TowerMove } from "./lib/rules";
 import { validateTowerGuess } from "./lib/validation";
+import { art } from "./art";
 
 /** The hidden answer above a guess, for the guide. */
 const Compare = ({ answer, guess }: { answer: number[]; guess: number[] }) => (
@@ -20,6 +21,7 @@ const Compare = ({ answer, guess }: { answer: number[]; guess: number[] }) => (
 );
 
 export const tower: PlayableGame<TowerLevelPuzzle, TowerBoard, TowerMove> = {
+  art,
   id: "tower",
   name: "Tower",
   rules: towerRules,

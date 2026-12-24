@@ -17,17 +17,19 @@ What we build and why is in [PRD.md](PRD.md); where the code goes is in [ARCHITE
 
 ## Look
 
-**Fun and relaxing.** A quiet night that turns into a sunrise as the player gets on. Decided with the owner on 2026-12-23.
-Dials (antislop): ENERGY 2, RHYTHM 2, MOTION 2. Playful, never loud: nothing blinks, loops, or hurries the player.
+**A shelf of toy games.** A violet night holds the games; each game brings its own place, and a win is a party. Decided with
+the owner on 2026-12-24, after the hubs of Steam and of old social games.
+Dials (antislop): ENERGY 3, RHYTHM 2, MOTION 2 while playing and 4 on a win. Calm while thinking: nothing blinks,
+loops, or hurries the player.
 
 | Choice | Reason |
 |---|---|
 | Dark violet night as the only theme | calm for the eyes, and the sunrise needs a night |
-| Night, dusk, and dawn; sunlight yellow as the accent | one story in every game. Yellow means "go here" or "you earned this" |
-| One soft colour per game | games are told apart at a glance; used on the game's card only |
+| Sunlight yellow as the accent | yellow means "go here" or "you earned this" |
+| A sky and a deep colour per game | the game's card and its win screen; also its map and play screen once it has a theme |
 | Fredoka for titles, Nunito for the rest | round letters feel friendly; Nunito stays readable when small |
 | Solid lower edge on buttons, which sink when pressed | they feel like pieces of a toy |
-| Hills and the sun | the motif: home, and the win dialog. More stars, higher sun |
+| The game's own 3D pieces | they are the covers on the home page and what flies on a win |
 
 - The tokens below live in `packages/ui/src/styles.css`. Use the token, never a loose hex value or time.
 
@@ -38,16 +40,29 @@ Dials (antislop): ENERGY 2, RHYTHM 2, MOTION 2. Playful, never loud: nothing bli
 | `night` | `#14122b` | page background; text on light colours |
 | `dusk` | `#3a2c63` | dialogs, tool buttons, upper end of the sky |
 | `dawn` | `#f0957a` | horizon, warnings |
-| `sunlight` | `#ffc54a` | main button, stars, sun, the current level |
+| `sunlight` | `#ffc54a` | main button, stars, the current level |
 | `moonlight` | `#9ccbff` | moon, tool icons, focus ring, hint |
 | `tray` | `#211d42` | the tray a board lies in |
 | `tile` | `#65539f` | an open cell on a tray |
 | `mist` | `#f4effc` | main text |
 | `haze` | `#c0b5e0` | secondary text, quiet buttons |
 | `amber-edge` | `#b9741a` | lower edge of the main button |
+| `ribbon` | `#c22f45` | the praise on the win screen |
 | red 400 (Tailwind) | | a wrong entry, always with a border or a word |
+| red 700 (Tailwind) | | a wrong rectangle in Shikaku, under a light number |
 
-Game cards: Orbit `#ffc54a`, Kings `#f7a8c4`, Shikaku `#8fe0c2`, Trio `#c9a7ff`, Trail `#ffa78a`, Tower `#9ccbff`.
+Game accents: Orbit `#ffc54a`, Kings `#f7a8c4`, Shikaku `#8fe0c2`, Trio `#c9a7ff`, Trail `#ffa78a`, Tower `#9ccbff`.
+
+| Game | `theme-sky` | `theme-deep` |
+|---|---|---|
+| Orbit | `#343891` | `#141747` |
+| Shikaku | `#14503b` | `#0f352a` |
+| Kings | `#7d2b59` | `#3d122f` |
+| Trio | `#543a99` | `#261850` |
+| Tower | `#1f5a8f` | `#102c4c` |
+| Trail | `#8f4228` | `#451b10` |
+
+Set them with `data-game`; without it the two are `dusk` and `night`.
 Text has a contrast of at least 4.5:1, also on a gradient at its lightest point.
 
 ### Type
@@ -85,13 +100,26 @@ Sentence case everywhere, no wide letter spacing. Numbers that change use `tabul
 |---|---|---|
 | symbol placed | `pop` | 220 ms |
 | fixed cell tapped | `shake` | 300 ms |
-| dialog opens | `appear` | 350 ms; 700 ms later on a win |
-| win: the board | `hop` | 450 ms, from one corner to the other, 40 ms per cell |
-| win: the sun | `sunrise` | 1000 ms, after 850 ms |
-| win: each star | `star` | 350 ms, from 1500 ms, 200 ms apart |
+| dialog opens | `appear` | 350 ms |
+| win: the board | `hop` | 450 ms, from one corner to the other |
+| win: the screen | `win` | 350 ms, after 700 ms |
+| win: pieces fly | `fly` | 1100 ms, from 700 ms; 10, 18, or 30 pieces for 1, 2, or 3 stars |
+| win: rays turn once | `rays` | 2400 ms, three stars only |
+| win: each star | `drop` | 420 ms, from 1020 ms, 220 ms apart |
+| win: the praise | `ribbon` | 350 ms, at 1600 ms |
+| win: the score counts up | | 900 ms, from 900 ms |
 
 Motion only answers the player; nothing loops, and nothing blocks the next tap. When the device asks for less
 motion, everything appears at once.
+A tap on the win screen ends the celebration; its buttons work from the first frame. Praise: "Well done!", "Great!",
+"Perfect!" for 1, 2, and 3 stars. Small effects for routine moves, big ones only for a win.
+
+## Home and themes
+
+- Home: the game played last as a wide cover with Play or Continue and its progress, then a card per game with its cover,
+  level, and stars. Only numbers from the save; no ratings or player counts. A game without levels says "Coming soon".
+- A themed game gives its map square level markers and plots beside the path; layout, buttons, and dialogs stay shared.
+  Shikaku is themed (a garden); the others follow one by one. Ornaments never lie on a board or a touch target.
 
 - The old screens keep their look until their game joins the engine.
 

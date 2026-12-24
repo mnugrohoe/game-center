@@ -11,13 +11,13 @@ import { formatTime } from "../components/ui/tokens";
 import type { PlayableGame } from "./definition";
 import { HowTo } from "./HowTo";
 import { localize, text } from "./i18n";
-import { Stars } from "./LevelMap";
 import { Modal } from "./Modal";
 import { SaveWarning } from "./SaveWarning";
 import { saveStore, useSave } from "./store";
-import { Sunrise } from "./Sunrise";
 import { textOf, TOOL_ICONS } from "./tools";
 import { uniqueId, useSession } from "./useSession";
+import { WinScreen } from "./WinScreen";
+import coin from "../art/coin.webp";
 
 type Open = { kind: "help" } | { kind: "buy"; tool: Tool } | { kind: "solve" } | null;
 const NOTHING: ReadonlySet<string> = new Set();
@@ -126,7 +126,7 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
         : text.goalNormal;
 
   return (
-    <div className="play-screen flex min-h-dvh flex-col bg-linear-to-t from-night to-dusk">
+    <div data-game={game.theme && game.id} className="play-screen flex min-h-dvh flex-col bg-linear-to-t from-theme-deep to-theme-sky">
       <SaveWarning />
       <header className="mx-auto flex w-full max-w-md items-center gap-1 px-2 pt-2">
         {free ? (
@@ -283,27 +283,36 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
           </Link>
         </Modal>
       ) : phase === "won" && free ? (
-        <Modal key="free-won" title={text.won} late>
-          <p className="text-haze tabular-nums">
+        <WinScreen key="free-won" game={game.id} title={text.won} praise={text.praise[3]} stars={3} pieces={game.art?.pieces}>
+          <p className="tabular-nums">
             {text.time} {formatTime(session.elapsedMs)} · {text.mistakes} {session.mistakes}
           </p>
           <button type="button" className="play-button" onClick={() => step("restart")}>
             {text.replay}
           </button>
-          <button type="button" className="play-button-quiet" onClick={free.onBack}>
+          <button type="button" className="play-button-quiet text-dusk" onClick={free.onBack}>
             {text.back}
           </button>
-        </Modal>
+        </WinScreen>
       ) : phase === "won" && reward ? (
-        <Modal key="won" title={text.won} late top={<Sunrise stars={reward.stars} className="-mx-6 -mt-6 mb-4 h-32" />}>
-          <Stars count={reward.stars} className="size-10" animated />
+        <WinScreen
+          key="won"
+          game={game.id}
+          title={text.won}
+          praise={text.praise[reward.stars]}
+          stars={reward.stars}
+          score={reward.score}
+          scoreLabel={text.score}
+          pieces={game.art?.pieces}
+        >
           <p className="sr-only">{text.stars(reward.stars)}</p>
-          <p className="text-haze tabular-nums">
-            {text.score} {reward.score} · {text.time} {formatTime(session.elapsedMs)}
+          <p className="tabular-nums">
+            {text.time} {formatTime(session.elapsedMs)}
           </p>
           {reward.coins > 0 && (
-            <p className="flex items-center justify-center gap-2 font-semibold tabular-nums">
-              <Coins className="size-5 text-sunlight" aria-hidden />
+            <p className="flex items-center justify-center gap-2 font-title text-xl font-semibold tabular-nums">
+              {/* eslint-disable-next-line @next/next/no-img-element -- a tiny WebP file */}
+              <img src={coin.src} alt="" className="size-9" />
               {text.earned(reward.coins)}
             </p>
           )}
@@ -311,15 +320,15 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
           <Link href={last ? mapHref : `${mapHref}/${level.n + 1}`} className="play-button">
             {last ? text.map : text.next}
           </Link>
-          <button type="button" className="play-button-quiet" onClick={() => step("restart")}>
+          <button type="button" className="play-button-quiet text-dusk" onClick={() => step("restart")}>
             {text.replay}
           </button>
           {!last && (
-            <Link href={mapHref} className="play-button-quiet">
+            <Link href={mapHref} className="play-button-quiet text-dusk">
               {text.map}
             </Link>
           )}
-        </Modal>
+        </WinScreen>
       ) : phase === "lost" ? (
         <Modal key="lost" title={session.lostBy === "time" ? text.lostTime : text.lostRules}>
           {game.Answer && !canExtend && <game.Answer puzzle={level.puzzle} board={board} />}

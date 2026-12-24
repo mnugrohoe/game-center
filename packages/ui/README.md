@@ -6,6 +6,7 @@ Shared screen parts, hooks, and styles. It may import only `@game-center/puzzle-
 |---|---|
 | `/game` | player screens of the shared engine: `LevelMap`, `PlayScreen`, `PlayableGame` |
 | `/sandbox` | the shared sandbox screen: `Sandbox` and `SandboxDef` |
+| `/art/*` | shared 3D images: stars, coin, gift, lock |
 | `/components/*` | sandbox panels, layout, charts, grid |
 | `/hooks/*` | state of the sandbox screens and of games not yet on the engine |
 | `/tokens`, `/theme/*` | colours, sizes, `formatTime` (milliseconds) |
