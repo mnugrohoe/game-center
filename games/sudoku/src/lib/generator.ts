@@ -310,6 +310,8 @@ export function makeSudoku(wanted: Wanted, rng: RngFn): SudokuLevelPuzzle | null
   // The shape is remembered per object, so make a new one once the rules are complete.
   const puzzle = { ...spec };
   const values = [...full];
+  // One object for every try below: the shape of a board is cached by object, and `values` changes in place.
+  const trial = { ...puzzle, givens: values };
   const order = shuffle(Array.from({ length: Math.ceil(values.length / 2) }, (_, i) => i), rng);
   let left = values.length;
   for (const cell of order) {
@@ -318,10 +320,10 @@ export function makeSudoku(wanted: Wanted, rng: RngFn): SudokuLevelPuzzle | null
     const kept = pair.map((i) => values[i]);
     for (const i of pair) values[i] = 0;
     // With clues, a digit leaves only while the ways of thinking still solve the board, which also proves one answer.
-    const one = clue ? rateSudoku({ ...puzzle, givens: values }) !== null : search(puzzle, values, 2, undefined, BUDGET)?.length === 1;
+    const one = clue ? rateSudoku(trial) !== null : search(puzzle, values, 2, undefined, BUDGET)?.length === 1;
     if (one) left -= pair.length;
     else pair.forEach((i, k) => (values[i] = kept[k]));
   }
   // The clue boards were never searched: a full board with no digit taken still has to be solvable.
-  return clue && !rateSudoku({ ...puzzle, givens: values }) ? null : { ...puzzle, givens: values };
+  return clue && !rateSudoku(trial) ? null : trial;
 }

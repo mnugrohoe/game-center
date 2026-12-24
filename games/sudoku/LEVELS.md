@@ -1,7 +1,7 @@
 # Picking Sudoku levels
 
 **On hold.** The owner wants main levels to be generated another way, not yet decided. Build no chapter until then; try
-variants in the sandbox. What follows describes the builder as it is now.
+variants in the sandbox. The table below was measured before one-cell cages were removed, so the killer rows may be off.
 
 For whoever adds the next chapter, a person or an agent. A level is three words, **variant, board size, and grade**, and
 the builder makes the puzzle. Nothing here is copied from another site: every puzzle is generated.

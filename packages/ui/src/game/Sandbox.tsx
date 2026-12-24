@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, Dices, Play as PlayIcon } from "lucide-react";
 import { mkRng } from "@game-center/puzzle-core";
@@ -61,21 +61,42 @@ export function Sandbox<P, B, M>({ def }: { def: SandboxDef<P, B, M> }) {
   const [built, setBuilt] = useState<Built<P> | null>(null);
   const [failed, setFailed] = useState(false);
   const [playing, setPlaying] = useState<number | null>(null);
+  /** The seed being tried, counted from 1; null when nothing runs. */
+  const [trying, setTrying] = useState<number | null>(null);
+  /** Counts the searches, so that a stopped one knows it is no longer wanted. */
+  const search = useRef(0);
+  useEffect(() => () => void search.current++, []);
+  const busy = trying !== null;
+  const stop = () => {
+    search.current++;
+    setTrying(null);
+  };
 
   const set = (next: SandboxValues) => {
     setValues((old) => ({ ...old, ...next }));
     setFailed(false);
   };
-  const generate = (first: number) => {
+  // A rare combination can take many seconds, so the screen gets a turn now and then: it shows the count and Stop.
+  const generate = async (first: number) => {
+    const mine = ++search.current;
     setSeed(first);
+    setBuilt(null);
+    setFailed(false);
+    let shown = 0;
     for (let at = first; at < first + TRIES; at++) {
+      if (performance.now() - shown > 100) {
+        setTrying(at - first + 1);
+        await new Promise((resume) => setTimeout(resume));
+        if (search.current !== mine) return;
+        shown = performance.now();
+      }
       const made = def.make(values, mkRng(at));
       if (!made) continue;
       setBuilt({ ...made, from: `Seed ${at}`, report: def.report(made.puzzle, made.rules) });
       setSeed(at);
-      return setFailed(false);
+      return setTrying(null);
     }
-    setBuilt(null);
+    setTrying(null);
     setFailed(true);
   };
   const load = (n: number) => {
@@ -116,7 +137,7 @@ export function Sandbox<P, B, M>({ def }: { def: SandboxDef<P, B, M> }) {
           <h1 className="font-title text-xl font-semibold">{game.name} sandbox</h1>
         </header>
 
-        <section aria-label="Presets" className="flex flex-wrap gap-2">
+        <section aria-label="Presets" inert={busy} className="flex flex-wrap gap-2">
           {def.presets.map((preset) => {
             const active = Object.entries(preset.values).every(([key, value]) => values[key] === value);
             return (
@@ -137,7 +158,7 @@ export function Sandbox<P, B, M>({ def }: { def: SandboxDef<P, B, M> }) {
           })}
         </section>
 
-        <section aria-label="Params" className="flex flex-col gap-3">
+        <section aria-label="Params" inert={busy} className="flex flex-col gap-3">
           {def.params.map(({ key, label, min, max, step = 1, toggle, show }) =>
             toggle ? (
               <label key={key} className="flex min-h-11 items-center justify-between gap-3 font-semibold">
@@ -174,16 +195,17 @@ export function Sandbox<P, B, M>({ def }: { def: SandboxDef<P, B, M> }) {
             Seed
             <input
               type="number"
+              disabled={busy}
               value={seed}
               onChange={(event) => setSeed(Math.max(0, Math.floor(Number(event.target.value) || 0)))}
               className="play-focus min-h-11 w-full rounded-xl bg-dusk px-3 tabular-nums"
             />
           </label>
-          <button type="button" aria-label="New seed" title="New seed" className="play-icon-button" onClick={() => generate(newSeed())}>
+          <button type="button" aria-label="New seed" title="New seed" disabled={busy} className="play-icon-button" onClick={() => generate(newSeed())}>
             <Dices className="size-6" aria-hidden />
           </button>
-          <button type="button" className="play-button" onClick={() => generate(seed)}>
-            Generate
+          <button type="button" className="play-button" onClick={() => (busy ? stop() : generate(seed))}>
+            {busy ? "Stop" : "Generate"}
           </button>
         </div>
 
@@ -192,6 +214,7 @@ export function Sandbox<P, B, M>({ def }: { def: SandboxDef<P, B, M> }) {
             Or load a level
             <select
               value=""
+              disabled={busy}
               onChange={(event) => load(Number(event.target.value))}
               className="play-focus min-h-11 rounded-xl bg-dusk px-3"
             >
@@ -208,7 +231,8 @@ export function Sandbox<P, B, M>({ def }: { def: SandboxDef<P, B, M> }) {
         )}
 
         <section aria-live="polite" className="pb-6">
-          {failed && <p className="text-dawn">Nothing found with these params. Change them or try another seed.</p>}
+          {busy && <p className="tabular-nums text-haze">Trying seed {trying} of {TRIES}.</p>}
+          {failed && <p className="text-dawn">Nothing found in {TRIES} seeds. Try another tier, board, or seed.</p>}
           {built && (
             <div className="flex flex-col gap-3">
               <h2 className="font-title text-lg font-semibold">{built.from}</h2>

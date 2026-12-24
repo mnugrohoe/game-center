@@ -33,7 +33,9 @@ read. Not every dot or sign is drawn, so a missing one means nothing. X is alway
 
 Choosing a tier picks the share of given digits from the level recipes and keeps only a puzzle of that tier; the digits
 slider then has no effect. The same settings and seed give the same puzzle, until the generator changes: a level must
-store its puzzle, not only its seed. Out of reach, at any seed or nearly so: 4×4 above Easy, and often Super hard on 6×6.
+store its puzzle, not only its seed. 4×4 boards are only ever Easy (Anti-king 4×4 makes nothing at all), and 6×6 is
+rarely Super hard. Other combinations were not found in 200 seeds either, such as Anti-knight and Diagonal killer at
+6×6 Normal; the sandbox then says so.
 
 ## Killer helper
 
