@@ -40,7 +40,7 @@ How games play is decided in [DESIGN.md](DESIGN.md). A game joins the engine wit
 - `src/lib/sandbox.ts`: params, presets (the tiers), the generator that builds the levels, and the bot report, pure and
   tested. `src/sandbox.tsx` hands them to the shared `Sandbox` screen (`@game-center/ui/sandbox`), at `/sandbox/<id>`.
 
-Orbit, Trio, Tower, Kings, and Shikaku have joined. Trail keeps its own screen until its turn. To add a chapter: add a plan in `levels.build.test.ts`, run it with `BUILD_LEVELS=1`,
+All six games have joined. To add a chapter: add a plan in `levels.build.test.ts`, run it with `BUILD_LEVELS=1`,
 then add the hash of the new chapter to `levels.test.ts`.
 
 Only the player screens may import `@game-center/ui/game`; `pnpm check` fails otherwise,

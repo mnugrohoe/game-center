@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.6.0 · 2026-12-24
+
 ### Added
 - Trail on the shared engine: a first chapter of 20 levels that need no guessing, a new board to drag or tap a line on,
   a guide, and a map among hills.
