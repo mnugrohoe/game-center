@@ -66,6 +66,10 @@ const messages = {
     lostRules: "No guesses left",
     triesLeft: "Guesses left",
     showAnswer: "Show the answer",
+    showBoard: "Show board",
+    boardBefore: "Before",
+    boardFinal: "Final board",
+    backToResult: "Back",
     lostText: "The puzzle stays the same.",
     tools: {
       hint: { name: "Hint", text: "Makes one correct move." },

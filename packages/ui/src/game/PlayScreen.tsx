@@ -76,6 +76,9 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
   const [wrong, setWrong] = useState(NOTHING);
   const [hintMove, setHintMove] = useState<M | null>(null);
   const [because, setBecause] = useState(NOTHING);
+  /** After a win: the board looked at in place of the result, and whether the result was left for it once. */
+  const [look, setLook] = useState<"final" | "before" | null>(null);
+  const [looked, setLooked] = useState(false);
 
   const clearMarks = useCallback(() => {
     setMessage("");
@@ -91,7 +94,11 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
   );
   const step = (type: "undo" | "redo" | "restart") => {
     clearMarks();
-    if (type === "restart") setWrong(NOTHING);
+    if (type === "restart") {
+      setWrong(NOTHING);
+      setLook(null);
+      setLooked(false);
+    }
     act({ type });
   };
   const show = (dialog: Open) => {
@@ -117,6 +124,14 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
   // In free play a tool is never bought and never confirmed.
   const wallet = walletOf(save);
   const { phase } = session;
+  const lookAt = () => {
+    setLook("final");
+    setLooked(true);
+  };
+  // A move that ends for good, such as a submitted guess, leaves nothing to compare with.
+  const before = session.past.at(-1);
+  const looking = phase === "won" ? look : null;
+  const shown = looking === "before" && before !== undefined ? before : board;
   const remaining = remainingAt(session, level, now);
   const last = level.n === game.levels.length;
   // The next level that still pays out a tool (only its first win does), and how far the way from the last such level has come.
@@ -216,17 +231,17 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
           </div>
         </dl>
 
-        <div data-idle={idle ? game.id : undefined} className={cn(phase === "paused" && "invisible")}>
+        <div data-idle={idle ? game.id : undefined} inert={looking !== null} className={cn(phase === "paused" && "invisible")}>
           <game.Board
             puzzle={level.puzzle}
-            board={board}
+            board={shown}
             rules={rules}
             onMove={onMove}
             wrong={marked}
             hinted={hintMove && game.rules.placeOf(hintMove)}
             hintMove={hintMove}
             because={because}
-            won={phase === "won"}
+            won={phase === "won" && looking !== "before"}
             history={{
               undo: () => step("undo"),
               redo: () => step("redo"),
@@ -241,7 +256,27 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
         </p>
       </m.main>
 
-      <footer className={cn("mx-auto w-full max-w-md", game.ownPad ? "px-3 pb-2" : "px-4 pb-6")}>
+      {looking && (
+        // One row, as low as the tool bar it stands in for, so that a tall board still fits.
+        <footer className="mx-auto flex w-full max-w-md gap-2 px-3 pb-2">
+          {before !== undefined &&
+            (["before", "final"] as const).map((which) => (
+              <button
+                key={which}
+                type="button"
+                aria-pressed={looking === which}
+                onClick={() => setLook(which)}
+                className={cn("play-focus min-h-11 flex-1 rounded-xl px-2 text-sm font-semibold", looking === which ? "bg-sunlight text-night" : "bg-dusk")}
+              >
+                {which === "before" ? text.boardBefore : text.boardFinal}
+              </button>
+            ))}
+          <button type="button" className="play-button min-h-11 flex-1" onClick={() => setLook(null)}>
+            {text.backToResult}
+          </button>
+        </footer>
+      )}
+      <footer hidden={looking !== null} className={cn("mx-auto w-full max-w-md", game.ownPad ? "px-3 pb-2" : "px-4 pb-6")}>
         <div className={cn("mb-3 flex justify-center gap-4", game.ownPad && "hidden")}>
           <IconButton label={text.undo} onClick={() => step("undo")} disabled={session.past.length === 0}>
             <Undo2 className="size-5" aria-hidden />
@@ -333,9 +368,11 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
             {text.map}
           </Link>
         </Modal>
-      ) : phase === "won" && free ? (
+      ) : phase === "won" && free && !looking ? (
         <WinScreen
           key="free-won"
+          seen={looked}
+          onLook={lookAt}
           game={game.id}
           title={text.won}
           sign={free.title}
@@ -363,9 +400,11 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
             {text.time} {formatTime(session.elapsedMs)} · {text.mistakes} {session.mistakes}
           </p>
         </WinScreen>
-      ) : phase === "won" && reward ? (
+      ) : phase === "won" && reward && !looking ? (
         <WinScreen
           key="won"
+          seen={looked}
+          onLook={lookAt}
           game={game.id}
           title={text.won}
           footer={<StreakTrack count={streak} />}

@@ -262,6 +262,14 @@ Rules for pieces:
   its place in the game, so what a player has opened stays open. Stars and best times already earned stay too, though
   they were won on the older puzzle. A try left unfinished on the old puzzle starts over.
 
+### After a win
+
+Under the two buttons of the win screen, a small underlined **Show board** link leaves the result for the board, which
+cannot be changed. Where the last move can be taken back, two buttons compare **Before** (the last move) with **Final
+board**; after Auto-solve, "before" is the player's own board. A submitted guess or a found trio is final, so only the
+final board shows. **Back** returns to the result without playing the
+celebration again.
+
 ### Grades
 
 Every level has a grade, shown before it is opened. It comes from the bot's effort, with three fixed numbers per game

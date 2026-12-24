@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The win screen has a small Show board link: the final board, and the board before the last move.
 - Levels are no longer frozen once released; ids keep their place, so opened levels stay open, and an unfinished try on
   a changed puzzle starts over.
 - Every sandbox can ask for a tier, Easy to Super hard, shows the tier of what it made, counts the seeds it tries, and

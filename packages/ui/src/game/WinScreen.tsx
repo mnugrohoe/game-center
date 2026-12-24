@@ -9,6 +9,7 @@ import emptyStar from "../art/star-empty.webp";
 import type { ArtImage, Flight } from "../types";
 import { cn } from "../cn";
 import { flightOf } from "./flight";
+import { text } from "./i18n";
 
 /** How many pieces fly, by stars: a win with Auto-solve gets one star and stays small. */
 const PIECES = [0, 10, 18, 30];
@@ -41,8 +42,12 @@ function Count({ to, done }: { to: number; done: boolean }) {
  * Behind it rays and the game's own pieces. It plays once; a tap ends it, and the buttons work from the start.
  */
 export function WinScreen({
-  title, sign, praise, stars, score, scoreLabel, pieces = [], flight = "burst", game, close, actions, footer, children,
+  title, sign, praise, stars, score, scoreLabel, pieces = [], flight = "burst", game, close, actions, footer, children, seen, onLook,
 }: {
+  /** Shown again after a look at the board: everything is already in its place. */
+  seen?: boolean;
+  /** Leaves this screen for a look at the board. */
+  onLook: () => void;
   title: string;
   /** What the sign on top of the panel says. */
   sign: string;
@@ -63,7 +68,7 @@ export function WinScreen({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const [skipped, setSkipped] = useState(false);
+  const [skipped, setSkipped] = useState(seen === true);
   // Tapped, or less motion wished for: everything is already in its place.
   const still = useReducedMotion();
   const rest = skipped || still === true;
@@ -141,6 +146,9 @@ export function WinScreen({
               )}
               {children}
               <div className="mt-2 grid w-full grid-cols-2 gap-3">{actions}</div>
+              <button type="button" onClick={onLook} className="play-focus -mb-2 rounded-full px-4 py-2 text-xs underline underline-offset-4">
+                {text.showBoard}
+              </button>
         </Panel>
         {footer && <div className="relative mt-3 flex w-full justify-center">{footer}</div>}
       </div>
