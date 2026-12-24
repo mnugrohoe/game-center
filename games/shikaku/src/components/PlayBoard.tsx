@@ -4,7 +4,7 @@ import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { cn } from "@game-center/ui/cn";
-import { localize, type BoardProps } from "@game-center/ui/game";
+import { localize, type BoardProps, beat } from "@game-center/ui/game";
 import { boxKey, covers, overlaps, type Box, type ShikakuLevelPuzzle } from "../lib/reason";
 import { faultOf, type ShikakuMove } from "../lib/rules";
 
@@ -159,6 +159,7 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hintMove, because, won
               <span
                 className={cn(
                   "block size-full rounded-lg shadow-block",
+                  !fault && !marked && "idle-piece",
                   selection && overlaps(box, selection) && "opacity-40",
                   // The delay gives time to correct it before the board says so.
                   fault && "animate-shake bg-red-700! transition-colors delay-500",
@@ -168,6 +169,7 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hintMove, because, won
                 style={{
                   backgroundColor: COLORS[(box.x * 3 + box.y * 5) % COLORS.length],
                   animationDelay: won ? `${box.y * 60}ms` : fault ? "500ms" : undefined,
+                  ...beat(box.x + box.y),
                 }}
               />
             </m.span>
@@ -209,7 +211,9 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hintMove, because, won
                     bad && "transition-colors delay-500",
                   )}
                 >
-                  {clue?.area}
+                  <span className={cn(clue && "idle-piece block")} style={beat(x + y)}>
+                    {clue?.area}
+                  </span>
                 </span>
               </button>
             );

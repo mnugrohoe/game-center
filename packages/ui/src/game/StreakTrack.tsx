@@ -26,13 +26,14 @@ export function StreakTrack({ count }: { count: number }) {
   return (
     <div className="w-full max-w-88 rounded-2xl bg-night px-2 py-2 text-mist">
       <p className="font-title font-semibold">{text.streak(count)}</p>
-      <ol className="mt-1.5 grid grid-cols-5">
+      <ol className="isolate mt-1.5 grid grid-cols-5">
         {STREAK.map((gift, i) => {
           const Icon = TOOL_ICONS.find(([tool]) => tool === gift.tool)?.[1];
           const name = gift.tool ? text.tools[gift.tool].name : gift.gems ? text.gems(gift.gems) : text.noGift;
           const got = i < done;
           return (
-            <li key={i} title={text.streakStep(i + 1, name, got)} className="relative flex flex-col items-center">
+            // Each step lies on the one after it, so the links run in under the number before them.
+            <li key={i} title={text.streakStep(i + 1, name, got)} className="relative flex flex-col items-center" style={{ zIndex: STREAK.length - i }}>
               {i > 0 && <Chain lit={got} />}
               <span
                 aria-hidden

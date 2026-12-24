@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@game-center/ui/cn";
-import { localize, type BoardProps } from "@game-center/ui/game";
+import { localize, type BoardProps, beat } from "@game-center/ui/game";
 import { keyOf, type TrioPuzzle, type Triple } from "../lib/reason";
 import type { TrioBoard, TrioMove } from "../lib/rules";
 import type { CardType } from "../lib/types";
@@ -76,10 +76,10 @@ export function PlayBoard({ puzzle, board, rules, onMove, wrong, hinted, won }: 
               aria-label={[text.card(card), useless && text.useless, isHinted && text.hinted].filter(Boolean).join(", ")}
               onClick={() => onMove({ tap: place })}
               className={cn(
-                "group play-focus touch-manipulation rounded-2xl",
+                "idle-piece group play-focus touch-manipulation rounded-2xl",
                 (won || result === "found") && "animate-hop",
               )}
-              style={won ? { animationDelay: `${(Math.floor(place / 3) + (place % 3)) * 40}ms` } : undefined}
+              style={won ? { animationDelay: `${(Math.floor(place / 3) + (place % 3)) * 40}ms` } : beat(place)}
             >
               <span
                 className={cn(

@@ -3,7 +3,7 @@
 import { useRef, useState, type PointerEvent } from "react";
 import { Crown, X } from "lucide-react";
 import { cn } from "@game-center/ui/cn";
-import { localize, type BoardProps } from "@game-center/ui/game";
+import { localize, type BoardProps, beat } from "@game-center/ui/game";
 import { getRegionBorders } from "@game-center/puzzle-core/grid";
 import { attacks, kingsOn, type Cell, type KingsLevelPuzzle, type Mark, type Marks } from "../lib/reason";
 import { conflictsOf, placeKey, type KingsMove } from "../lib/rules";
@@ -137,7 +137,7 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hintMove, because, won
                 aria-label={label.filter(Boolean).join(", ")}
                 onClick={(event) => !isDrag(event.detail) && onMove({ cells: [cell], mark: ((mark + 1) % 3) as Mark })}
                 className={cn(
-                  "play-focus relative aspect-square border-night/15 bg-clip-padding p-0.5 focus-visible:z-10",
+                  "idle-piece play-focus relative aspect-square border-night/15 bg-clip-padding p-0.5 focus-visible:z-10",
                   edge.top ? "border-t-2 border-t-night" : "border-t-0",
                   edge.left ? "border-l-2 border-l-night" : "border-l-0",
                   edge.bottom ? "border-b-2 border-b-night" : "border-b",
@@ -147,7 +147,7 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hintMove, because, won
                   edge.bottom && edge.left && "rounded-bl-xl",
                   edge.bottom && edge.right && "rounded-br-xl",
                 )}
-                style={{ backgroundColor: REGION_COLORS[regions[r][c]] }}
+                style={{ backgroundColor: REGION_COLORS[regions[r][c]], ...beat(regions[r][c] * 3) }}
               >
                 <span
                   className={cn(

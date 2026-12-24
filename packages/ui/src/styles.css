@@ -313,3 +313,41 @@ input[type="number"] { -moz-appearance: textfield; }
     @apply border-gold-200 text-gold-200;
   }
 }
+
+/*
+ * Idle: each game's pieces stir in their own way, one after the other (--beat), then rest. A board gets data-idle
+ * after a while without a touch; the covers on the home page always have it.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-idle] .idle-piece { animation: var(--idle) 3.6s ease-in-out calc(var(--beat, 0) * 90ms) infinite; }
+  [data-idle="orbit"]   { --idle: idle-orbit; }
+  [data-idle="kings"]   { --idle: idle-kings; }
+  [data-idle="trio"]    { --idle: idle-trio; }
+  [data-idle="tower"]   { --idle: idle-tower; }
+  [data-idle="shikaku"] { --idle: idle-shikaku; }
+  [data-idle="trail"]   { --idle: idle-shikaku; }
+}
+@keyframes idle-orbit {
+  0%, 45%, 100% { transform: none; }
+  14% { transform: rotate(40deg) scale(1.18); }
+  30% { transform: rotate(-12deg); }
+}
+@keyframes idle-kings {
+  0%, 40%, 100% { filter: none; transform: none; }
+  16% { filter: brightness(1.25); transform: translateY(-3px); }
+}
+@keyframes idle-trio {
+  0%, 40%, 100% { transform: none; }
+  10% { transform: translateY(-5px) rotate(-6deg); }
+  22% { transform: rotate(4deg); }
+}
+@keyframes idle-tower {
+  0%, 35%, 100% { transform: none; }
+  12% { transform: translateY(-10px); }
+  23% { transform: scale(1.12, 0.86); }
+  29% { transform: translateY(-3px); }
+}
+@keyframes idle-shikaku {
+  0%, 40%, 100% { transform: none; }
+  18% { transform: scale(1.1); }
+}

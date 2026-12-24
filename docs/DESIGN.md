@@ -22,8 +22,8 @@ the names, and the words are ours.
 
 **A shelf of toy games.** A violet night holds the games; each game brings its own place, and a win is a party. Decided with
 the owner on 2026-12-24, after the hubs of Steam and of old social games.
-Dials (antislop): ENERGY 3, RHYTHM 2, MOTION 2 while playing and 4 on a win. Calm while thinking: nothing blinks,
-loops, or hurries the player.
+Dials (antislop): ENERGY 3, RHYTHM 2, MOTION 2 while playing and 4 on a win. Calm while thinking: nothing blinks or
+hurries the player, and the only loop is the idle one (below), which a touch ends.
 
 | Choice | Reason |
 |---|---|
@@ -110,6 +110,7 @@ Sentence case everywhere, no wide letter spacing. Numbers that change use `tabul
 | win: rays turn once | `rays` | 2400 ms, three stars only |
 | win: each star | spring (Motion) | from 0.6 s, 0.15 s apart |
 | a level opens | spring (Motion) | the board slides in from the right |
+| idle | `idle-<game>` | 3.6 s waves, after 5 s without a touch; the first tap stops it. Home covers always |
 | win: the praise | `ribbon` | 300 ms, at 900 ms |
 | win: the score counts up | | 900 ms, from 600 ms |
 
@@ -145,6 +146,13 @@ A lost try uses the same frame: the balance on top; what ran out; Play on with i
 the missing gems, when they are not enough); Retry under it, with a note when that ends the win streak; the close
 button to the map. It is seen at once and takes taps and keys after 500 ms, so a tap meant for the board spends nothing. The win streak track sits under the panel, on wins and losses. It is a chain: a numbered step, linked to the next, lit as far as the streak has come, with its gift hanging under it. Nothing flies on a loss, and nothing
 claims the player was close.
+
+### Idle
+
+A game is also known by how it rests. When nothing is touched for 5 s, its pieces stir, one after the other: Orbit's
+suns and moons turn, the Kings realms light up in turn, the Trio cards riffle, the Tower's choice of pegs bounces, and
+the Shikaku numbers and blocks breathe. Each wave is short, with a rest after it. It never runs on a paused or finished
+board, and not at all with reduced motion.
 
 ## Home and themes
 

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Equal, Moon, Sun, X } from "lucide-react";
 import { cn } from "@game-center/ui/cn";
-import { localize, type BoardProps } from "@game-center/ui/game";
+import { localize, type BoardProps, beat } from "@game-center/ui/game";
 import { cellKey } from "@game-center/puzzle-core/cell";
 import type { Grid, OrbitLevelPuzzle } from "../lib/reason";
 import { placeKey, type OrbitMove } from "../lib/rules";
@@ -102,11 +102,13 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hinted, because, won }
                   )}
                 >
                   {value !== 0 && (
-                    <Icon
-                      key={value}
-                      aria-hidden
-                      className={cn("size-3/5 fill-current", !given && "animate-pop", value === 1 ? "text-sunlight" : "text-moonlight")}
-                    />
+                    <span className="idle-piece flex size-full items-center justify-center" style={beat(r + c)}>
+                      <Icon
+                        key={value}
+                        aria-hidden
+                        className={cn("size-3/5 fill-current", !given && "animate-pop", value === 1 ? "text-sunlight" : "text-moonlight")}
+                      />
+                    </span>
                   )}
                 </span>
               </button>

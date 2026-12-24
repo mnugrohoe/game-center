@@ -2,7 +2,7 @@
 
 import { Diamond, Minus, Plus, Star, Triangle, type LucideIcon } from "lucide-react";
 import { cn } from "@game-center/ui/cn";
-import { localize, type BoardProps } from "@game-center/ui/game";
+import { localize, type BoardProps, beat } from "@game-center/ui/game";
 import type { TowerLevelPuzzle } from "../lib/reason";
 import type { TowerBoard, TowerMove } from "../lib/rules";
 import { validateTowerGuess } from "../lib/validation";
@@ -144,7 +144,8 @@ export function PlayBoard({ puzzle, board, onMove, wrong, won }: BoardProps<Towe
             aria-label={name}
             aria-disabled={empty < 0}
             onClick={() => empty >= 0 && onMove({ slot: empty, color })}
-            className="play-focus max-w-11 flex-1 touch-manipulation rounded-full transition active:scale-90 aria-disabled:opacity-50"
+            className="idle-piece play-focus max-w-11 flex-1 touch-manipulation rounded-full transition active:scale-90 aria-disabled:opacity-50"
+            style={beat(color * 2)}
           >
             <Peg color={color} className="aspect-square w-full" />
           </button>

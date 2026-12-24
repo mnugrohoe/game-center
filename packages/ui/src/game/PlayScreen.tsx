@@ -13,6 +13,7 @@ import { formatTime } from "../components/ui/tokens";
 import type { PlayableGame } from "./definition";
 import { Balance } from "./Balance";
 import { HowTo } from "./HowTo";
+import { useIdle } from "./idle";
 import { LoseScreen } from "./LoseScreen";
 import { localize, text } from "./i18n";
 import { Modal } from "./Modal";
@@ -105,6 +106,9 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
     if (wrong.size === 0) return NOTHING;
     return new Set(game.rules.wrongPlaces(level.puzzle, board).filter((place) => wrong.has(place)));
   }, [game, level, board, wrong]);
+
+  // The pieces stir only while the player is looking at an open board.
+  const idle = useIdle((session.phase === "ready" || session.phase === "playing") && !open);
 
   if (!save) return null;
   // In free play a tool is never bought and never confirmed.
@@ -205,7 +209,7 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
           </div>
         </dl>
 
-        <div className={cn(phase === "paused" && "invisible")}>
+        <div data-idle={idle ? game.id : undefined} className={cn(phase === "paused" && "invisible")}>
           <game.Board
             puzzle={level.puzzle}
             board={board}

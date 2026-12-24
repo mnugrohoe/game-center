@@ -5,7 +5,7 @@ import * as m from "motion/react-m";
 import { Star } from "lucide-react";
 import { isOpen, isWon, resultOf, walletOf, type SaveData } from "@game-center/puzzle-core/game";
 import { Ornament } from "@game-center/ui/components/ui/Ornament";
-import { localize, SaveWarning, text as shared, useSave , Balance } from "@game-center/ui/game";
+import { localize, SaveWarning, text as shared, useSave , Balance , beat } from "@game-center/ui/game";
 import { games, type HubGame } from "@/lib/games";
 import { SecretTitle } from "./SecretTitle";
 
@@ -48,9 +48,14 @@ function StarCount({ count }: { count: number }) {
   );
 }
 
-function Cover({ game: { meta, art }, className }: { game: HubGame; className: string }) {
-  // eslint-disable-next-line @next/next/no-img-element -- a small WebP file that needs no resizing
-  return <img src={art.cover.src} width={art.cover.width} height={art.cover.height} alt="" data-cover={meta.id} className={`relative ${className}`} />;
+/** The game's cover, stirring as its pieces do on an idle board. Its card carries data-idle. */
+function Cover({ game: { meta, art }, className, lean = "", place = 0 }: { game: HubGame; className: string; lean?: string; place?: number }) {
+  return (
+    <span className={`idle-piece relative block ${className}`} style={beat(place * 7)}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- a small WebP file that needs no resizing */}
+      <img src={art.cover.src} width={art.cover.width} height={art.cover.height} alt="" data-cover={meta.id} className={`h-auto w-full ${lean}`} />
+    </span>
+  );
 }
 
 function Featured({ game, save }: { game: HubGame; save: SaveData | null }) {
@@ -61,6 +66,7 @@ function Featured({ game, save }: { game: HubGame; save: SaveData | null }) {
     <section
       aria-labelledby="featured"
       data-game={meta.id}
+      data-idle={meta.id}
       className="relative mb-6 flex min-h-48 items-center gap-3 overflow-hidden rounded-3xl bg-linear-to-br from-theme-sky to-theme-deep p-4 shadow-press-dark"
     >
       <Ornament game={meta.id} />
@@ -98,7 +104,7 @@ function Card({ game, save, place }: { game: HubGame; save: SaveData | null; pla
       <div className="relative flex h-32 items-center justify-center overflow-hidden">
         <Ornament game={meta.id} />
         {/* The cover leans when the card is pointed at or pressed. */}
-        <Cover game={game} className="size-28 transition-transform group-hover:scale-110 group-hover:-rotate-6 group-active:scale-110 group-active:-rotate-6" />
+        <Cover game={game} place={place + 1} className="size-28" lean="transition-transform group-hover:scale-110 group-hover:-rotate-6 group-active:scale-110 group-active:-rotate-6" />
       </div>
       <div className="flex flex-1 flex-col bg-night/45 px-3 py-2 text-xs">
         <h3 className="font-title text-xl font-semibold">{meta.name}</h3>
@@ -117,6 +123,7 @@ function Card({ game, save, place }: { game: HubGame; save: SaveData | null; pla
   return (
     <m.li
       data-game={meta.id}
+      data-idle={meta.id}
       className={levels ? undefined : "col-span-full"}
       // Cards are dealt one after another. Only movement, so they are never hidden without it.
       initial={{ y: 24, scale: 0.92 }}

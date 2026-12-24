@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Each game's pieces stir in their own way when left alone, also on the home page covers.
 - Gems, a second and rare currency, from bosses, perfect chapters, and the win streak.
 - Play on after a loss for 3 gems, on a new lost screen.
 - A win streak with a gift for each new level won in a row.
