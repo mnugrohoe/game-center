@@ -75,6 +75,19 @@ These numbers come from the frozen `src/lib/levels.json`; the times are estimate
 without guessing, then those not needed are taken away. Of 100 levels of the old generator, 96 had more than one solution,
 so only its way of making the line is kept.
 
+## Chapters 2 to 6
+
+| Chapter | Levels | Boards | Estimated time of a level | Boss |
+|---|---|---|---|---|
+| 2. Winding Way | 12 | 5×5 to 6×6 | 35 to 135 s | 135 s, limit 240 s |
+| 3. Hill Path | 18 | 5×5 to 7×7 | 40 to 150 s | 150 s, limit 270 s |
+| 4. Deep Woods | 10 | 6×6 to 8×8 | 60 to 200 s | 200 s, limit 350 s |
+| 5. High Pass | 24 | 5×5 to 8×8 | 75 to 270 s | 270 s, limit 480 s |
+| 6. Summit | 16 | 6×6 to 8×8 | 60 to 275 s | 270 s, limit 480 s |
+
+100 levels in all. Every chapter has one bonus before its last stretch and ends with its boss. The plans are in
+`src/lib/levels.build.test.ts`; the times are estimates of the bot, not of players.
+
 ## The board answers
 
 | The player | The board |

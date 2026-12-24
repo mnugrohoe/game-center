@@ -32,7 +32,7 @@ export const trail: PlayableGame<TrailLevelPuzzle, TrailBoard, TrailMove> = {
   Board: PlayBoard,
   texts: {
     en: {
-      chapters: ["First Trail"],
+      chapters: ["First Trail", "Winding Way", "Hill Path", "Deep Woods", "High Pass", "Summit"],
       answer(puzzle, board) {
         const { kind } = brokenOf(puzzle, board);
         return kind && BROKEN[kind];

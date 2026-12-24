@@ -64,8 +64,15 @@ function isRight(puzzle: TrailLevelPuzzle, board: TrailBoard): boolean {
 
 describe("Trail levels", () => {
   it("never change once released", () => {
-    // One hash per released chapter. Add a line for a new chapter; never edit an old one.
-    const released = ["66fe484cb8d0bc44"];
+    // One hash per chapter. Once a chapter is on master its line never changes.
+    const released = [
+      "66fe484cb8d0bc44",
+      "e248ba8b46be1a52",
+      "f4a97831878806e4",
+      "3589c630fe0c3008",
+      "65b5ef979f652678",
+      "564e6618fc02219b",
+    ];
     const hashes = released.map((_, i) =>
       createHash("sha256").update(JSON.stringify(data[i])).digest("hex").slice(0, 16),
     );

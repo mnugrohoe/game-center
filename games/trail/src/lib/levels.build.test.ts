@@ -7,6 +7,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
+import { planChapter } from "@game-center/puzzle-core/game/plan";
 import { mkRng } from "@game-center/puzzle-core";
 import { makeBoard, type Mode } from "./boards";
 import type { StoredLevel } from "./levels";
@@ -26,6 +27,8 @@ interface Wish {
 
 const wish = (size: number, mode: Mode, hardest: Wish["hardest"], at: number, kind?: Wish["kind"]): Wish => ({ size, mode, hardest, at, kind });
 
+const stage = (size: number, mode: Mode, hardest: Wish["hardest"]) => ({ size, mode, hardest });
+
 /** One plan per chapter, of any length. Levels are chosen by the thinking they need, not only by how large they are. */
 const PLANS: Wish[][] = [
   [
@@ -42,6 +45,12 @@ const PLANS: Wish[][] = [
     wish(7, "both", "order", 0.5), wish(7, "both", "order", 0.7), wish(8, "both", "order", 0.3), wish(8, "both", "order", 0.5),
     wish(8, "both", "order", 0.7, "boss"),
   ],
+  // From chapter 2 on: `planChapter(stages, bonus, boss)`.
+  planChapter([[stage(5, "walls", "loop"), 3], [stage(6, "walls", "loop"), 4], [stage(5, "numbers", "order"), 3]], stage(5, "walls", "two"), stage(6, "numbers", "order")),
+  planChapter([[stage(6, "numbers", "order"), 6], [stage(7, "walls", "loop"), 5], [stage(6, "both", "order"), 5]], stage(5, "walls", "loop"), stage(7, "both", "order")),
+  planChapter([[stage(6, "numbers", "order"), 4], [stage(7, "both", "order"), 4]], stage(6, "walls", "loop"), stage(8, "both", "order")),
+  planChapter([[stage(7, "both", "order"), 6], [stage(8, "walls", "loop"), 5], [stage(7, "numbers", "order"), 5], [stage(8, "both", "order"), 6]], stage(5, "numbers", "order"), stage(8, "numbers", "order")),
+  planChapter([[stage(8, "both", "order"), 5], [stage(7, "numbers", "order"), 4], [stage(8, "numbers", "order"), 5]], stage(6, "walls", "loop"), stage(8, "numbers", "order")),
 ];
 const POOL = 600;
 /** The boss gives this many times the estimated solving time. */
