@@ -190,26 +190,27 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
 
       {/* A new level slides in; this screen is new for every level. */}
       <m.main
-        className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-4 p-4"
+        className={cn("mx-auto flex w-full max-w-md flex-1 flex-col justify-center", game.ownPad ? "gap-2 px-3 py-1" : "gap-4 p-4")}
         initial={{ x: 64, opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
         transition={{ type: "spring", stiffness: 260, damping: 26 }}
       >
         <dl className="flex justify-between text-sm text-haze">
-          <div>
+          <div className={cn(game.ownPad && "flex items-baseline gap-2")}>
             <dt>{remaining === null ? text.time : text.timeLeft}</dt>
             <dd
               className={cn(
-                "text-2xl font-bold tabular-nums text-mist",
+                "font-bold tabular-nums text-mist",
+                game.ownPad ? "text-lg" : "text-2xl",
                 remaining !== null && remaining < 30_000 && phase === "playing" && "text-dawn",
               )}
             >
               {formatTime(remaining === null ? elapsedAt(session, now) : Math.ceil(remaining / 1000) * 1000)}
             </dd>
           </div>
-          <div className="text-right">
+          <div className={cn("text-right", game.ownPad && "flex items-baseline gap-2")}>
             <dt>{game.triesLeft ? text.triesLeft : text.mistakes}</dt>
-            <dd className="text-2xl font-bold tabular-nums text-mist">
+            <dd className={cn("font-bold tabular-nums text-mist", game.ownPad ? "text-lg" : "text-2xl")}>
               {game.triesLeft?.(level.puzzle, board, rules) ?? session.mistakes}
             </dd>
           </div>
@@ -226,16 +227,24 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
             hintMove={hintMove}
             because={because}
             won={phase === "won"}
+            history={{
+              undo: () => step("undo"),
+              redo: () => step("redo"),
+              restart: () => step("restart"),
+              canUndo: session.past.length > 0,
+              canRedo: session.future.length > 0,
+              canRestart: phase !== "ready",
+            }}
           />
         </div>
 
-        <p role="status" className="min-h-12 text-center text-haze">
+        <p role="status" className={cn("text-center text-haze", game.ownPad ? "min-h-10 text-sm" : "min-h-12")}>
           {message || texts.answer?.(level.puzzle, board) || (phase === "ready" && `${texts.goal?.(level.rules) ?? ""} ${goal}`)}
         </p>
       </m.main>
 
-      <footer className="mx-auto w-full max-w-md px-4 pb-6">
-        <div className="mb-3 flex justify-center gap-4">
+      <footer className={cn("mx-auto w-full max-w-md", game.ownPad ? "px-3 pb-2" : "px-4 pb-6")}>
+        <div className={cn("mb-3 flex justify-center gap-4", game.ownPad && "hidden")}>
           <IconButton label={text.undo} onClick={() => step("undo")} disabled={session.past.length === 0}>
             <Undo2 className="size-5" aria-hidden />
           </IconButton>
@@ -254,9 +263,12 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
               onClick={() => pressTool(tool)}
               disabled={!canUse(session, level, tool)}
               aria-label={free ? toolText(tool).name : text.toolLeft(toolText(tool).name, wallet.tools[tool])}
-              className="play-focus relative flex flex-col items-center gap-1 rounded-2xl bg-dusk px-1 py-3 text-xs font-bold shadow-press-dark transition hover:brightness-110 active:translate-y-1 active:shadow-none disabled:opacity-40"
+              className={cn(
+                "play-focus relative flex flex-col items-center rounded-2xl bg-dusk px-1 text-xs font-bold shadow-press-dark transition hover:brightness-110 active:translate-y-1 active:shadow-none disabled:opacity-40",
+                game.ownPad ? "gap-0.5 py-1" : "gap-1 py-3",
+              )}
             >
-              <Icon className="size-6 text-moonlight" aria-hidden />
+              <Icon className={cn("text-moonlight", game.ownPad ? "size-5" : "size-6")} aria-hidden />
               {toolText(tool).name}
               <span
                 className={cn(

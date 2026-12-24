@@ -6,7 +6,7 @@ import { findAnswers } from "./generator";
 import { sudokuLevels } from "./levels";
 import data from "./levels.json";
 import { rateSudoku } from "./reason";
-import { answerOf, sudokuRules, type SudokuBoard } from "./rules";
+import { answerOf, sudokuRules, type Mode, type SudokuBoard } from "./rules";
 
 describe("Sudoku levels", () => {
   it("never change once released", () => {
@@ -57,26 +57,49 @@ describe("Sudoku rules", () => {
   const wrong = (answer[open] % puzzle.size) + 1;
   const start = sudokuRules.createBoard(puzzle, {}, 0);
 
-  it("never changes a given", () => {
-    expect(sudokuRules.applyMove(puzzle, start, { cell: given, digit: 0 }, {})).toBeNull();
-    expect(sudokuRules.applyMove(puzzle, start, { cell: given, note: 1 }, {})).toBeNull();
+  const put = (cells: number[], value: number, mode: Mode = "digit") => ({ cells, mode, value });
+  const second = puzzle.givens.findIndex((d, i) => d === 0 && i !== open && Math.floor(i / puzzle.size) === Math.floor(open / puzzle.size));
+
+  it("never changes a given, but lets it be colored", () => {
+    expect(sudokuRules.applyMove(puzzle, start, put([given], 0), {})).toBeNull();
+    expect(sudokuRules.applyMove(puzzle, start, put([given], 1, "corner"), {})).toBeNull();
+    expect(sudokuRules.applyMove(puzzle, start, put([given], 2, "color"), {})!.board.colors[given]).toBe(2);
   });
 
-  it("keeps notes, and a placed digit takes its note from the cells it sees, with one undo", () => {
+  it("marks several cells at once, and a mark comes off only when all of them have it", () => {
+    const one = sudokuRules.applyMove(puzzle, start, put([open], 1, "center"), {})!.board;
+    const both = sudokuRules.applyMove(puzzle, one, put([open, second], 1, "center"), {})!.board;
+    expect([both.center[open], both.center[second], both.corner[open]]).toEqual([1, 1, 0]);
+    expect(sudokuRules.applyMove(puzzle, both, put([open, second], 1, "center"), {})!.board.center).toEqual(start.center);
+  });
+
+  it("erases the digits first, then the marks, then the colors", () => {
+    let board = sudokuRules.applyMove(puzzle, start, put([second], 1, "corner"), {})!.board;
+    board = sudokuRules.applyMove(puzzle, board, put([second], 3, "color"), {})!.board;
+    board = sudokuRules.applyMove(puzzle, board, put([open], wrong), {})!.board;
+    const erase = () => (board = sudokuRules.applyMove(puzzle, board, put([open, second], 0), {})!.board);
+    erase();
+    expect([board.digits[open], board.colors[second]]).toEqual([0, 3]);
+    if (board.corner[second]) erase();
+    expect([board.corner[second], board.colors[second]]).toEqual([0, 3]);
+    erase();
+    expect(board).toEqual(start);
+  });
+
+  it("takes a placed digit's mark from the cells it sees, with one undo", () => {
     let session: Session<SudokuBoard> = startSession(sudokuRules, level);
-    const other = puzzle.givens.findIndex((d, i) => d === 0 && i !== open && Math.floor(i / puzzle.size) === Math.floor(open / puzzle.size));
-    session = reduce(sudokuRules, level, session, { type: "move", move: { cell: other, note: answer[open] }, now: 1 });
-    expect(session.board.notes[other]).toBe(1 << (answer[open] - 1));
-    session = reduce(sudokuRules, level, session, { type: "move", move: { cell: open, digit: answer[open] }, now: 2 });
-    expect(session.board.notes[other]).toBe(0);
+    session = reduce(sudokuRules, level, session, { type: "move", move: put([second], answer[open], "corner"), now: 1 });
+    expect(session.board.corner[second]).toBe(1 << (answer[open] - 1));
+    session = reduce(sudokuRules, level, session, { type: "move", move: put([open], answer[open]), now: 2 });
+    expect(session.board.corner[second]).toBe(0);
     session = reduce(sudokuRules, level, session, { type: "undo", now: 3 });
-    expect([session.board.digits[open], session.board.notes[other]]).toEqual([0, 1 << (answer[open] - 1)]);
+    expect([session.board.digits[open], session.board.corner[second]]).toEqual([0, 1 << (answer[open] - 1)]);
   });
 
   it("finds a wrong digit, and the hint takes it away first", () => {
-    const board = sudokuRules.applyMove(puzzle, start, { cell: open, digit: wrong }, {})!.board;
+    const board = sudokuRules.applyMove(puzzle, start, put([open], wrong), {})!.board;
     expect(sudokuRules.wrongPlaces(puzzle, board)).toEqual([String(open)]);
-    expect(sudokuRules.hint(puzzle, board)).toEqual({ move: { cell: open, digit: 0 }, reason: "fixWrong" });
+    expect(sudokuRules.hint(puzzle, board)).toEqual({ move: put([open], 0), reason: "fixWrong" });
   });
 
   it("is won by any full board without two equal digits in a row, column, or box", () => {

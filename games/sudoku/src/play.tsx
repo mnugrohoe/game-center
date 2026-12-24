@@ -58,6 +58,7 @@ export const sudoku: PlayableGame<SudokuLevelPuzzle, SudokuBoard, SudokuMove> = 
   // From these efforts a level is normal, hard, and super hard.
   grades: [40, 80, 130],
   Board: PlayBoard,
+  ownPad: true,
   texts: {
     en: {
       chapters: ["First Grid"],
@@ -77,7 +78,7 @@ export const sudoku: PlayableGame<SudokuLevelPuzzle, SudokuBoard, SudokuMove> = 
           pictures: [{ alt: "Two ones in one row are red.", mark: "wrong", show: <Piece rows={["1001", "0000", "0000", "0000"]} givens={["1000", "0000", "0000", "0000"]} /> }],
         },
         {
-          text: "Turn on notes to write small numbers you are still thinking about.",
+          text: "Switch to corner or center marks to note numbers you still think about.",
           pictures: [{ alt: "A cell with the small notes two and four.", show: <Piece rows={["1030", "0000", "0000", "0000"]} notes={{ 1: [2, 4] }} /> }],
         },
         {

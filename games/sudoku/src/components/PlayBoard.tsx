@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, type KeyboardEvent } from "react";
-import { Eraser, Pencil } from "lucide-react";
+import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { CopyPlus, Delete, Redo2, RotateCcw, Undo2 } from "lucide-react";
 import { cn } from "@game-center/ui/cn";
 import { beat, localize, type BoardProps } from "@game-center/ui/game";
-import { bit, digitsOf, shapeOf } from "../lib/grid";
+import { digitsOf, shapeOf } from "../lib/grid";
 import type { SudokuLevelPuzzle } from "../lib/reason";
-import { conflictsOf, placeKey, type SudokuBoard, type SudokuMove } from "../lib/rules";
+import { conflictsOf, placeKey, type Mode, type SudokuBoard, type SudokuMove } from "../lib/rules";
 
 const text = localize({
   en: {
@@ -18,16 +18,32 @@ const text = localize({
     hinted: "hint",
     because: "reason for the hint",
     pad: "Digits",
-    note: "Notes",
+    color: (n: number) => `Color ${n}`,
+    colored: (n: number) => `color ${n}`,
+    modes: { digit: "Number", corner: "Corner marks", center: "Center marks", color: "Color" },
     erase: "Erase",
+    many: "Pick several cells",
+    undo: "Undo",
+    redo: "Redo",
+    restart: "Restart",
   },
 });
+
+/** Cell colors of the player, light enough for a night digit on them. */
+const COLORS = ["", "#f7a8c4", "#ffd97a", "#c5e384", "#8fe0c2", "#9ccbff", "#c9a7ff", "#ffa78a", "#a9a3c2", "#ffffff"];
+const MODES: Mode[] = ["digit", "corner", "center", "color"];
+/** Where the n-th corner mark of a cell goes. */
+const CORNERS = [
+  "top-0 left-0.5", "top-0 right-0.5", "bottom-0 left-0.5", "bottom-0 right-0.5", "top-0 inset-x-0",
+  "bottom-0 inset-x-0", "inset-y-0 left-0.5", "inset-y-0 right-0.5", "inset-0",
+];
 
 interface GridProps {
   puzzle: SudokuLevelPuzzle;
   board: SudokuBoard;
-  selected?: number | null;
-  onSelect?: (cell: number) => void;
+  /** The picked cells, the last one last. */
+  picked?: readonly number[];
+  onPick?: (cell: number, dragging: boolean) => void;
   onKey?: (event: KeyboardEvent, cell: number) => void;
   wrong?: ReadonlySet<string>;
   hinted?: string | null;
@@ -40,17 +56,42 @@ interface GridProps {
 const NONE: ReadonlySet<string> = new Set();
 
 /** The board alone, also used by the guide. */
-export function Grid({ puzzle, board, selected = null, onSelect, onKey, wrong = NONE, hinted = null, because = NONE, won, small }: GridProps) {
+export function Grid({ puzzle, board, picked = [], onPick, onKey, wrong = NONE, hinted = null, because = NONE, won, small }: GridProps) {
   const { size, givens } = puzzle;
   const { boxRows, boxCols, peers } = shapeOf(size);
   const conflicts = conflictsOf(puzzle, board.digits).cells;
+  const selected = picked.at(-1) ?? null;
   const chosen = selected === null ? 0 : board.digits[selected];
-  const near = new Set(selected === null ? [] : peers[selected]);
+  // With several cells picked, their neighbours are not marked.
+  const near = new Set(picked.length === 1 ? peers[picked[0]] : []);
+  const dragging = useRef(false);
+  const cellAt = (event: PointerEvent): number | null => {
+    const cell = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>("[data-cell]")?.dataset.cell;
+    return cell === undefined ? null : Number(cell);
+  };
   const digitSize = small ? "text-lg" : size === 9 ? "text-2xl" : size === 6 ? "text-3xl" : "text-4xl";
 
   return (
     <div className="rounded-2xl border-2 border-dusk bg-night p-1 shadow-press-dark">
-      <div className="grid select-none overflow-hidden rounded-xl" style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}>
+      <div
+        className="grid touch-none select-none overflow-hidden rounded-xl"
+        style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}
+        onPointerDown={(event) => {
+          const cell = cellAt(event);
+          if (cell === null || !onPick) return;
+          // A finger that stays on the grid can go on to other cells.
+          (event.target as Element).releasePointerCapture?.(event.pointerId);
+          dragging.current = true;
+          onPick(cell, false);
+        }}
+        onPointerMove={(event) => {
+          const cell = dragging.current ? cellAt(event) : null;
+          if (cell !== null && cell !== selected) onPick?.(cell, true);
+        }}
+        onPointerUp={() => (dragging.current = false)}
+        onPointerCancel={() => (dragging.current = false)}
+        onPointerLeave={() => (dragging.current = false)}
+      >
         {board.digits.map((digit, i) => {
           const row = Math.floor(i / size);
           const col = i % size;
@@ -60,7 +101,8 @@ export function Grid({ puzzle, board, selected = null, onSelect, onKey, wrong = 
             text.cell(row + 1, col + 1),
             digit || text.empty,
             givens[i] > 0 && text.given,
-            board.notes[i] > 0 && text.notes(digitsOf(board.notes[i]).join(" ")),
+            board.corner[i] + board.center[i] > 0 && text.notes(digitsOf(board.corner[i] | board.center[i]).join(" ")),
+            board.colors[i] > 0 && text.colored(board.colors[i]),
             bad && text.wrong,
             hinted === key && text.hinted,
             because.has(key) && text.because,
@@ -71,16 +113,17 @@ export function Grid({ puzzle, board, selected = null, onSelect, onKey, wrong = 
               type="button"
               data-cell={i}
               aria-label={label.filter(Boolean).join(", ")}
-              aria-pressed={onSelect ? selected === i : undefined}
-              tabIndex={onSelect && (selected ?? 0) !== i ? -1 : 0}
-              onClick={() => onSelect?.(i)}
+              aria-pressed={onPick ? picked.includes(i) : undefined}
+              tabIndex={onPick && (selected ?? 0) !== i ? -1 : 0}
+              // A tap is taken on pointer down; this is for a key press, which clicks with detail 0.
+              onClick={(event) => event.detail === 0 && onPick?.(i, false)}
               onKeyDown={(event) => onKey?.(event, i)}
               className={cn(
                 "idle-piece play-focus relative flex aspect-square touch-manipulation items-center justify-center font-title font-semibold tabular-nums focus-visible:z-10",
                 // Thin lines between cells, thick ones between boxes.
                 col > 0 && (col % boxCols === 0 ? "border-l-3 border-l-night" : "border-l border-l-night/25"),
                 row > 0 && (row % boxRows === 0 ? "border-t-3 border-t-night" : "border-t border-t-night/25"),
-                selected === i
+                picked.includes(i)
                   ? "bg-sunlight text-night"
                   : bad
                     ? "bg-red-700 text-mist"
@@ -95,20 +138,24 @@ export function Grid({ puzzle, board, selected = null, onSelect, onKey, wrong = 
                 hinted === key && "outline-3 -outline-offset-3 outline-night",
                 digitSize,
               )}
-              style={beat((row + col) % 9)}
+              style={{
+                ...beat((row + col) % 9),
+                // The player's color wins; a picked cell then shows by its frame.
+                ...(board.colors[i] > 0 && { backgroundColor: COLORS[board.colors[i]], color: "var(--color-night)" }),
+                ...(board.colors[i] > 0 && picked.includes(i) && { boxShadow: "inset 0 0 0 3px var(--color-sunlight)" }),
+              }}
             >
               {digit > 0 ? (
                 <span key={digit} className={won ? "animate-hop" : givens[i] ? undefined : "animate-pop"} style={won ? { animationDelay: `${(row + col) * 40}ms` } : undefined}>
                   {digit}
                 </span>
               ) : (
-                board.notes[i] > 0 && (
-                  <span aria-hidden className="grid size-full grid-cols-3 content-center justify-items-center font-play text-[0.6rem] leading-3 font-bold text-night">
-                    {Array.from({ length: size }, (_, d) => (
-                      <span key={d}>{board.notes[i] & bit(d + 1) ? d + 1 : ""}</span>
-                    ))}
-                  </span>
-                )
+                <span aria-hidden className="absolute inset-0 font-play text-[0.6rem] leading-3 font-bold text-night">
+                  {digitsOf(board.corner[i]).map((d, n) => (
+                    <span key={d} className={cn("absolute flex items-center justify-center", CORNERS[n])}>{d}</span>
+                  ))}
+                  <span className="absolute inset-0 flex items-center justify-center tracking-tighter">{digitsOf(board.center[i]).join("")}</span>
+                </span>
               )}
             </button>
           );
@@ -118,76 +165,128 @@ export function Grid({ puzzle, board, selected = null, onSelect, onKey, wrong = 
   );
 }
 
-const PAD = "play-focus flex min-h-12 touch-manipulation items-center justify-center rounded-xl shadow-press-dark transition active:translate-y-1 active:shadow-none aria-disabled:opacity-40";
+const PAD = "play-focus flex h-11 touch-manipulation items-center justify-center rounded-xl shadow-press-dark transition active:translate-y-1 active:shadow-none disabled:opacity-40 aria-disabled:opacity-40";
 
-/** The player's board: pick a cell, then a digit. With notes on, the digit becomes a small note. */
-export function PlayBoard({ puzzle, board, onMove, wrong, hinted, because, won }: BoardProps<SudokuLevelPuzzle, SudokuBoard, SudokuMove>) {
-  const { size, givens } = puzzle;
-  const [selected, setSelected] = useState<number | null>(null);
-  const [noting, setNoting] = useState(false);
-  const open = selected !== null && givens[selected] === 0;
+/** A small picture of what a mode writes. */
+const ModeSign = ({ mode }: { mode: Mode }) =>
+  mode === "digit" ? (
+    <span className="font-title text-2xl font-semibold">1</span>
+  ) : mode === "corner" ? (
+    <span className="grid grid-cols-2 gap-x-3 text-[0.65rem] leading-3 font-bold"><span>1</span><span>2</span><span>3</span></span>
+  ) : mode === "center" ? (
+    <span className="text-xs font-bold">123</span>
+  ) : (
+    <span className="grid grid-cols-2 gap-0.5">
+      {COLORS.slice(1, 5).map((color) => (
+        <span key={color} className="size-2.5 rounded-sm" style={{ backgroundColor: color }} />
+      ))}
+    </span>
+  );
 
-  const enter = (cell: number, digit: number) => {
-    if (givens[cell]) return;
-    onMove(noting && digit ? { cell, note: digit } : { cell, digit });
+/**
+ * The player's board and its pad: pick cells, then enter a number, a corner mark, a center mark, or a color in them.
+ */
+export function PlayBoard({ puzzle, board, onMove, wrong, hinted, because, won, history }: BoardProps<SudokuLevelPuzzle, SudokuBoard, SudokuMove>) {
+  const { size } = puzzle;
+  const [picked, setPicked] = useState<number[]>([]);
+  const [mode, setMode] = useState<Mode>("digit");
+  const [many, setMany] = useState(false);
+  const none = picked.length === 0;
+
+  const pick = (cell: number, dragging: boolean) =>
+    setPicked((old) => {
+      if (dragging || many) {
+        // With the button for several cells, a second tap takes a cell out again.
+        if (!dragging && old.includes(cell)) return old.filter((other) => other !== cell);
+        return [...old.filter((other) => other !== cell), cell];
+      }
+      return [cell];
+    });
+
+  const enter = (value: number, cells: number[] = picked) => {
+    if (cells.length > 0) onMove({ cells, mode, value });
   };
 
   const onKey = (event: KeyboardEvent, cell: number) => {
     const step = { ArrowUp: -size, ArrowDown: size, ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    const key = event.key.toLowerCase();
+    const cells = picked.includes(cell) ? picked : [cell];
     if (step !== undefined) {
       event.preventDefault();
       const next = cell + step;
       // Left and right stay on their row.
       if (next < 0 || next >= size * size || (Math.abs(step) === 1 && Math.floor(next / size) !== Math.floor(cell / size))) return;
-      setSelected(next);
+      setPicked(event.shiftKey ? [...picked.filter((other) => other !== next), next] : [next]);
       event.currentTarget.parentElement?.querySelector<HTMLElement>(`[data-cell="${next}"]`)?.focus();
-    } else if (/^[1-9]$/.test(event.key) && Number(event.key) <= size) enter(cell, Number(event.key));
-    else if (["Backspace", "Delete", "0"].includes(event.key)) enter(cell, 0);
-    else if (event.key.toLowerCase() === "n") setNoting((on) => !on);
+    } else if (/^[1-9]$/.test(event.key) && Number(event.key) <= size) enter(Number(event.key), cells);
+    else if (["Backspace", "Delete", "0"].includes(event.key)) enter(0, cells);
+    else if ("zxcv".includes(key) && key.length === 1) setMode(MODES["zxcv".indexOf(key)]);
   };
 
   // How many of each digit are on the board: a digit that is complete needs no more.
   const used = (digit: number) => board.digits.filter((d) => d === digit).length;
 
+  const side = (label: string, Icon: typeof Undo2, onClick: () => void, disabled: boolean) => (
+    <button type="button" aria-label={label} title={label} disabled={disabled} onClick={onClick} className={cn(PAD, "bg-dusk")}>
+      <Icon className="size-5" aria-hidden />
+    </button>
+  );
+  const modeButton = (one: Mode) => (
+    <button
+      type="button"
+      aria-label={text.modes[one]}
+      title={text.modes[one]}
+      aria-pressed={mode === one}
+      onClick={() => setMode(one)}
+      className={cn(PAD, mode === one ? "bg-sunlight text-night" : "bg-dusk")}
+    >
+      <ModeSign mode={one} />
+    </button>
+  );
+  const digit = (n: number) =>
+    n > size ? (
+      <span />
+    ) : (
+      <button
+        data-digit={n}
+        type="button"
+        aria-label={mode === "color" ? text.color(n) : undefined}
+        aria-disabled={none}
+        onClick={() => enter(n)}
+        className={cn(PAD, "bg-mist font-title font-semibold text-night", mode === "digit" || mode === "color" ? "text-2xl" : "text-base", mode === "digit" && used(n) >= size && "bg-haze/40 text-mist")}
+        style={mode === "color" ? { backgroundColor: COLORS[n] } : undefined}
+      >
+        {mode === "color" ? "" : n}
+      </button>
+    );
+
   return (
-    <div className="flex flex-col gap-3">
-      <Grid
-        puzzle={puzzle}
-        board={board}
-        selected={won ? null : selected}
-        onSelect={setSelected}
-        onKey={onKey}
-        wrong={wrong}
-        hinted={hinted}
-        because={because}
-        won={won}
-      />
-      <div role="group" aria-label={text.pad} className={cn("grid gap-1.5", size === 4 ? "grid-cols-6" : size === 6 ? "grid-cols-4" : "grid-cols-6")}>
-        {Array.from({ length: size }, (_, i) => i + 1).map((digit) => (
-          <button
-            key={digit}
-            type="button"
-            aria-disabled={!open}
-            onClick={() => open && enter(selected, digit)}
-            className={cn(PAD, "bg-mist font-title text-2xl font-semibold text-night", used(digit) >= size && "bg-haze/40 text-mist")}
-          >
-            {digit}
-          </button>
-        ))}
-        <button type="button" aria-label={text.erase} title={text.erase} aria-disabled={!open} onClick={() => open && enter(selected, 0)} className={cn(PAD, "bg-dusk")}>
-          <Eraser className="size-5" aria-hidden />
-        </button>
+    <div className="flex flex-col gap-2">
+      <Grid puzzle={puzzle} board={board} picked={won ? [] : picked} onPick={pick} onKey={onKey} wrong={wrong} hinted={hinted} because={because} won={won} />
+      <div role="group" aria-label={text.pad} className="grid grid-cols-5 gap-1.5">
+        {side(text.undo, Undo2, () => history?.undo(), !history?.canUndo)}
+        {digit(1)}{digit(2)}{digit(3)}
+        {modeButton("digit")}
+        {side(text.redo, Redo2, () => history?.redo(), !history?.canRedo)}
+        {digit(4)}{digit(5)}{digit(6)}
+        {modeButton("corner")}
+        {side(text.restart, RotateCcw, () => history?.restart(), !history?.canRestart)}
+        {digit(7)}{digit(8)}{digit(9)}
+        {modeButton("center")}
         <button
           type="button"
-          aria-label={text.note}
-          title={text.note}
-          aria-pressed={noting}
-          onClick={() => setNoting((on) => !on)}
-          className={cn(PAD, noting ? "bg-sunlight text-night" : "bg-dusk", size === 9 && "col-span-2 gap-2 text-sm font-bold")}
+          aria-label={text.many}
+          title={text.many}
+          aria-pressed={many}
+          onClick={() => setMany((on) => !on)}
+          className={cn(PAD, many ? "bg-sunlight text-night" : "bg-dusk")}
         >
-          <Pencil className="size-5" aria-hidden />
-          {size === 9 && text.note}
+          <CopyPlus className="size-5" aria-hidden />
         </button>
+        <button type="button" aria-label={text.erase} title={text.erase} aria-disabled={none} onClick={() => enter(0)} className={cn(PAD, "col-span-3 bg-dusk")}>
+          <Delete className="size-6" aria-hidden />
+        </button>
+        {modeButton("color")}
       </div>
     </div>
   );

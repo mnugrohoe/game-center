@@ -6,8 +6,16 @@
 Fill the board so that every row, column, and box holds each number exactly once. Boards are 4×4 (boxes 2×2), 6×6
 (boxes 2×3), and 9×9. Every puzzle has exactly one answer and needs no guess.
 
-The player picks a cell and then a number; notes are small numbers of their own and never count. A placed number takes
-its note from the cells it sees. Keys: arrows, 1–9, Backspace, N for notes.
+## The pad
+
+The player picks cells and then enters something in them: a number, a corner mark, a center mark, or a color. Marks and
+colors are the player's own and never count. A placed number takes its mark from the cells it sees.
+
+- A drag picks several cells; the button for several cells does the same with taps. One entry, one undo.
+- A mark comes off only when every picked cell has it. A given can be colored but not changed.
+- Erase takes the numbers first, then the marks, then the colors.
+- The pad is 3×3 numbers, the four modes on the right, and undo, redo, restart, several cells, and erase around them.
+- Keys: arrows (with Shift to pick more), 1–9, Backspace, and Z, X, C, V for the four modes.
 
 ## Ways of thinking
 

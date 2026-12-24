@@ -292,6 +292,12 @@ Every level has a grade, shown before it is opened. It comes from the bot's effo
 
 A chapter starts a layout anew. `packages/ui/src/game/layout.test.ts` checks that no two levels overlap on a 360 px screen.
 
+### A game's own pad
+
+A game whose board comes with a tall pad sets `ownPad` (Sudoku). The pad holds undo, redo, and restart, and the play
+screen around it is compact: time and mistakes on one line each, smaller tools. A 9×9 board with its pad and the tools
+fits 360×740.
+
 ### Difficulty
 
 Measured like the industry does it:

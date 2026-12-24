@@ -15,7 +15,12 @@ export function Piece({ rows, givens = rows, notes, because = [] }: {
     <div className="w-32">
       <Grid
         puzzle={{ size: 4, givens: digits(givens) }}
-        board={{ digits: board, notes: board.map((_, i) => (notes?.[i] ?? []).reduce((mask, d) => mask | bit(d), 0)) }}
+        board={{
+          digits: board,
+          corner: board.map((_, i) => (notes?.[i] ?? []).reduce((mask, d) => mask | bit(d), 0)),
+          center: board.map(() => 0),
+          colors: board.map(() => 0),
+        }}
         small
         because={new Set(because.map(String))}
       />

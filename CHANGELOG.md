@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- New game: Sudoku, with a first chapter of 20 levels from 4×4 to 9×9, notes, and hints that name the way of
+- New game: Sudoku, with a first chapter of 20 levels from 4×4 to 9×9, a tool pad with corner marks, center marks, colors, and picking several cells, and hints that name the way of
   thinking. It knows 29 techniques and never asks for a guess.
 
 ## 0.7.0 · 2026-12-24
