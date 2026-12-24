@@ -20,6 +20,8 @@ export interface Session<B> {
   extraMs: number;
   /** Added by the same tool on a level with a limited number of attempts. Missing in older saves. */
   extraAttempts?: number;
+  /** Times a lost try was continued for gems. Missing in older saves. */
+  playOns?: number;
   /** The player looked at the answer after a loss, so this try cannot go on. */
   answerSeen?: boolean;
   mistakes: number;
@@ -32,7 +34,7 @@ export interface Session<B> {
 export type Action<M> =
   | { type: "move"; move: M; now: number }
   | { type: "tool"; tool: Tool; now: number }
-  | { type: "undo" | "redo" | "restart" | "pause" | "resume" | "showAnswer" | "tick"; now: number };
+  | { type: "undo" | "redo" | "restart" | "pause" | "resume" | "showAnswer" | "playOn" | "tick"; now: number };
 
 const MAX_PAST = 100;
 
@@ -77,14 +79,30 @@ const stopClock = <B>(s: Session<B>, now: number): Session<B> => ({
 export const toSaved = <B>(s: Session<B>, now: number): Session<B> =>
   s.phase === "playing" ? { ...stopClock(s, now), phase: "paused" } : s;
 
+/** Whether a lost try can go on with more of what ran out. */
+export function canPlayOn(s: Session<unknown>, level: Level<unknown>): boolean {
+  const { timeLimit, attempts } = level.rules;
+  if ((timeLimit ?? attempts) === undefined || s.answerSeen || s.phase !== "lost") return false;
+  return s.lostBy === (timeLimit === undefined ? "rules" : "time");
+}
+
+/** Sixty more seconds, or one more attempt, and the try goes on. */
+const extend = <B>(s: Session<B>, level: Level<unknown>, now: number): Session<B> => ({
+  ...s,
+  ...(level.rules.timeLimit === undefined ? { extraAttempts: (s.extraAttempts ?? 0) + 1 } : { extraMs: s.extraMs + ADD_TIME_MS }),
+  phase: "playing",
+  lostBy: null,
+  runningSince: s.runningSince ?? now,
+});
+
 /** Whether a tool can do something now. Ask before taking it from the bag. */
 export function canUse(s: Session<unknown>, level: Level<unknown>, tool: Tool): boolean {
   if (tool === "time") {
     const { timeLimit, attempts } = level.rules;
     if ((timeLimit ?? attempts) === undefined || s.answerSeen) return false;
     // Once per try, except in the sandbox.
-    if (!level.rules.unlimited && (s.extraMs > 0 || s.extraAttempts)) return false;
-    return s.phase === "playing" || (s.phase === "lost" && s.lostBy === (timeLimit === undefined ? "rules" : "time"));
+    if (!level.rules.unlimited && s.tools.time > 0) return false;
+    return s.phase === "playing" || canPlayOn(s, level);
   }
   return s.phase === "ready" || s.phase === "playing";
 }
@@ -173,10 +191,7 @@ export function reduce<P, B, M>(
       if (!canUse(state, level, tool)) return state;
       const used = { ...run(state), tools: { ...state.tools, [tool]: state.tools[tool] + 1 } };
       if (tool === "check") return used;
-      if (tool === "time") {
-        const more = level.rules.timeLimit === undefined ? { extraAttempts: (state.extraAttempts ?? 0) + 1 } : { extraMs: state.extraMs + ADD_TIME_MS };
-        return { ...used, ...more, phase: "playing", lostBy: null, runningSince: used.runningSince ?? now };
-      }
+      if (tool === "time") return extend(used, level, now);
       if (tool === "solve") {
         const board = rules.solve(level.puzzle, state.board);
         return board ? judge(place(used, board)) : state;
@@ -187,6 +202,8 @@ export function reduce<P, B, M>(
       const next = { ...place(used, result.board, result.final), lastPlace: null };
       return judge({ ...next, settled: rules.violations(level.puzzle, result.board) });
     }
+    case "playOn":
+      return canPlayOn(state, level) ? extend({ ...state, playOns: (state.playOns ?? 0) + 1 }, level, now) : state;
     case "tick":
       return state;
   }

@@ -5,8 +5,7 @@ import * as m from "motion/react-m";
 import { Star } from "lucide-react";
 import { isOpen, isWon, resultOf, walletOf, type SaveData } from "@game-center/puzzle-core/game";
 import { Ornament } from "@game-center/ui/components/ui/Ornament";
-import { localize, SaveWarning, text as shared, useSave } from "@game-center/ui/game";
-import coin from "@game-center/ui/art/coin.webp";
+import { localize, SaveWarning, text as shared, useSave , Balance } from "@game-center/ui/game";
 import { games, type HubGame } from "@/lib/games";
 import { SecretTitle } from "./SecretTitle";
 
@@ -138,7 +137,7 @@ function Card({ game, save, place }: { game: HubGame; save: SaveData | null; pla
 export function Home() {
   const save = useSave();
   const featured = lastPlayed(save);
-  const coins = save ? walletOf(save).coins : null;
+  const wallet = save && walletOf(save);
   return (
     <div className="play-screen min-h-dvh bg-night">
       <SaveWarning />
@@ -148,13 +147,7 @@ export function Home() {
             <SecretTitle className="font-title text-3xl font-semibold">{text.title}</SecretTitle>
             <p className="text-sm text-haze">{text.tagline}</p>
           </div>
-          {coins !== null && (
-            <p className="flex items-center gap-1.5 rounded-full bg-dusk py-1 pr-3 pl-1.5 font-semibold tabular-nums" aria-label={shared.coins(coins)}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- a tiny WebP file */}
-              <img src={coin.src} alt="" className="size-7" />
-              <span aria-hidden>{coins}</span>
-            </p>
-          )}
+          {wallet && <Balance coins={wallet.coins} gems={wallet.gems} className="rounded-full bg-dusk py-1.5 pr-3 pl-2" />}
         </header>
         <main>
           <Featured game={featured} save={save} />

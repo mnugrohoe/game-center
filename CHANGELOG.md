@@ -3,6 +3,9 @@
 ## Unreleased
 
 ### Added
+- Gems, a second and rare currency, from bosses, perfect chapters, and the win streak.
+- Play on after a loss for 3 gems, on a new lost screen.
+- A win streak with a gift for each new level won in a row.
 - Art standard in `docs/DESIGN.md`, "Art", and `pnpm art`, which makes boards, pieces, and icons with three.js.
   The settings per game are drafts; no game uses the images yet.
 - Sets on the shared engine: level map, a first chapter of 20 levels, a new board, tools, and a guide with pictures.

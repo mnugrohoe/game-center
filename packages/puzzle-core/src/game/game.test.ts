@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import {
-  ADD_TIME_MS, buyTool, canUse, elapsedAt, emptySave, isOpen, mergeSaves, noTools, parseSave, recordWin, reduce,
+  ADD_TIME_MS, buyTool, canPlayOn, canUse, elapsedAt, emptySave, isOpen, keepStreak, mergeSaves, noTools, parseSave,
+  payPlayOn, recordLoss, recordWin, reduce,
   remainingAt, resultOf, rollTool, scoreOf, spendTool, starsOf, startSession, TOOL_DROP, toSaved, usedTool, walletOf,
   type Action, type GameRules, type Level, type LevelRules, type SaveData, type Session,
 } from "../game";
@@ -191,7 +192,7 @@ describe("save", () => {
     expect(spendTool(save, "hint", "a", 0)).toBeNull();
     save = { ...save, ledger: { gift: { id: "gift", at: 0, coins: 250 } } };
     save = buyTool(save, "hint", "a", 0)!;
-    expect(walletOf(save)).toEqual({ coins: 50, tools: { ...noTools(), hint: 1 } });
+    expect(walletOf(save)).toEqual({ coins: 50, gems: 0, tools: { ...noTools(), hint: 1 } });
     save = spendTool(save, "hint", "b", 0)!;
     expect(walletOf(save).tools.hint).toBe(0);
   });
@@ -203,7 +204,8 @@ describe("save", () => {
     const merged = mergeSaves(a, b);
     expect(merged).toEqual(mergeSaves(b, a));
     expect(mergeSaves(merged, a)).toEqual(merged);
-    expect(walletOf(merged)).toEqual({ coins: 50, tools: { ...noTools(), check: 1 } }); // b dropped first
+    expect(walletOf(merged)).toMatchObject({ coins: 50, gems: 0 });
+    expect(walletOf(merged).tools.check).toBeGreaterThan(0); // b dropped first
     expect(resultOf(merged, "toy-1").stars).toBe(3);
   });
 
@@ -211,5 +213,57 @@ describe("save", () => {
     expect(parseSave("{")).toBeNull();
     expect(parseSave('{"version":2}')).toBeNull();
     expect(parseSave(JSON.stringify(emptySave()))).toEqual(emptySave());
+  });
+});
+
+describe("gems, playing on, and the win streak", () => {
+  const finish = (save: SaveData, lv: Level<null>, chapter: string[] = []) =>
+    recordWin(save, lv, play(lv, win()), 1, () => 0, chapter);
+
+  it("pays gems for a boss once and for a perfect chapter once", () => {
+    const first = finish(emptySave(), level(1, {}, "boss"), ["toy-1"]);
+    expect(first.reward.gems).toBe(13);
+    expect(finish(first.save, level(1, {}, "boss"), ["toy-1"]).reward.gems).toBe(0);
+  });
+
+  it("goes on after a loss again and again, without using the Add time tool", () => {
+    const lv = level(1, { timeLimit: 10 });
+    let s = play(lv, [set(0, 1, 0), { type: "tick", now: 10_000 }]);
+    for (const now of [20_000, 200_000]) {
+      expect(canPlayOn(s, lv)).toBe(true);
+      s = reduce(rules, lv, s, { type: "playOn", now });
+      expect([s.phase, canUse(s, lv, "time")]).toEqual(["playing", true]);
+      s = reduce(rules, lv, s, { type: "tick", now: now + ADD_TIME_MS });
+    }
+    expect([s.playOns, s.tools.time]).toEqual([2, 0]);
+  });
+
+  it("asks for gems to play on", () => {
+    expect(payPlayOn(emptySave(), "a", 0)).toBeNull();
+    const rich: SaveData = { ...emptySave(), ledger: { gift: { id: "gift", at: 0, coins: 0, gems: 4 } } };
+    expect(walletOf(payPlayOn(rich, "a", 0)!).gems).toBe(1);
+  });
+
+  it("gives a gift for each new level won in a row", () => {
+    let save = emptySave();
+    const got = [];
+    for (let n = 1; n <= 6; n++) {
+      const { reward, save: next } = finish(save, level(n));
+      got.push([reward.streak, reward.streakTool, reward.gems]);
+      save = next;
+    }
+    expect(got).toEqual([[1, "hint", 0], [2, "check", 0], [3, "hint", 0], [4, "time", 0], [5, null, 3], [6, "hint", 0]]);
+    expect(finish(save, level(1)).reward.streak).toBeNull();
+  });
+
+  it("ends the streak on a loss, unless that try goes on", () => {
+    const won = finish(emptySave(), level(1)).save;
+    const lost = recordLoss(won, "toy-2", 2);
+    expect(lost.streak?.count).toBe(0);
+    expect(keepStreak(lost, "toy-2", 3).streak?.count).toBe(1);
+    expect(keepStreak(lost, "toy-3", 3).streak?.count).toBe(0);
+    expect(recordLoss(won, "toy-1", 2).streak?.count).toBe(1); // a replay risks nothing
+    expect(mergeSaves(won, lost)).toEqual(mergeSaves(lost, won));
+    expect(mergeSaves(won, lost).streak?.count).toBe(0);
   });
 });

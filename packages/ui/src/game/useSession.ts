@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  recordLoss, recordPlay, recordWin, reduce, spendTool, startSession, toSaved, usedTool, withSession,
+  keepStreak, payPlayOn, recordLoss, recordPlay, recordWin, reduce, spendTool, startSession, toSaved, usedTool, withSession,
   type Action, type Level, type Reward, type SaveData, type Session,
 } from "@game-center/puzzle-core/game";
 import type { PlayableGame } from "./definition";
@@ -51,10 +51,13 @@ export function useSession<P, B, M>(game: PlayableGame<P, B, M>, level: Level<P>
       const done = free || saveStore.update((save): SaveData | null => {
         let next: SaveData | null = save;
         if (tool) next = spendTool(next, tool, uniqueId(), at);
+        if (next && action.type === "playOn") next = payPlayOn(next, uniqueId(), at);
         if (!next) return null;
+        if (before.phase === "lost" && after.phase === "playing") next = keepStreak(next, level.id, at);
         if (before.phase === "ready" && after.phase !== "ready") next = recordPlay(next, level.id);
-        if (after.phase === "lost" && before.phase !== "lost") next = recordLoss(next, level.id);
-        if (after.phase === "won") ({ save: next, reward: won } = recordWin(next, level, after, at, Math.random));
+        if (after.phase === "lost" && before.phase !== "lost") next = recordLoss(next, level.id, at);
+        const chapter = game.levels.filter((other) => other.chapter === level.chapter).map((other) => other.id);
+        if (after.phase === "won") ({ save: next, reward: won } = recordWin(next, level, after, at, Math.random, chapter));
         return withSession(next, game.id, { at, session: after.phase === "won" ? null : toSaved(after, at) });
       });
       if (!done) return false;

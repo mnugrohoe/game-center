@@ -5,7 +5,8 @@
 import type { RngFn } from "../types";
 import type { Level } from "./contract";
 import {
-  COINS, dropsTool, noTools, rollTool, scoreOf, starsOf, TOOL_PRICE, TOOLS, winCoins, type Tool, type ToolCounts,
+  COINS, dropsTool, GEMS, noTools, PLAY_ON_GEMS, rollTool, scoreOf, starsOf, STREAK, TOOL_PRICE, TOOLS, winCoins, type Tool,
+  type ToolCounts,
 } from "./economy";
 import type { Session } from "./session";
 
@@ -25,7 +26,16 @@ export interface LedgerEntry {
   id: string;
   at: number;
   coins: number;
+  gems?: number;
   tools?: Partial<ToolCounts>;
+}
+
+/** New levels won in a row, over all games. */
+export interface Streak {
+  at: number;
+  count: number;
+  /** What the last loss ended: playing on in that try brings it back. */
+  broken?: { levelId: string; count: number };
 }
 
 export interface SavedSession {
@@ -40,6 +50,8 @@ export interface SaveData {
   ledger: Record<string, LedgerEntry>;
   /** One unfinished level per game. */
   sessions: Record<string, SavedSession>;
+  /** Missing in older saves. */
+  streak?: Streak;
 }
 
 export interface Reward {
@@ -47,6 +59,10 @@ export interface Reward {
   score: number;
   coins: number;
   tool: Tool | null;
+  gems: number;
+  /** The streak this win reached, or null for a level that was won before. */
+  streak: number | null;
+  streakTool: Tool | null;
 }
 
 export const emptySave = (): SaveData => ({ version: 1, levels: {}, ledger: {}, sessions: {} });
@@ -62,16 +78,18 @@ export function isOpen(save: SaveData, levels: readonly Level<unknown>[], n: num
   return n === 1 || (n <= levels.length && isWon(save, levels[n - 2].id));
 }
 
-export function walletOf(save: SaveData): { coins: number; tools: ToolCounts } {
+export function walletOf(save: SaveData): { coins: number; gems: number; tools: ToolCounts } {
   const tools = noTools();
   let coins = 0;
+  let gems = 0;
   for (const entry of Object.values(save.ledger)) {
     coins += entry.coins;
+    gems += entry.gems ?? 0;
     for (const tool of TOOLS) tools[tool] += entry.tools?.[tool] ?? 0;
   }
   // Two devices can spend the same coins while offline; never show less than nothing.
   for (const tool of TOOLS) tools[tool] = Math.max(0, tools[tool]);
-  return { coins: Math.max(0, coins), tools };
+  return { coins: Math.max(0, coins), gems: Math.max(0, gems), tools };
 }
 
 const withResult = (save: SaveData, id: string, change: Partial<LevelResult>): SaveData => ({
@@ -90,8 +108,25 @@ export const withSession = (save: SaveData, gameId: string, saved: SavedSession)
 export const recordPlay = (save: SaveData, levelId: string): SaveData =>
   withResult(save, levelId, { plays: resultOf(save, levelId).plays + 1 });
 
-export const recordLoss = (save: SaveData, levelId: string): SaveData =>
-  withResult(save, levelId, { losses: resultOf(save, levelId).losses + 1 });
+/** A loss on a level not yet won ends the streak. */
+export function recordLoss(save: SaveData, levelId: string, now: number): SaveData {
+  const next = withResult(save, levelId, { losses: resultOf(save, levelId).losses + 1 });
+  if (isWon(save, levelId)) return next;
+  const count = save.streak?.count ?? 0;
+  return { ...next, streak: { at: now, count: 0, ...(count > 0 ? { broken: { levelId, count } } : {}) } };
+}
+
+/** A lost try that goes on has not ended the streak after all. */
+export function keepStreak(save: SaveData, levelId: string, now: number): SaveData {
+  const broken = save.streak?.broken;
+  return broken?.levelId === levelId ? { ...save, streak: { at: now, count: broken.count } } : save;
+}
+
+/** Pays for going on after a loss. Null when there are not enough gems. */
+export function payPlayOn(save: SaveData, id: string, now: number): SaveData | null {
+  if (walletOf(save).gems < PLAY_ON_GEMS) return null;
+  return withEntry(save, { id: `playon:${id}`, at: now, coins: 0, gems: -PLAY_ON_GEMS });
+}
 
 /** Rewards have ids made from the level, so a win can never pay twice. */
 export function recordWin(
@@ -100,10 +135,14 @@ export function recordWin(
   session: Session<unknown>,
   now: number,
   rng: RngFn,
+  /** The ids of the level's chapter, for the gift for a perfect one. */
+  chapter: readonly string[] = [],
 ): { save: SaveData; reward: Reward } {
   const before = resultOf(save, level.id);
   const score = scoreOf({
-    elapsedMs: session.elapsedMs, parSeconds: level.par, mistakes: session.mistakes, tools: session.tools,
+    elapsedMs: session.elapsedMs, parSeconds: level.par, mistakes: session.mistakes,
+    // Playing on costs points like the Add time tool.
+    tools: { ...session.tools, time: session.tools.time + (session.playOns ?? 0) },
   });
   const stars = starsOf(score, session.tools);
   const bestMs = session.tools.solve > 0 ? before.bestMs : Math.min(before.bestMs ?? Infinity, session.elapsedMs);
@@ -116,10 +155,12 @@ export function recordWin(
     toolsUsed: before.toolsUsed + TOOLS.reduce((sum, tool) => sum + session.tools[tool], 0),
   });
   let coins = 0;
+  let gems = 0;
   const pay = (entry: LedgerEntry): boolean => {
     if (next.ledger[entry.id]) return false;
     next = withEntry(next, entry);
     coins += entry.coins;
+    gems += entry.gems ?? 0;
     return true;
   };
 
@@ -130,7 +171,23 @@ export function recordWin(
     const drop = rollTool(rng);
     if (pay({ id: `drop:${level.id}`, at: now, coins: 0, tools: { [drop]: 1 } })) tool = drop;
   }
-  return { save: next, reward: { stars, score, coins, tool } };
+  if (level.kind === "boss") pay({ id: `gems:${level.id}`, at: now, coins: 0, gems: GEMS.boss });
+  if (chapter.length > 0 && chapter.every((id) => resultOf(next, id).stars === 3))
+    pay({ id: `gems:chapter:${chapter[0]}`, at: now, coins: 0, gems: GEMS.perfectChapter });
+
+  let streak: number | null = null;
+  let streakTool: Tool | null = null;
+  if (before.wins === 0) {
+    streak = (next.streak?.count ?? 0) + 1;
+    next = { ...next, streak: { at: now, count: streak } };
+    const gift = STREAK[(streak - 1) % STREAK.length];
+    const paid = pay({
+      id: `streak:${level.id}`, at: now, coins: 0,
+      ...(gift.gems ? { gems: gift.gems } : {}), ...(gift.tool ? { tools: { [gift.tool]: 1 } } : {}),
+    });
+    if (paid) streakTool = gift.tool ?? null;
+  }
+  return { save: next, reward: { stars, score, coins, tool, gems, streak, streakTool } };
 }
 
 /** Null when there are not enough coins. `id` must be unique, for example a UUID. */
@@ -155,7 +212,10 @@ function mergeBy<T>(a: Record<string, T>, b: Record<string, T>, pick: (x: T, y: 
 const tieBreak = <T>(x: T, y: T): T => (JSON.stringify(x) <= JSON.stringify(y) ? x : y);
 
 export function mergeSaves(a: SaveData, b: SaveData): SaveData {
+  const [x, y] = [a.streak, b.streak];
+  const streak = !x ? y : !y ? x : x.at === y.at ? tieBreak(x, y) : x.at > y.at ? x : y;
   return {
+    ...(streak ? { streak } : {}),
     version: 1,
     levels: mergeBy(a.levels, b.levels, (x, y) => ({
       stars: Math.max(x.stars, y.stars),

@@ -2,11 +2,12 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { ChevronLeft, Coins, Crown, Gift, Lock, Star, Sun } from "lucide-react";
+import { ChevronLeft, Crown, Gift, Lock, Star, Sun } from "lucide-react";
 import { isOpen, isWon, resultOf, walletOf, type Level, type SaveData } from "@game-center/puzzle-core/game";
 import { cn } from "../cn";
 import { localize, text } from "./i18n";
 import type { PlayableGame } from "./definition";
+import { Balance } from "./Balance";
 import { SaveWarning } from "./SaveWarning";
 import { useSave } from "./store";
 import { TOOL_ICONS, ToolCount } from "./tools";
@@ -137,16 +138,13 @@ export function LevelMap<P, B, M>({ game }: { game: PlayableGame<P, B, M> }) {
           </Link>
           <h1 className="flex-1 font-title text-2xl font-semibold">{game.name}</h1>
           {wallet && (
-            <p className="flex items-center gap-3 pr-2 font-semibold tabular-nums">
+            <div className="flex items-center gap-3 pr-2 font-semibold tabular-nums">
               <span className="flex items-center gap-1" title={text.starsOf(starCount, levels.length * 3)}>
                 <Star className="size-4 fill-sunlight text-sunlight" aria-hidden />
                 <span aria-label={text.starsOf(starCount, levels.length * 3)}>{starCount}</span>
               </span>
-              <span className="flex items-center gap-1" title={text.coins(wallet.coins)}>
-                <Coins className="size-4 text-sunlight" aria-hidden />
-                <span aria-label={text.coins(wallet.coins)}>{wallet.coins}</span>
-              </span>
-            </p>
+              <Balance coins={wallet.coins} gems={wallet.gems} />
+            </div>
           )}
         </div>
         {wallet && (

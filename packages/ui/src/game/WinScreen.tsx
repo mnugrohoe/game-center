@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
+import { Panel } from "./Panel";
 import star from "../art/star.webp";
 import emptyStar from "../art/star-empty.webp";
 import type { ArtImage, Flight } from "../types";
@@ -40,7 +41,7 @@ function Count({ to, done }: { to: number; done: boolean }) {
  * Behind it rays and the game's own pieces. It plays once; a tap ends it, and the buttons work from the start.
  */
 export function WinScreen({
-  title, sign, praise, stars, score, scoreLabel, pieces = [], flight = "burst", game, close, actions, children,
+  title, sign, praise, stars, score, scoreLabel, pieces = [], flight = "burst", game, close, actions, footer, children,
 }: {
   title: string;
   /** What the sign on top of the panel says. */
@@ -57,6 +58,8 @@ export function WinScreen({
   close: ReactNode;
   /** The two buttons at the bottom: again on the left, onwards on the right. */
   actions: ReactNode;
+  /** Under the panel. */
+  footer?: ReactNode;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -86,7 +89,7 @@ export function WinScreen({
       onPointerDown={skip}
       className="play-screen m-0 h-dvh max-h-none w-full max-w-none animate-win overflow-x-hidden overflow-y-auto bg-theme-deep p-0 text-center backdrop:bg-transparent"
     >
-      <div className="relative flex min-h-full flex-col items-center justify-center overflow-hidden px-4 py-6">
+      <div className="relative flex min-h-full flex-col items-center justify-center overflow-hidden px-4 py-2">
         <span aria-hidden className={cn("win-rays pointer-events-none absolute top-1/4 left-1/2 size-[60rem] -translate-1/2 rounded-full", stars === 3 && "animate-rays")} />
         {/* A tap mounts these again, already in their places. */}
         <span key={rest ? "rest" : "fly"} aria-hidden className="pointer-events-none absolute inset-0">
@@ -107,21 +110,14 @@ export function WinScreen({
           })}
         </span>
 
-        <div className="relative mt-5 w-full max-w-88">
-          {/* The sign and the close button sit on the frame. */}
-          <p className="absolute -top-5 left-1/2 z-10 -translate-x-1/2 rounded-full border-4 border-mist bg-sunlight px-6 py-1 font-title text-2xl font-semibold whitespace-nowrap text-night shadow-press">
-            {sign}
-          </p>
-          <div className="absolute -top-3 -right-1 z-10">{close}</div>
-          <div className="win-frame rounded-4xl p-2 shadow-press-dark">
-            <div className="flex flex-col items-center gap-2 rounded-3xl bg-mist px-4 pt-8 pb-4 text-night">
+        <Panel sign={sign} close={close}>
               <div key={rest ? "shown" : "drop"} aria-hidden className="flex items-start justify-center gap-1">
                 {[1, 2, 3].map((n) => (
                   <m.img
                     key={n}
                     src={(n <= stars ? star : emptyStar).src}
                     alt=""
-                    className={cn("size-20", n !== 2 && "mt-4")}
+                    className={cn("size-18", n !== 2 && "mt-3")}
                     initial={rest ? false : { opacity: 0, scale: 2.6, rotate: 0 }}
                     animate={{ opacity: 1, scale: 1, rotate: (n - 2) * 12 }}
                     transition={{ type: "spring", stiffness: 260, damping: 15, delay: 0.45 + n * 0.15 }}
@@ -141,9 +137,8 @@ export function WinScreen({
               )}
               {children}
               <div className="mt-2 grid w-full grid-cols-2 gap-3">{actions}</div>
-            </div>
-          </div>
-        </div>
+        </Panel>
+        {footer && <div className="relative mt-3 flex w-full justify-center">{footer}</div>}
       </div>
     </dialog>
   );

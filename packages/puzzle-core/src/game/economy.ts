@@ -1,4 +1,4 @@
-/** Every number of the score, coins, and tools. Tune the game here. */
+/** Every number of the score, coins, gems, and tools. Tune the game here. */
 import type { RngFn } from "../types";
 import type { LevelKind } from "./contract";
 
@@ -13,6 +13,15 @@ export const TOOL_DROP: ToolCounts = { hint: 60, check: 25, time: 14, solve: 1 }
 export const ADD_TIME_MS = 60_000;
 
 export const COINS = { win: 10, boss: 50, star: 5 } as const;
+
+/** Gems are the rare currency: earned by these only, and spent on playing on. */
+export const GEMS = { boss: 3, perfectChapter: 10 } as const;
+export const PLAY_ON_GEMS = 3;
+
+/** The gift for each new level won in a row. After the last step the track starts again. */
+export const STREAK: readonly { tool?: Tool; gems?: number }[] = [
+  { tool: "hint" }, { tool: "check" }, { tool: "hint" }, { tool: "time" }, { gems: 3 },
+];
 
 export const SCORE = {
   base: 400,

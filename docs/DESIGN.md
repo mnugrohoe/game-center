@@ -141,6 +141,11 @@ cards on home are dealt in one after another. Their covers lean when pressed (CS
 Back from a level, by the button or the device, leads to its map, also when the level was opened from home. The next level
 takes the place of the last one in the history.
 
+A lost try uses the same frame: the balance on top; what ran out; Play on with its price as the big button (greyed, with
+the missing gems, when they are not enough); Retry under it, with a note when that ends the win streak; the close
+button to the map. The win streak track sits under the panel, on wins and losses. Nothing flies on a loss, and nothing
+claims the player was close.
+
 ## Home and themes
 
 - Home: the game played last as a wide cover with Play or Continue and its progress, then a card per game with its cover,
@@ -266,9 +271,22 @@ locks the board.
 - 1 to 3 stars from the score. A win with Auto-solve gives at most 1 star.
 - Stars are for collecting; they do not open levels.
 
-## Tools and coins
+## Tools, coins, and gems
 
-One bag and one wallet for all games.
+One bag and one wallet for all games, with two currencies, always shown as coins then gems.
+
+| Currency | Earned | Spent on |
+|---|---|---|
+| Coins (common) | winning levels and new stars | tools |
+| Gems (premium) | see below: rare | playing on after a loss |
+
+- Gems: 3 for a boss on its first win, 10 for a chapter with three stars on every level, and 3 as the last gift of the
+  win streak. Play on costs 3.
+- **Play on**: after running out of time or guesses, 60 more seconds or one more guess on the same board, as often as
+  gems allow. It costs points like the Add time tool. Not after looking at the answer.
+- **Win streak**: new levels won in a row, over all games. Gifts per step: Hint, Check, Hint, Add time, 3 gems; then the
+  track starts again. A loss on a level not yet won ends it; going on with that try keeps it. Replays neither add to it
+  nor end it. Starting over in the middle of a try is not a loss.
 
 | Tool | Does | Price | Drop chance |
 |---|---|---|---|
@@ -280,7 +298,7 @@ One bag and one wallet for all games.
 - First win: 10 coins, boss 50 (instead of 10). Each new star: 5. A perfect chapter of 20 levels gives 540;
   longer chapters give more.
 - Bonus stages and bosses drop one tool, on the first win only. Replays pay for new stars only.
-- Coins are earned by playing, for now. Selling them for money needs a server-side ledger first,
+- Coins and gems are earned by playing, for now. Selling either for money needs a server-side ledger first,
   because browser data can be edited.
 - All numbers live in `packages/puzzle-core/src/game/economy.ts`.
 
@@ -291,7 +309,8 @@ One JSON object in the browser, `game-center:save`, version 1 (`packages/puzzle-
 | Part | Holds |
 |---|---|
 | `levels` | per level id: stars, score, best time, wins, plays, losses, tools used |
-| `ledger` | every coin and tool earned, bought, or used |
+| `ledger` | every coin, gem, and tool earned, bought, or used |
+| `streak` | the win streak; missing in older saves |
 | `sessions` | the unfinished level of each game |
 
 - In the browser, no account. The store sits behind an interface, so an account can replace it.

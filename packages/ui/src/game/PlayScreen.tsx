@@ -4,22 +4,26 @@ import { useCallback, useEffect, useMemo, useState, type MouseEvent, type ReactN
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import * as m from "motion/react-m";
-import { ChevronLeft, CircleQuestionMark, Coins, Pause, Redo2, RotateCcw, Undo2, X } from "lucide-react";
+import { ChevronLeft, CircleQuestionMark, Pause, Redo2, RotateCcw, Undo2, X } from "lucide-react";
 import {
-  buyTool, canUse, elapsedAt, isOpen, remainingAt, resultOf, rulesOf, TOOL_PRICE, walletOf, type Level, type Tool,
+  buyTool, canPlayOn, canUse, elapsedAt, isOpen, remainingAt, resultOf, rulesOf, PLAY_ON_GEMS, TOOL_PRICE, walletOf, type Level, type Tool,
 } from "@game-center/puzzle-core/game";
 import { cn } from "../cn";
 import { formatTime } from "../components/ui/tokens";
 import type { PlayableGame } from "./definition";
+import { Balance } from "./Balance";
 import { HowTo } from "./HowTo";
+import { LoseScreen } from "./LoseScreen";
 import { localize, text } from "./i18n";
 import { Modal } from "./Modal";
 import { SaveWarning } from "./SaveWarning";
+import { StreakTrack } from "./StreakTrack";
 import { saveStore, useSave } from "./store";
 import { textOf, TOOL_ICONS } from "./tools";
 import { uniqueId, useSession } from "./useSession";
 import { WinScreen } from "./WinScreen";
 import coin from "../art/coin.webp";
+import gemArt from "../art/gem.webp";
 import giftArt from "../art/gift.webp";
 
 type Open = { kind: "help" } | { kind: "buy"; tool: Tool } | { kind: "solve" } | null;
@@ -52,6 +56,8 @@ export interface FreePlay {
 /** The round button on the corner of the win panel, and the button that plays the level again. */
 const CLOSE = "play-focus flex size-11 items-center justify-center rounded-full border-4 border-mist bg-ribbon text-mist shadow-press-dark active:translate-y-1";
 const AGAIN = "play-focus flex min-h-12 items-center justify-center rounded-2xl bg-theme-sky px-4 font-title text-lg font-semibold text-mist shadow-press-dark transition hover:brightness-110 active:translate-y-1 active:shadow-none";
+
+const QUIET = "play-focus flex min-h-11 items-center justify-center rounded-full px-6 font-semibold underline underline-offset-4";
 
 export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, M>; level: Level<P>; free?: FreePlay }) {
   const { session, now, reward, act } = useSession(game, level, free !== undefined);
@@ -114,6 +120,9 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
   const byGuess = level.rules.timeLimit === undefined && level.rules.attempts !== undefined;
   const toolText = (tool: Tool) => textOf(tool, byGuess);
   const canExtend = canUse(session, level, "time");
+  const goOn = canPlayOn(session, level);
+  const streak = save.streak?.count ?? 0;
+  const atStake = save.streak?.broken?.levelId === level.id ? save.streak.broken.count : 0;
 
   const applyTool = (tool: Tool) => {
     clearMarks();
@@ -160,12 +169,7 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
           </Link>
         )}
         <h1 className="flex-1 font-title text-xl font-semibold">{free?.title ?? text.level(level.n)}</h1>
-        {!free && (
-          <span className="flex items-center gap-1 px-2 font-semibold tabular-nums">
-            <Coins className="size-4 text-sunlight" aria-hidden />
-            <span aria-label={text.coins(wallet.coins)}>{wallet.coins}</span>
-          </span>
-        )}
+          {!free && <Balance coins={wallet.coins} gems={wallet.gems} className="gap-2 px-1 text-sm" />}
         <IconButton label={text.help} onClick={() => show({ kind: "help" })}>
           <CircleQuestionMark className="size-5" aria-hidden />
         </IconButton>
@@ -344,6 +348,7 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
           key="won"
           game={game.id}
           title={text.won}
+          footer={<StreakTrack count={streak} />}
           sign={text.level(level.n)}
           praise={text.praise[reward.stars]}
           stars={reward.stars}
@@ -376,7 +381,7 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
           <p className="text-sm font-semibold tabular-nums">
             {text.time} {formatTime(session.elapsedMs)} · {text.best} {formatTime(resultOf(save, level.id).bestMs ?? session.elapsedMs)}
           </p>
-          {(reward.coins > 0 || reward.tool || gift) && (
+          {(reward.coins > 0 || reward.gems > 0 || reward.tool || reward.streakTool || gift) && (
             <div className="flex w-full items-center gap-3 rounded-2xl bg-night/5 p-2 text-left">
               {/* The game's own piece stands where a mascot would. */}
               {game.art && (
@@ -391,6 +396,14 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
                     {text.earned(reward.coins)}
                   </p>
                 )}
+                {reward.gems > 0 && (
+                  <p className="flex items-center gap-1.5 font-title text-lg tabular-nums">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- a tiny WebP file */}
+                    <img src={gemArt.src} alt="" className="size-7" />
+                    {text.earnedGems(reward.gems)}
+                  </p>
+                )}
+                {reward.streakTool && <p>{text.streakTool(toolText(reward.streakTool).name)}</p>}
                 {reward.tool ? (
                   <p>{text.gotTool(toolText(reward.tool).name)}</p>
                 ) : (
@@ -413,26 +426,68 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
           <p className="sr-only">{text.stars(reward.stars)}</p>
         </WinScreen>
       ) : phase === "lost" ? (
-        <Modal key="lost" title={session.lostBy === "time" ? text.lostTime : text.lostRules}>
-          {game.Answer && !canExtend && <game.Answer puzzle={level.puzzle} board={board} />}
-          <p className="text-haze">{texts.lost ?? text.lostText}</p>
-          <button type="button" className="play-button" onClick={() => step("restart")}>
-            {text.retry}
-          </button>
-          {canExtend && (
-            <button type="button" className="play-button-quiet" onClick={() => pressTool("time")}>
+        <LoseScreen
+          key="lost"
+          game={game.id}
+          title={session.lostBy === "time" ? text.lostTime : text.lostRules}
+          sign={free ? free.title : text.level(level.n)}
+          balance={!free && <Balance coins={wallet.coins} gems={wallet.gems} className="rounded-full bg-night px-4 py-1.5" />}
+          footer={!free && <StreakTrack count={streak || atStake} />}
+          close={
+            free ? (
+              <button type="button" aria-label={text.back} onClick={free.onBack} className={CLOSE}>
+                <X className="size-6" aria-hidden />
+              </button>
+            ) : (
+              <Link replace href={mapHref} onClick={(event) => backIfBehind(event, mapHref)} aria-label={text.map} className={CLOSE}>
+                <X className="size-6" aria-hidden />
+              </Link>
+            )
+          }
+        >
+          {game.Answer && !goOn && (
+            <div className="w-full rounded-2xl bg-night p-3 text-mist">
+              <game.Answer puzzle={level.puzzle} board={board} />
+            </div>
+          )}
+          <p className="text-sm font-semibold">{texts.lost ?? text.lostText}</p>
+          {goOn && (
+            <>
+              <p className="font-title text-xl font-semibold">{text.playOnMore(byGuess)}</p>
+              <button
+                type="button"
+                data-onward
+                disabled={!free && wallet.gems < PLAY_ON_GEMS}
+                className="play-button min-h-14 w-full gap-2 text-xl disabled:opacity-50"
+                onClick={() => act({ type: "playOn" })}
+              >
+                {text.playOn}
+                {!free && (
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- a tiny WebP file */}
+                    <img src={gemArt.src} alt="" className="size-7" />
+                    <span aria-label={text.gems(PLAY_ON_GEMS)}>{PLAY_ON_GEMS}</span>
+                  </>
+                )}
+              </button>
+              {!free && wallet.gems < PLAY_ON_GEMS && <p className="text-sm">{text.needGems(PLAY_ON_GEMS - wallet.gems)}</p>}
+            </>
+          )}
+          {canExtend && (free || wallet.tools.time > 0) && (
+            <button type="button" className={QUIET} onClick={() => pressTool("time")}>
               {byGuess ? text.addGuess : text.addTime}
             </button>
           )}
-          {game.Answer && canExtend && (
-            <button type="button" className="play-button-quiet" onClick={() => act({ type: "showAnswer" })}>
+          <button type="button" data-onward className={cn(AGAIN, "w-full")} onClick={() => step("restart")}>
+            {text.again}
+          </button>
+          {!free && atStake > 0 && goOn && <p className="text-sm">{text.streakAtStake(atStake)}</p>}
+          {game.Answer && goOn && (
+            <button type="button" className={QUIET} onClick={() => act({ type: "showAnswer" })}>
               {text.showAnswer}
             </button>
           )}
-          <Link replace href={mapHref} onClick={(event) => backIfBehind(event, mapHref)} className="play-button-quiet">
-            {text.map}
-          </Link>
-        </Modal>
+        </LoseScreen>
       ) : null}
     </div>
   );
