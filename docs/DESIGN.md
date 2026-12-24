@@ -392,6 +392,9 @@ One bag and one wallet for all games, with two currencies, always shown as coins
 | Add time | 60 more seconds, once per attempt; one more guess on a level with limited guesses and no clock | 250 | 14% |
 | Auto-solve | finishes the board | 5000 | 1% |
 
+A level with no clock and no limit on guesses has no use for Add time: the button is not shown, and the others share the
+row. A tool that is only spent, or waits for the try to run, stays and is dimmed.
+
 - First win: 10 coins, boss 50 (instead of 10). Each new star: 5. A perfect chapter of 20 levels gives 540;
   longer chapters give more.
 - Bonus stages and bosses drop one tool, on the first win only. Replays pay for new stars only.
@@ -421,7 +424,7 @@ One JSON object in the browser, `game-center:save`, version 1 (`packages/puzzle-
 - The sandbox never touches progress, coins, or tools.
 - One sandbox screen for every game on the engine: presets fill the params, every param can be changed, and the same
   seed gives the same puzzle. It shows what the bot says about the puzzle, and plays it on the player's board with
-  Hint, Check, Add time, and Auto-solve as often as wanted. A released level can be loaded to look at it.
+  Hint, Check, Add time, and Auto-solve as often as wanted. A tool or param that can do nothing there is not shown. A released level can be loaded to look at it.
 - A tier is a preset of the generator of one game, not a way of thinking, and players never see it. Its name follows the
   theme of the game, its icon is a `lucide` icon (`TIER_ICONS` in `packages/ui`), and its colors are shades of the card
   color (`tierShades`). Changing names, icons, or colors never changes a puzzle.

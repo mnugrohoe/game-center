@@ -95,11 +95,14 @@ const extend = <B>(s: Session<B>, level: Level<unknown>, now: number): Session<B
   runningSince: s.runningSince ?? now,
 });
 
+/** Whether a level has a use for the tool at all; one without is not shown. */
+export const hasTool = (level: Level<unknown>, tool: Tool): boolean =>
+  tool !== "time" || (level.rules.timeLimit ?? level.rules.attempts) !== undefined;
+
 /** Whether a tool can do something now. Ask before taking it from the bag. */
 export function canUse(s: Session<unknown>, level: Level<unknown>, tool: Tool): boolean {
   if (tool === "time") {
-    const { timeLimit, attempts } = level.rules;
-    if ((timeLimit ?? attempts) === undefined || s.answerSeen) return false;
+    if (!hasTool(level, tool) || s.answerSeen) return false;
     // Once per try, except in the sandbox.
     if (!level.rules.unlimited && s.tools.time > 0) return false;
     return s.phase === "playing" || canPlayOn(s, level);

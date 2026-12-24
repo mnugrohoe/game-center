@@ -22,6 +22,8 @@ export interface SandboxParam {
   toggle?: boolean;
   /** What a value is called, shown in place of the number. */
   show?: (value: number) => string;
+  /** False when the param does nothing with the other values; it is then not shown. */
+  when?: (values: SandboxValues) => boolean;
 }
 
 export type SandboxValues = Record<string, number>;
@@ -159,7 +161,7 @@ export function Sandbox<P, B, M>({ def }: { def: SandboxDef<P, B, M> }) {
         </section>
 
         <section aria-label="Params" inert={busy} className="flex flex-col gap-3">
-          {def.params.map(({ key, label, min, max, step = 1, toggle, show }) =>
+          {def.params.filter((param) => param.when?.(values) ?? true).map(({ key, label, min, max, step = 1, toggle, show }) =>
             toggle ? (
               <label key={key} className="flex min-h-11 items-center justify-between gap-3 font-semibold">
                 {label}

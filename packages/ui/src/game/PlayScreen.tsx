@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import * as m from "motion/react-m";
 import { ChevronLeft, CircleQuestionMark, Pause, Redo2, RotateCcw, Undo2, X } from "lucide-react";
 import {
-  buyTool, canPlayOn, canUse, elapsedAt, isOpen, remainingAt, resultOf, rulesOf, PLAY_ON_GEMS, TOOL_PRICE, walletOf, type Level, type Tool,
+  buyTool, canPlayOn, canUse, elapsedAt, hasTool, isOpen, remainingAt, resultOf, rulesOf, PLAY_ON_GEMS, TOOL_PRICE, walletOf, type Level, type Tool,
 } from "@game-center/puzzle-core/game";
 import { gradeOf } from "@game-center/puzzle-core/game/grade";
 import { cn } from "../cn";
@@ -253,8 +253,8 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
             <RotateCcw className="size-5" aria-hidden />
           </IconButton>
         </div>
-        <div className="grid grid-cols-4 gap-2">
-          {TOOL_ICONS.map(([tool, Icon]) => (
+        <div className="grid auto-cols-fr grid-flow-col gap-2">
+          {TOOL_ICONS.filter(([tool]) => hasTool(level, tool)).map(([tool, Icon]) => (
             <button
               key={tool}
               type="button"

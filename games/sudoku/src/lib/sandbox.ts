@@ -23,7 +23,7 @@ export const params: Def["params"] = [
   { key: "variant", label: "Variant", value: 1, min: 1, max: KINDS.length, show: (n) => VARIANTS[KINDS[n - 1]].name },
   { key: "shape", label: "Board", value: 3, min: 1, max: SIZES.length, show: (n) => `${SIZES[n - 1]}×${SIZES[n - 1]}` },
   { key: "tier", label: "Tier", value: 0, min: 0, max: GRADES.length, show: (n) => TIERS[n] },
-  { key: "givens", label: "Digits given, percent (tier Any only)", value: 40, min: 0, max: 70 },
+  { key: "givens", label: "Digits given, percent", value: 40, min: 0, max: 70, when: ({ tier }) => tier === 0 },
   { key: "upTo", label: "Heaviest technique", value: TECHNIQUES.length, min: at("nakedSingle"), max: TECHNIQUES.length, show: nameOf },
   { key: "atLeast", label: "Needs at least", value: 1, min: 1, max: TECHNIQUES.length, show: nameOf },
 ];

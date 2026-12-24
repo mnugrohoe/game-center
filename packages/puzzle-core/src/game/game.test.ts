@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import {
-  ADD_TIME_MS, buyTool, canPlayOn, canUse, elapsedAt, emptySave, isOpen, keepStreak, mergeSaves, noTools, parseSave,
+  ADD_TIME_MS, buyTool, canPlayOn, canUse, elapsedAt, emptySave, hasTool, isOpen, keepStreak, mergeSaves, noTools, parseSave,
   payPlayOn, recordLoss, recordWin, reduce,
   remainingAt, resultOf, rollTool, scoreOf, spendTool, starsOf, startSession, TOOL_DROP, toSaved, usedTool, walletOf,
   type Action, type GameRules, type Level, type LevelRules, type SaveData, type Session,
@@ -265,5 +265,16 @@ describe("gems, playing on, and the win streak", () => {
     expect(recordLoss(won, "toy-1", 2).streak?.count).toBe(1); // a replay risks nothing
     expect(mergeSaves(won, lost)).toEqual(mergeSaves(lost, won));
     expect(mergeSaves(won, lost).streak?.count).toBe(0);
+  });
+});
+
+describe("tools of a level", () => {
+  const level = (rules: object) => ({ id: "x", n: 1, chapter: 1, kind: "normal" as const, rules, par: 0, effort: 0, puzzle: null });
+
+  it("has Add time only with a clock or a limit on guesses", () => {
+    expect(hasTool(level({}), "time")).toBe(false);
+    expect(hasTool(level({ timeLimit: 60 }), "time")).toBe(true);
+    expect(hasTool(level({ attempts: 8 }), "time")).toBe(true);
+    expect(["hint", "check", "solve"].every((tool) => hasTool(level({}), tool as "hint"))).toBe(true);
   });
 });
