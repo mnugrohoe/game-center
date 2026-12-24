@@ -52,7 +52,7 @@ hurries the player, and the only loop is the idle one (below), which a touch end
 | `amber-edge` | `#b9741a` | lower edge of the main button |
 | `ribbon` | `#c22f45` | the close button of the win panel |
 | red 400 (Tailwind) | | a wrong entry, always with a border or a word |
-| red 700 (Tailwind) | | a wrong rectangle in Shikaku, under a light number; the border of a wrong entry in Kings |
+| red 700 (Tailwind) | | a wrong rectangle in Shikaku, under a light number; a wrong king or cross in Kings |
 
 Game accents: Orbit `#ffc54a`, Kings `#f7a8c4`, Shikaku `#8fe0c2`, Trio `#c9a7ff`, Trail `#ffa78a`, Tower `#9ccbff`.
 
@@ -214,7 +214,8 @@ They are chosen when the game joins the engine. The files there now are drafts, 
   the other pieces, so that their colours match the CSS: a shine turns the dark green grey, and the colour is a rule.
 - Tower: round pegs with their sign (red plus, yellow star, green triangle, blue line, purple diamond), an empty slot
   with a rim, a full yellow pin and a white ring as clue. The floors are `dusk` blocks on a tray.
-- Kings: a `dusk` crown with gold points and a `dusk` cross. The regions stay flat CSS colours with thick `night`
+- Kings: the crown on the board is the flat `lucide` icon, which reads better than the 3D one on a small cell (decided
+  by the owner on 2026-12-24); the cross is a `dusk` toy piece. The regions stay flat CSS colours with thick `night`
   borders, not blocks: a block in every cell would blur where a region ends. The lower edge of a region shows.
 
 Starting values, to be changed per game: block 0.92 of a cell wide, 0.2 high, corner 0.09; a cell that cannot be

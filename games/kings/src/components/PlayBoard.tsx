@@ -1,12 +1,12 @@
 "use client";
 
 import { useRef, useState, type PointerEvent } from "react";
+import { Crown } from "lucide-react";
 import { cn } from "@game-center/ui/cn";
 import { localize, type BoardProps, beat } from "@game-center/ui/game";
 import { getRegionBorders } from "@game-center/puzzle-core/grid";
 import { attacks, kingsOn, type Cell, type KingsLevelPuzzle, type Mark, type Marks } from "../lib/reason";
 import { conflictsOf, placeKey, type KingsMove } from "../lib/rules";
-import king from "../art/king.webp";
 import cross from "../art/mark.webp";
 
 /** Regions next to each other often have numbers next to each other, so those differ the most. */
@@ -154,23 +154,20 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hintMove, because, won
               >
                 <span
                   className={cn(
-                    "flex size-full items-center justify-center rounded-lg border-2 border-transparent",
+                    "flex size-full items-center justify-center rounded-lg border-2 border-transparent text-night",
                     because.has(place) && "border-dashed border-night",
                     hinted.has(place) && "border-night bg-mist",
                     // The delay lets a tap pass through "king" on the way to "empty".
-                    conflict && "animate-shake border-red-700 bg-red-400 transition-colors delay-500",
-                    marked && "border-red-700 bg-red-400",
+                    conflict && "animate-shake bg-red-700 text-mist transition-colors delay-500",
+                    marked && "bg-red-700 text-mist",
                   )}
                   style={conflict ? { animationDelay: "500ms" } : undefined}
                 >
                   {mark === 2 && (
-                    // eslint-disable-next-line @next/next/no-img-element -- a tiny WebP file
-                    <img
+                    <Crown
                       key={won ? "won" : "king"}
-                      src={king.src}
-                      alt=""
-                      // Larger than its box: the image has room around the crown.
-                      className={cn("size-full scale-125", won ? "animate-hop" : "animate-crown")}
+                      aria-hidden
+                      className={cn("size-7/10 fill-current", won ? "animate-hop" : "animate-crown")}
                       style={won ? { animationDelay: `${r * 80}ms` } : undefined}
                     />
                   )}

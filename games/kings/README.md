@@ -66,7 +66,7 @@ solution is left. The random boards of the sandbox nearly always have many solut
 
 ## The board answers
 
-A king is a toy crown that drops onto its cell. The map lies among castle towers.
+A king is a crown that drops onto its cell. The map lies among castle towers.
 
 | The player | The board |
 |---|---|
