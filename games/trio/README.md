@@ -70,7 +70,20 @@ Two features are shape and color, the third is number, the fourth is filling.
 | 20, boss | 12 | 4 | 4 of 4 | 0 | 2 | 2 | 0 | 185 s, limit 330 s |
 
 These numbers come from the frozen `src/lib/levels.json`; the times are estimates of the bot, not of players. The middle columns count the trios the bot takes. The boss gives 1.75 times the estimated time.
-At most 12 cards in chapter 1, so that three columns fit a phone.
+At most 12 cards on any board, so that three columns fit a phone.
+
+## Chapters 2 to 6
+
+| Chapter | Levels | Boards | Estimated time of a level | Boss |
+|---|---|---|---|---|
+| 2. Full Spread | 18 | 9 to 12 cards | 20 to 225 s | 225 s, limit 400 s |
+| 3. Quick Eyes | 12 | 6 to 12 cards | 15 to 229 s | 229 s, limit 410 s |
+| 4. Deep Deck | 24 | 9 to 12 cards | 36 to 257 s | 257 s, limit 450 s |
+| 5. Wild Shuffle | 10 | 6 to 12 cards | 24 to 252 s | 252 s, limit 450 s |
+| 6. Grand Match | 16 | 9 to 12 cards | 57 to 278 s | 278 s, limit 490 s |
+
+100 levels in all. Every chapter has one bonus before its last stretch and ends with its boss. The plans are in
+`src/lib/levels.build.test.ts`; the times are estimates of the bot, not of players.
 
 ## The board answers
 

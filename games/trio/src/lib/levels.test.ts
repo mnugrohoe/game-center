@@ -10,8 +10,15 @@ import { findAllTrios } from "./solver";
 
 describe("Trio levels", () => {
   it("never change once released", () => {
-    // One hash per released chapter. Add a line for a new chapter; never edit an old one.
-    const released = ["6c8f2dfb8126159a"];
+    // One hash per chapter. Once a chapter is on master its line never changes.
+    const released = [
+      "6c8f2dfb8126159a",
+      "c1ec760fcecb8a09",
+      "e7ea8ea675392844",
+      "b3b4d21f7da8f11a",
+      "3dbb7953c746aafa",
+      "6394e9003941d241",
+    ];
     const hashes = released.map((_, i) =>
       createHash("sha256").update(JSON.stringify(data[i])).digest("hex").slice(0, 16),
     );

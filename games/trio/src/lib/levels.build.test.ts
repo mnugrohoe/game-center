@@ -7,6 +7,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
+import { planChapter } from "@game-center/puzzle-core/game/plan";
 import { mkRng, shuffle } from "@game-center/puzzle-core";
 import { deck } from "./deck";
 import { decodeCard, type StoredLevel } from "./levels";
@@ -29,6 +30,8 @@ interface Wish {
 const wish = (cards: number, features: Wish["features"], target: number, hard: Wish["hard"], at: number, kind?: Wish["kind"]): Wish =>
   ({ cards, features, target, hard, at, kind });
 
+const stage = (cards: number, features: Wish["features"], target: number, hard: Wish["hard"]) => ({ cards, features, target, hard });
+
 /** One plan per chapter, of any length. */
 const PLANS: Wish[][] = [
   [
@@ -42,6 +45,12 @@ const PLANS: Wish[][] = [
     wish(12, 4, 3, [1, 2], 0.6), wish(12, 4, 4, [1, 2], 0.5), wish(12, 4, 3, [2, 2], 0.7), wish(12, 4, 4, [2, 4], 0.8),
     wish(12, 4, 4, [1, 2], 0.6, "boss"),
   ],
+  // From chapter 2 on: `planChapter(stages, bonus, boss)`.
+  planChapter([[stage(9, 3, 2, [0, 1]), 5], [stage(9, 4, 2, [0, 1]), 5], [stage(12, 4, 3, [0, 1]), 6]], stage(9, 3, 2, [0, 0]), stage(12, 4, 4, [1, 3])),
+  planChapter([[stage(9, 4, 3, [1, 2]), 5], [stage(12, 4, 3, [1, 2]), 5]], stage(6, 2, 2, [0, 0]), stage(12, 4, 4, [2, 4])),
+  planChapter([[stage(12, 3, 4, [0, 3]), 5], [stage(12, 4, 4, [2, 3]), 6], [stage(12, 4, 3, [0, 1]), 5], [stage(12, 4, 4, [1, 3]), 6]], stage(9, 3, 3, [0, 1]), stage(12, 4, 5, [2, 5])),
+  planChapter([[stage(12, 4, 4, [2, 4]), 4], [stage(12, 4, 4, [2, 3]), 4]], stage(6, 3, 2, [0, 0]), stage(12, 4, 5, [2, 5])),
+  planChapter([[stage(12, 4, 4, [2, 3]), 4], [stage(12, 4, 5, [3, 5]), 5], [stage(12, 4, 5, [2, 4]), 5]], stage(9, 4, 2, [0, 1]), stage(12, 4, 6, [3, 6])),
 ];
 const POOL = 3000;
 /** The boss gives this many times the estimated solving time. */

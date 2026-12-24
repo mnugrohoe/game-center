@@ -25,7 +25,7 @@ export const trios: PlayableGame<TrioPuzzle, TrioBoard, TrioMove> = {
   Board: PlayBoard,
   texts: {
     en: {
-      chapters: ["First Trios"],
+      chapters: ["First Trios", "Full Spread", "Quick Eyes", "Deep Deck", "Wild Shuffle", "Grand Match"],
       goal: ({ target = 1 }) => (target === 1 ? "Find 1 trio." : `Find ${target} trios.`),
       answer({ cards }, { last }) {
         if (!last) return null;
