@@ -19,10 +19,11 @@ const text = localize({
 });
 
 /** The block of a card, stretched from one image: the corners stay, the middle grows. */
-const block = (corner: number) =>
-  ({ borderStyle: "solid", borderWidth: 0, borderImage: `url(${cardBlock.src}) 25% fill / ${corner}px` }) as const;
-const CARD = block(32);
-const SLOT = block(16);
+// The image has a clear margin of its own; the outset lets the visible block fill its box.
+const block = (corner: number, outset: number) =>
+  ({ borderStyle: "solid", borderWidth: 0, borderImage: `url(${cardBlock.src}) 25% fill / ${corner}px / ${outset}px` }) as const;
+const CARD = block(20, 3);
+const SLOT = block(16, 2.5);
 
 /** The symbols of one card. Sizes follow the width of the nearest container. */
 const Symbols = ({ card, size }: { card: CardType; size: string }) => (
@@ -40,7 +41,7 @@ function Slot({ cards, set, again }: { cards: CardType[]; set?: Triple; again: b
   return (
     <li
       className={cn(
-        "@container flex h-19 max-w-14 flex-1 flex-col justify-evenly rounded-xl",
+        "@container flex h-18 max-w-14 flex-1 flex-col justify-evenly rounded-xl",
         set ? "animate-pop" : "border-2 border-dashed border-haze/40",
         again && "ring-3 ring-sunlight",
       )}
@@ -63,7 +64,7 @@ export function PlayBoard({ puzzle, board, rules, onMove, wrong, hinted, won }: 
   const answer = (place: number) => (last?.cards.includes(place) ? last.result : null);
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2">
       {slots > 0 && (
         <ul aria-label={text.foundOf(found.length, slots)} className="flex justify-center gap-2">
           {Array.from({ length: slots }, (_, i) => (
@@ -90,26 +91,26 @@ export function PlayBoard({ puzzle, board, rules, onMove, wrong, hinted, won }: 
               aria-label={[text.card(card), useless && text.useless, isHinted && text.hinted].filter(Boolean).join(", ")}
               onClick={() => onMove({ tap: place })}
               className={cn(
-                "idle-piece group play-focus touch-manipulation rounded-xl",
+                "idle-piece group play-focus touch-manipulation rounded-lg",
                 (won || result === "found") && "animate-hop",
               )}
               style={won ? { animationDelay: `${(Math.floor(place / 3) + (place % 3)) * 40}ms` } : beat(place)}
             >
               {/* Dealt on a wrapper of its own, so that a shake does not deal the card again. */}
               <span className="block animate-deal" style={{ animationDelay: `${place * 40}ms` }}>
-              <span
-                style={CARD}
-                className={cn(
-                  "@container flex aspect-8/5 items-center justify-center rounded-xl transition",
-                  "group-hover:brightness-105 group-active:scale-95",
-                  isPicked && "-translate-y-1 ring-3 ring-sunlight",
-                  isHinted && "ring-moonlight",
-                  result === "wrong" && "animate-shake ring-3 ring-red-400",
-                  useless && "opacity-40",
-                )}
-              >
-                <Symbols card={card} size="35cqw" />
-              </span>
+                <span
+                  style={CARD}
+                  className={cn(
+                    "@container flex aspect-8/5 items-center justify-center rounded-lg transition",
+                    "group-hover:brightness-105 group-active:scale-95",
+                    isPicked && "-translate-y-1 ring-3 ring-sunlight",
+                    isHinted && "ring-moonlight",
+                    result === "wrong" && "animate-shake ring-3 ring-red-400",
+                    useless && "opacity-40",
+                  )}
+                >
+                  <Symbols card={card} size="31cqw" />
+                </span>
               </span>
             </button>
           );
