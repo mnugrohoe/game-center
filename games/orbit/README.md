@@ -60,6 +60,19 @@ The bot solves a level with the lightest one that works. It gives each step an e
 
 These numbers come from the frozen `src/lib/levels.json`; the times are estimates of the bot, not of players. The middle columns count the steps of each kind. The boss gives 1.75 times the estimated time.
 
+## Chapters 2 to 6
+
+| Chapter | Levels | Boards | Estimated time of a level | Boss |
+|---|---|---|---|---|
+| 2. Twin Moons | 14 | 4×4 to 6×6 | 37 to 134 s | 134 s, limit 240 s |
+| 3. Long Night | 22 | 4×4 to 8×8 | 32 to 170 s | 170 s, limit 300 s |
+| 4. Solstice | 12 | 4×4 to 8×8 | 41 to 189 s | 189 s, limit 340 s |
+| 5. Eclipse | 18 | 4×4 to 8×8 | 41 to 186 s | 186 s, limit 330 s |
+| 6. Aurora | 14 | 6×6 to 8×8 | 49 to 175 s | 175 s, limit 310 s |
+
+100 levels in all. Every chapter has one bonus before its last stretch and ends with its boss. The plans are in
+`src/lib/levels.build.test.ts`; the times are estimates of the bot, not of players.
+
 ## The board answers
 
 The board is a tray with one toy block per cell; a fixed cell is a lower, darker block. The map lies among planets.

@@ -7,6 +7,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
+import { planChapter } from "@game-center/puzzle-core/game/plan";
 import { ORBIT_TIERS } from "./difficulty";
 import { generateOrbitBoard } from "./generator";
 import { encodePuzzle, type StoredLevel } from "./levels";
@@ -17,9 +18,11 @@ const FILE = join(import.meta.dirname, "levels.json");
 type Steps = [min: number, max: number];
 interface Wish {
   size: number;
-  /** Steps that need counting, and steps that need a whole line. The rest is about neighbours; no level needs "what if". */
+  /** Steps that need counting, and steps that need a whole line. The rest is about neighbours. */
   count: Steps;
   line: Steps;
+  /** Only late chapters ask for it. */
+  whatIf?: Steps;
   /** 0 = the lightest puzzle that fits, 1 = the heaviest. */
   at: number;
   kind?: "bonus" | "boss";
@@ -28,6 +31,7 @@ interface Wish {
 const wish = (size: number, count: Steps, line: Steps, at: number, kind?: Wish["kind"]): Wish => ({ size, count, line, at, kind });
 const NONE: Steps = [0, 0];
 const ANY: Steps = [0, 99];
+const stage = (size: number, count: Steps, line: Steps, whatIf?: Steps) => ({ size, count, line, whatIf });
 
 /** One plan per chapter, of any length. Levels are chosen by the thinking they need, not only by how long they are. */
 const PLANS: Wish[][] = [
@@ -41,6 +45,12 @@ const PLANS: Wish[][] = [
     wish(4, [1, 2], NONE, 0.4, "bonus"),
     wish(6, ANY, [2, 2], 0.5), wish(6, ANY, [3, 3], 0.6), wish(6, ANY, [2, 2], 0.7), wish(6, ANY, [4, 6], 0.7), wish(6, ANY, [3, 3], 0.4, "boss"),
   ],
+  // From chapter 2 on: `planChapter(stages, bonus, boss)`.
+  planChapter([[stage(6, [2, 5], NONE), 4], [stage(6, ANY, [1, 2]), 4], [stage(6, ANY, [2, 4]), 4]], stage(4, [1, 2], NONE), stage(6, ANY, [3, 5])),
+  planChapter([[stage(6, ANY, [1, 2]), 5], [stage(6, ANY, [2, 4]), 5], [stage(8, [3, 12], NONE), 5], [stage(8, ANY, [1, 2]), 5]], stage(4, NONE, NONE), stage(8, ANY, [2, 5])),
+  planChapter([[stage(6, ANY, [3, 6]), 5], [stage(8, ANY, [2, 4]), 5]], stage(4, [1, 3], NONE), stage(8, ANY, [3, 7])),
+  planChapter([[stage(8, ANY, [1, 3]), 5], [stage(6, ANY, ANY, [1, 2]), 5], [stage(8, ANY, [3, 6]), 6]], stage(4, [2, 4], NONE), stage(8, ANY, [3, 12])),
+  planChapter([[stage(8, ANY, [2, 6]), 4], [stage(6, ANY, ANY, [1, 3]), 4], [stage(8, ANY, [2, 5]), 4]], stage(6, [1, 2], NONE), stage(8, ANY, [3, 12])),
 ];
 const POOL_PER_SHAPE = 200;
 /** The boss gives this many times the estimated solving time. */
@@ -51,6 +61,7 @@ function shapes(): [number, number, number][] {
   const out: [number, number, number][] = [];
   for (const filled of [3, 4, 5, 6, 7]) for (const links of [2, 3, 4]) out.push([4, filled, links]);
   for (const filled of [6, 8, 10, 12, 14, 16, 18, 20, 22]) for (const links of [4, 6, 8, 10]) out.push([6, filled, links]);
+  for (const filled of [20, 24, 28, 32, 36, 40]) for (const links of [8, 12, 16]) out.push([8, filled, links]);
   return out;
 }
 
@@ -76,10 +87,10 @@ it.skipIf(!process.env.BUILD_LEVELS)("builds the next chapter", { timeout: 600_0
   });
   pool.sort((a, b) => a.rating.effort - b.rating.effort);
 
-  const added = plan.map(({ size, count, line, at, kind = "normal" }, i): StoredLevel => {
+  const added = plan.map(({ size, count, line, whatIf = NONE, at, kind = "normal" }, i): StoredLevel => {
     const fits = pool.filter(
       ({ puzzle, rating: { steps } }) =>
-        puzzle.size === size && steps.whatIf + steps.free === 0 && within(steps.count, count) && within(steps.line, line),
+        puzzle.size === size && steps.free === 0 && within(steps.whatIf, whatIf) && within(steps.count, count) && within(steps.line, line),
     );
     expect(fits.length, `puzzles for level ${i + 1}`).toBeGreaterThan(5);
     const best = fits[Math.round((fits.length - 1) * at)];

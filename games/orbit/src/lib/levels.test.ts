@@ -17,8 +17,15 @@ const isRight = (level: (typeof orbitLevels)[number], board: Grid): boolean =>
 
 describe("Orbit levels", () => {
   it("never change once released", () => {
-    // One hash per released chapter. Add a line for a new chapter; never edit an old one.
-    const released = ["da241c65945a9837"];
+    // One hash per chapter. Once a chapter is on master its line never changes.
+    const released = [
+      "da241c65945a9837",
+      "b6e1f74042fde6e8",
+      "473270c13fe7ec44",
+      "575b7af3a33dec08",
+      "a25392ed290a0682",
+      "75683b02f85072d3",
+    ];
     const hashes = released.map((_, i) =>
       createHash("sha256").update(JSON.stringify(data[i])).digest("hex").slice(0, 16),
     );

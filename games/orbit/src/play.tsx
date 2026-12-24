@@ -23,7 +23,7 @@ export const orbit: PlayableGame<OrbitLevelPuzzle, Grid, OrbitMove> = {
   Board: PlayBoard,
   texts: {
     en: {
-      chapters: ["First Light"],
+      chapters: ["First Light", "Twin Moons", "Long Night", "Solstice", "Eclipse", "Aurora"],
       howTo: [
         {
           text: "Tap a cell to change it.",
