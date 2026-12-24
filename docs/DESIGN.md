@@ -180,11 +180,11 @@ length. The usual order:
 The next chapter starts easier than the boss before it.
 
 A level is chosen by the thinking it needs, not only by its length: a chapter brings in one new way of thinking at a time.
-A puzzle does not need to have only one solution. In Kings a level never needs a guess, and so has only one. The boss gives 1.75 times the
+A puzzle does not need to have only one solution. In Kings and Shikaku a level never needs a guess, and so has only one. The boss gives 1.75 times the
 estimated solving time; in Tower it gives fewer guesses instead.
 
 The rules, ways of thinking, levels, and board of one game are in its own page: [Mambo](../games/mambo/README.md),
-[Sets](../games/sets/README.md), [Tower](../games/tower/README.md), [Kings](../games/kings/README.md).
+[Sets](../games/sets/README.md), [Tower](../games/tower/README.md), [Kings](../games/kings/README.md), [Shikaku](../games/shikaku/README.md).
 
 ### Rules per level
 

@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./levels": "./src/lib/levels.ts",
     "./meta": "./src/meta.ts",
     "./screen": "./src/screen.tsx",
     "./components/*": "./src/components/*.tsx"

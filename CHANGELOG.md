@@ -9,6 +9,8 @@
   The old screen is in the sandbox.
 - Tower on the shared engine: a first chapter of 20 levels, a new board, a guide, and one extra guess as a tool.
 - Kings on the shared engine: a first chapter of 20 levels that need no guessing, a new board with swiping, and a guide.
+- Shikaku: rules, bot, and a first chapter of 20 levels up to 10×12 that need no guessing, made by laying rectangles
+  instead of cutting the board with straight lines. Players still see the old screen.
 - A page per game with screenshots, rules, every level, the board, and the tools: `games/<id>/README.md`.
 
 ### Changed
