@@ -52,7 +52,7 @@ hurries the player, and the only loop is the idle one (below), which a touch end
 | `amber-edge` | `#b9741a` | lower edge of the main button |
 | `ribbon` | `#c22f45` | the close button of the win panel |
 | red 400 (Tailwind) | | a wrong entry, always with a border or a word |
-| red 700 (Tailwind) | | a wrong rectangle in Shikaku, under a light number |
+| red 700 (Tailwind) | | a wrong rectangle in Shikaku, under a light number; the border of a wrong entry in Kings |
 
 Game accents: Orbit `#ffc54a`, Kings `#f7a8c4`, Shikaku `#8fe0c2`, Trio `#c9a7ff`, Trail `#ffa78a`, Tower `#9ccbff`.
 
@@ -163,7 +163,7 @@ board, and not at all with reduced motion.
 - Home: the game played last as a wide cover with Play or Continue and its progress, then a card per game with its cover,
   level, and stars. Only numbers from the save; no ratings or player counts. A game without levels says "Coming soon".
 - A themed game sets the shapes beside the path of its map, the shape of a level, and the colour of a won one; layout,
-  buttons, and dialogs stay shared. Ornaments never lie on a board or a touch target. The others follow one by one.
+  buttons, and dialogs stay shared. Ornaments never lie on a board or a touch target. Trail follows when it is on the engine.
 
   | Themed | Beside the path | Levels |
   |---|---|---|

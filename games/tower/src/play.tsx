@@ -14,7 +14,7 @@ const Compare = ({ answer, guess }: { answer: number[]; guess: number[] }) => (
   <div className="flex flex-col gap-3">
     <div className="flex items-center justify-center gap-6">
       <Floor row={answer} />
-      <EyeOff className="mr-15 size-5 text-haze" aria-hidden />
+      <EyeOff className="mr-20 size-5 text-haze" aria-hidden />
     </div>
     <Floor row={guess} answer={answer} />
   </div>

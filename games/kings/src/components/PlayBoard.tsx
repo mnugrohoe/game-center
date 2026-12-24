@@ -144,7 +144,7 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hintMove, because, won
                   edge.bottom ? "border-b-2 border-b-night" : "border-b",
                   edge.right ? "border-r-2 border-r-night" : "border-r",
                   // The lower edge of a region shows, like the pieces of a toy.
-                  edge.bottom && "shadow-block",
+                  edge.bottom && "shadow-edge",
                   edge.top && edge.left && "rounded-tl-xl",
                   edge.top && edge.right && "rounded-tr-xl",
                   edge.bottom && edge.left && "rounded-bl-xl",

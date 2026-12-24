@@ -21,8 +21,8 @@ export const kings: PlayableGame<KingsLevelPuzzle, Marks, KingsMove> = {
   art,
   // Castle towers beside the path, and each level a shield.
   theme: {
-    plots: ["h-20 w-14 rounded-t-full rounded-b-md bg-game-kings/30", "h-24 w-12 rounded-t-full rounded-b-md bg-mist/20", "h-16 w-14 rounded-t-full rounded-b-md bg-sunlight/30", "h-20 w-12 rounded-t-full rounded-b-md bg-game-trio/30"],
-    shape: "rounded-t-lg rounded-b-full",
+    plots: ["h-20 w-14 rounded-t-4xl rounded-b-md bg-game-kings/30", "h-20 w-12 rounded-t-4xl rounded-b-md bg-mist/20", "h-16 w-14 rounded-t-4xl rounded-b-md bg-sunlight/30", "h-20 w-12 rounded-t-4xl rounded-b-md bg-game-trio/30"],
+    shape: "rounded-t-lg rounded-b-4xl",
     won: "bg-game-kings",
   },
   id: "kings",

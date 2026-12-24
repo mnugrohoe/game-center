@@ -121,6 +121,8 @@
   --animate-win:    appear 250ms ease-out 450ms backwards;
   --animate-rays:   rays 2400ms ease-out backwards;
   --animate-ribbon: pop 300ms ease-out 900ms backwards;
+  /* Only the lower edge, for pieces that touch each other. */
+  --shadow-edge:       inset 0 -4px 0 rgb(0 0 0 / 0.22);
   --shadow-block:      inset 0 -4px 0 rgb(0 0 0 / 0.22), inset 0 1px 0 rgb(255 255 255 / 0.45);
 
   --animate-pop:    pop 220ms ease-out;
