@@ -65,6 +65,10 @@ Not built, and free to change.
 | 5 | Sum Cellar | about 18 | killer 4×4 and 6×6, 9×9 easy to super |
 | 6 | Deep End | about 14 | classic 9×9 hard and super, then the two mixed variants |
 
+## More variants
+
+What else exists, and what each would take to build: [VARIANTS.md](VARIANTS.md).
+
 ## Where the ideas come from
 
 - Variant rules: <https://eev.ee/fyi/variant-sudoku/>, <https://www.gmpuzzles.com/blog/category/sudoku/>
