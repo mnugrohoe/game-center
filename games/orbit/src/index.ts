@@ -1,8 +1,4 @@
 /**
- * Barrel index
+ * The package entry. Screens and rules are imported by their own paths, see package.json.
  */
-export * from "./lib";
-export * from "./hooks";
-export * from "./components";
-export * from "./types";
 export * from "./meta";
