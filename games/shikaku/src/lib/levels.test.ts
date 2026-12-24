@@ -104,6 +104,45 @@ describe("Shikaku rules", () => {
     expect(shikakuRules.wrongPlaces(puzzle, [first, second])).toEqual([]);
   });
 
+  it("counts no mistake while a wrong rectangle is corrected, and one when it is left behind", () => {
+    const play = (moves: { box: Box; remove?: boolean }[]) =>
+      moves.reduce<Session<Box[]>>(
+        (session, m, i) => reduce(shikakuRules, level, session, { type: "move", move: m, now: i }),
+        startSession(shikakuRules, level),
+      ).mistakes;
+    const wider: Box = { ...wrongBox, h: 2 };
+    const apart: Box = { x: 0, y: puzzle.height - 1, w: 2, h: 1 };
+    const right = solution.find((box) => overlaps(box, wrongBox))!;
+    expect(play([{ box: wrongBox }, { box: right }])).toBe(0);
+    expect(play([{ box: wrongBox }, { box: wider }, { box: right }])).toBe(0);
+    expect(play([{ box: wrongBox }, { box: { x: 0, y: 0, w: 1, h: 1 }, remove: true }])).toBe(0);
+    expect(play([{ box: wrongBox }, { box: apart }])).toBe(1);
+  });
+
+  it("marks and takes away a rectangle that matches its number but cannot stay", () => {
+    let checked = 0;
+    for (const { puzzle: large } of shikakuLevels.filter((l) => l.puzzle.width >= 8)) {
+      const answer = new Set(shikakuRules.solve(large, [])!.map(boxKey));
+      for (const clue of large.clues) {
+        for (let w = 1; w <= clue.area; w++) {
+          const h = clue.area / w;
+          if (!Number.isInteger(h)) continue;
+          for (let y = clue.y - h + 1; y <= clue.y; y++) {
+            for (let x = clue.x - w + 1; x <= clue.x; x++) {
+              const box = { x, y, w, h };
+              const inside = x >= 0 && y >= 0 && x + w <= large.width && y + h <= large.height;
+              if (!inside || answer.has(boxKey(box)) || shikakuRules.violations(large, [box]) > 0) continue;
+              expect(shikakuRules.wrongPlaces(large, [box])).toEqual([boxKey(box)]);
+              expect(shikakuRules.hint(large, [box])!.move).toEqual({ box, remove: true });
+              checked++;
+            }
+          }
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(100);
+  });
+
   it("accepts every solution of a board that has more than one", () => {
     const loose = { width: 2, height: 2, clues: [{ x: 0, y: 0, area: 2 }, { x: 1, y: 1, area: 2 }] };
     const all = findSolutions(loose, [], 9);

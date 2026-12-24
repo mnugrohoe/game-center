@@ -204,7 +204,8 @@ locks the board.
 
 - The score comes from speed, minus mistakes and tools used. Undo costs nothing.
 - A mistake is a broken rule left on the board when the player goes on to another place,
-  so passing through "sun" on the way to "moon" is not a mistake. In Tower it is a guess more than the bot needs. After a final move it counts at once.
+ so passing through "sun" on the way to "moon" is not a mistake. In Shikaku, drawing over the last rectangle or
+  removing it is still the same place. In Tower it is a guess more than the bot needs. After a final move it counts at once.
 - 1 to 3 stars from the score. A win with Auto-solve gives at most 1 star.
 - Stars are for collecting; they do not open levels.
 

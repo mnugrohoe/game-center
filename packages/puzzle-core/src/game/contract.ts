@@ -49,6 +49,8 @@ export interface GameRules<P, B, M> {
   applyMove(puzzle: P, board: B, move: M, rules: LevelRules): MoveResult<B> | null;
   /** The place a move works on. Going on to another place settles the previous one. */
   placeOf(move: M): string;
+  /** For a game where another move can still be work on the last place, such as a rectangle drawn over it. */
+  samePlace?(last: string, move: M): boolean;
   /** Judged by the rules only, never by comparing with a stored solution. */
   status(puzzle: P, board: B, rules: LevelRules): "playing" | "won" | "lost";
   /** Number of rules broken on the board right now. */

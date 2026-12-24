@@ -134,6 +134,8 @@ interface Thought {
   option?: Option;
   /** The place that explains the step. */
   because: Box;
+  /** Which earlier removals this step rests on. */
+  rests: (removed: Option) => boolean;
 }
 
 const cellBox = (x: number, y: number): Box => ({ x, y, w: 1, h: 1 });
@@ -146,7 +148,7 @@ const single: Way = (puzzle, state) => {
   if (i < 0) return null;
   const [option] = state.options[i];
   fix(state, option);
-  return { reason: "single", option, because: numberBox(puzzle, i) };
+  return { reason: "single", option, because: numberBox(puzzle, i), rests: (gone) => gone.clue === i };
 };
 
 const reach: Way = (puzzle, state) => {
@@ -157,7 +159,8 @@ const reach: Way = (puzzle, state) => {
     const kept = state.options[clue].filter((option) => option.cells.includes(cell));
     if (kept.length === state.options[clue].length) continue;
     state.options[clue] = kept;
-    return { reason: "reach", because: cellBox(cell % puzzle.width, Math.floor(cell / puzzle.width)) };
+    const because = cellBox(cell % puzzle.width, Math.floor(cell / puzzle.width));
+    return { reason: "reach", because, rests: (gone) => gone.cells.includes(cell) };
   }
   return null;
 };
@@ -167,7 +170,7 @@ const shared: Way = (puzzle, state) => {
     const [first, ...rest] = state.options[i];
     if (state.placed[i] || rest.length === 0) continue;
     const common = new Set(first.cells.filter((cell) => rest.every((option) => option.cells.includes(cell))));
-    if (common.size > 0 && closeCells(state, i, common)) return { reason: "shared", because: numberBox(puzzle, i) };
+    if (common.size > 0 && closeCells(state, i, common)) return { reason: "shared", because: numberBox(puzzle, i), rests: (gone) => gone.clue === i };
   }
   return null;
 };
@@ -181,8 +184,13 @@ const noRoom: Way = (puzzle, state) => {
     if (state.placed[i]) continue;
     const option = state.options[i].find((one) => isStuck(tried(state, one)));
     if (!option) continue;
+    // The number or the cell that would be left without room.
+    const trial = tried(state, option);
+    const number = trial.options.findIndex((list) => list.length === 0);
+    const cell = coverage(trial).findIndex((list) => list.length === 0);
     without(state, option);
-    return { reason: "noRoom", because: numberBox(puzzle, i) };
+    const rests = (gone: Option) => (number < 0 ? gone.cells.includes(cell) : gone.clue === number);
+    return { reason: "noRoom", because: numberBox(puzzle, i), rests };
   }
   return null;
 };
@@ -195,7 +203,8 @@ const whatIf: Way = (puzzle, state) => {
       while (!isStuck(trial) && [single, reach, shared].some((way) => way(puzzle, trial)));
       if (!isStuck(trial)) continue;
       without(state, option);
-      return { reason: "whatIf", because: numberBox(puzzle, i) };
+      // A chain of steps can rest on anything before it.
+      return { reason: "whatIf", because: numberBox(puzzle, i), rests: () => true };
     }
   }
   return null;
@@ -260,6 +269,18 @@ export interface Step {
   because: Box;
 }
 
+/** The heaviest of the steps that really led to the rectangle of this number; others are about other places. */
+function explain(puzzle: ShikakuLevelPuzzle, clue: number, done: { thought: Thought; removed: Option[] }[]): Omit<Step, "box"> {
+  const needed = [(gone: Option) => gone.clue === clue];
+  let heaviest: Thought | null = null;
+  for (const { thought, removed } of [...done].reverse()) {
+    if (!removed.some((gone) => needed.some((rests) => rests(gone)))) continue;
+    needed.push(thought.rests);
+    if (!heaviest || WEIGHT.indexOf(thought.reason) > WEIGHT.indexOf(heaviest.reason)) heaviest = thought;
+  }
+  return { reason: heaviest?.reason ?? "single", because: heaviest?.because ?? numberBox(puzzle, clue) };
+}
+
 /** The next rectangle the bot can be sure of, on a board that keeps `fixed` and can still be finished. */
 export function nextStep(puzzle: ShikakuLevelPuzzle, fixed: Box[]): Step | null {
   const state = startState(puzzle);
@@ -268,19 +289,17 @@ export function nextStep(puzzle: ShikakuLevelPuzzle, fixed: Box[]): Step | null 
     const option = list.find((one) => onBoard.has(boxKey(one.box)));
     if (option) fix(state, option);
   }
-  let heaviest: Pick<Step, "reason" | "because"> | null = null;
+  const done: { thought: Thought; removed: Option[] }[] = [];
   // A number whose rectangle is known, but not yet on the board.
   const known = () => state.options.find((list, i) => !state.placed[i] && list.length === 1)?.[0];
-  for (let option = known(); ; option = known()) {
-    if (option) {
-      const because = numberBox(puzzle, option.clue);
-      return { box: option.box, reason: "single", ...heaviest, because: heaviest?.because ?? because };
-    }
+  for (;;) {
+    const option = known();
+    if (option) return { box: option.box, ...explain(puzzle, option.clue, done) };
+    const before = state.options.flat();
     const thought = think(puzzle, state);
     if (!thought) break;
-    if (!heaviest || WEIGHT.indexOf(thought.reason) > WEIGHT.indexOf(heaviest.reason)) {
-      heaviest = { reason: thought.reason, because: thought.because };
-    }
+    const after = new Set(state.options.flat());
+    done.push({ thought, removed: before.filter((one) => !after.has(one)) });
   }
   // Several solutions are left: take a rectangle of one of them.
   const [solution] = findSolutions(puzzle, fixed, 1);

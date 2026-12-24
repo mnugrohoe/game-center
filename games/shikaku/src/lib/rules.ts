@@ -39,6 +39,12 @@ export const shikakuRules: GameRules<ShikakuLevelPuzzle, Box[], ShikakuMove> = {
 
   placeOf: ({ box }) => boxKey(box),
 
+  /** Drawing over the last rectangle, or taking it away, is still correcting it. */
+  samePlace(last, { box }) {
+    const [x, y, w, h] = last.split("-").map(Number);
+    return overlaps({ x, y, w, h }, box);
+  },
+
   /** Every number has its rectangle, and together they fill the board without overlap. */
   status(puzzle, board) {
     const numbers = new Set(board.map((box) => clueOf(puzzle, box)));

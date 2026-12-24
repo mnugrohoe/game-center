@@ -11,6 +11,9 @@ What all games share (score, stars, coins, tools, saving) is in [DESIGN.md](../.
 - The smallest number is 2.
 - Following the rules wins. No level needs a guess, and so each has one solution.
 
+A rectangle that breaks a rule is a mistake only when the player goes on somewhere else. Drawing over it or removing
+it is still correcting it.
+
 ## Ways of thinking
 
 | Thinking | What the player sees | Effort | Time |
@@ -33,7 +36,7 @@ The bot always takes the easiest step. Fewer numbers that are ready make the sea
 | 13–14 | 8×8 | 11 | Always covered | 90–116 s |
 | 15, bonus | 6×6 | 9 | relaxed | 44 s |
 | 16 | 8×10 | 12 | Always covered | 160 s |
-| 17–19 | 8×10, 9×11 | 16–19 | No room | 186–275 s |
+| 17–19 | 8×10, 9×11 | 16–19 | No room in 17 and 19; 18 is a long run of the earlier ways | 186–275 s |
 | 20, boss | 10×12 | 24 | all four | 354 s, limit 620 s |
 
 These numbers come from the frozen `src/lib/levels.json`; the times are estimates of the bot, not of players. The boss

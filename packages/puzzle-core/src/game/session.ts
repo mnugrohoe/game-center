@@ -125,8 +125,10 @@ export function reduce<P, B, M>(
     future: [],
   });
   /** Count rules the player left broken before going on to another place. */
-  const settle = (s: Session<B>, next: string | null): Session<B> => {
-    if (s.lastPlace === null || s.lastPlace === next) return { ...s, lastPlace: next };
+  const settle = (s: Session<B>, move: M): Session<B> => {
+    const next = rules.placeOf(move);
+    const last = s.lastPlace;
+    if (last === null || last === next || rules.samePlace?.(last, move)) return { ...s, lastPlace: next };
     const broken = rules.violations(level.puzzle, s.board);
     return { ...s, lastPlace: next, settled: broken, mistakes: s.mistakes + (broken > s.settled ? 1 : 0) };
   };
@@ -137,7 +139,7 @@ export function reduce<P, B, M>(
       if (!active) return state;
       const result = rules.applyMove(level.puzzle, state.board, action.move, rulesOf(state, level));
       if (!result) return state;
-      const next = place(settle(run(state), rules.placeOf(action.move)), result.board, result.final);
+      const next = place(settle(run(state), action.move), result.board, result.final);
       if (!result.final) return judge(next);
       // A final move cannot be corrected, so what it broke counts at once.
       const broken = rules.violations(level.puzzle, result.board);
