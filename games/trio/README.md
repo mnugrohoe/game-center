@@ -74,6 +74,8 @@ At most 12 cards in chapter 1, so that three columns fit a phone.
 
 ## The board answers
 
+The cards are toy blocks on a tray, dealt when a level opens. The map lies among loose cards.
+
 | The player | The board |
 |---|---|
 | taps a card | the card rises with a yellow border; a second tap puts it back |

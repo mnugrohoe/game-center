@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Trio has its own place: toy cards dealt onto a tray, and a map among loose cards.
 - Orbit has its own place: a board of toy blocks on a tray, suns and moons that swing in, and a map among planets.
 - Each game's pieces stir in their own way when left alone, also on the home page covers.
 - Gems, a second and rare currency, from bosses, perfect chapters, and the win streak.

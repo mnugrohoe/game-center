@@ -12,6 +12,12 @@ const PLURAL = { symbol: "shapes", color: "colors", texture: "fillings", count: 
 
 export const trios: PlayableGame<TrioPuzzle, TrioBoard, TrioMove> = {
   art,
+  // Loose cards beside the path, and each level a card.
+  theme: {
+    plots: ["h-20 w-14 -rotate-12 rounded-lg bg-mist/30", "h-20 w-14 rotate-6 rounded-lg bg-game-trio/40", "h-20 w-14 -rotate-3 rounded-lg bg-sunlight/30", "h-20 w-14 rotate-12 rounded-lg bg-dawn/40"],
+    shape: "rounded-lg",
+    won: "bg-game-trio",
+  },
   id: "trio",
   name: "Trio",
   rules: trioRules,

@@ -5,7 +5,8 @@ import { localize, type BoardProps, beat } from "@game-center/ui/game";
 import { keyOf, type TrioPuzzle, type Triple } from "../lib/reason";
 import type { TrioBoard, TrioMove } from "../lib/rules";
 import type { CardType } from "../lib/types";
-import SymbolRenderer from "./Shape";
+import cardBlock from "../art/card.webp";
+import { symbolOf } from "./symbols";
 
 const text = localize({
   en: {
@@ -17,9 +18,21 @@ const text = localize({
   },
 });
 
+/** The block of a card, stretched from one image: the corners stay, the middle grows. */
+const block = (corner: number) =>
+  ({ borderStyle: "solid", borderWidth: 0, borderImage: `url(${cardBlock.src}) 25% fill / ${corner}px` }) as const;
+const CARD = block(32);
+const SLOT = block(16);
+
 /** The symbols of one card. Sizes follow the width of the nearest container. */
 const Symbols = ({ card, size }: { card: CardType; size: string }) => (
-  <SymbolRenderer symbol={card.symbol} color={card.color} texture={card.texture} count={card.count} size={size} />
+  <span className="flex w-full items-center justify-center">
+    {Array.from({ length: card.count }, (_, i) => (
+      // The images have room around the symbol, so they may overlap a little.
+      // eslint-disable-next-line @next/next/no-img-element -- a tiny WebP file
+      <img key={i} src={symbolOf(card)} alt="" className="aspect-square shrink-0" style={{ width: size, marginInline: "-3cqw" }} />
+    ))}
+  </span>
 );
 
 /** One place to fill per trio of the target; a small upright card with the three below each other. */
@@ -28,13 +41,14 @@ function Slot({ cards, set, again }: { cards: CardType[]; set?: Triple; again: b
     <li
       className={cn(
         "@container flex h-19 max-w-14 flex-1 flex-col justify-evenly rounded-xl",
-        set ? "animate-pop bg-mist" : "border-2 border-dashed border-haze/40",
+        set ? "animate-pop" : "border-2 border-dashed border-haze/40",
         again && "ring-3 ring-sunlight",
       )}
+      style={set && SLOT}
     >
       {set?.map((place) => (
         <span key={place} role="img" aria-label={text.card(cards[place])}>
-          <Symbols card={cards[place]} size="25cqw" />
+          <Symbols card={cards[place]} size="31cqw" />
         </span>
       ))}
     </li>
@@ -62,7 +76,7 @@ export function PlayBoard({ puzzle, board, rules, onMove, wrong, hinted, won }: 
           ))}
         </ul>
       )}
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-3 gap-2 rounded-2xl border-2 border-dusk bg-tray p-2 shadow-press-dark">
         {cards.map((card, place) => {
           const isPicked = picked.includes(place);
           const useless = wrong.has(String(place));
@@ -76,14 +90,17 @@ export function PlayBoard({ puzzle, board, rules, onMove, wrong, hinted, won }: 
               aria-label={[text.card(card), useless && text.useless, isHinted && text.hinted].filter(Boolean).join(", ")}
               onClick={() => onMove({ tap: place })}
               className={cn(
-                "idle-piece group play-focus touch-manipulation rounded-2xl",
+                "idle-piece group play-focus touch-manipulation rounded-xl",
                 (won || result === "found") && "animate-hop",
               )}
               style={won ? { animationDelay: `${(Math.floor(place / 3) + (place % 3)) * 40}ms` } : beat(place)}
             >
+              {/* Dealt on a wrapper of its own, so that a shake does not deal the card again. */}
+              <span className="block animate-deal" style={{ animationDelay: `${place * 40}ms` }}>
               <span
+                style={CARD}
                 className={cn(
-                  "@container flex aspect-8/5 items-center justify-center rounded-2xl bg-mist transition",
+                  "@container flex aspect-8/5 items-center justify-center rounded-xl transition",
                   "group-hover:brightness-105 group-active:scale-95",
                   isPicked && "-translate-y-1 ring-3 ring-sunlight",
                   isHinted && "ring-moonlight",
@@ -91,7 +108,8 @@ export function PlayBoard({ puzzle, board, rules, onMove, wrong, hinted, won }: 
                   useless && "opacity-40",
                 )}
               >
-                <Symbols card={card} size="26cqw" />
+                <Symbols card={card} size="35cqw" />
+              </span>
               </span>
             </button>
           );
