@@ -55,7 +55,7 @@ function Peg({ color, className }: { color: number | null; className?: string })
 /** A full pin for every color in the right place, a ring for every color in the wrong one. */
 function Clue({ place, color }: { place: number; color: number }) {
   return (
-    <span className="flex w-20 items-center">
+    <span className="flex w-25 items-center">
       {Array.from({ length: place + color }, (_, i) => (
         // eslint-disable-next-line @next/next/no-img-element -- a tiny WebP file
         <img key={i} src={(i < place ? pinPlace : pinColor).src} alt="" className="size-5" />
@@ -137,9 +137,9 @@ export function PlayBoard({ puzzle, board, onMove, wrong, won }: BoardProps<Towe
                     aria-label={[label, marked && text.noFit, text.copy].filter(Boolean).join(". ")}
                     onClick={() => onMove({ row })}
                     className={cn(
-                      "play-focus flex w-full touch-manipulation items-center justify-center rounded-xl border-2 border-transparent bg-dusk shadow-block transition hover:brightness-125",
-                      !small && "py-0.5",
-                      marked && "border-red-400",
+                      "play-focus flex w-full touch-manipulation items-center justify-center rounded-xl bg-dusk shadow-block transition hover:brightness-125",
+                      small ? "py-0.5" : "py-1",
+                      marked && "ring-2 ring-red-400",
                       // A new floor drops onto the tower.
                       i === rows.length - 1 && (won ? "animate-hop bg-tile" : "animate-drop"),
                     )}

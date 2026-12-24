@@ -61,8 +61,8 @@ Game accents: Orbit `#ffc54a`, Kings `#f7a8c4`, Shikaku `#8fe0c2`, Trio `#c9a7ff
 | Orbit | `#343891` | `#141747` |
 | Shikaku | `#14503b` | `#0f352a` |
 | Kings | `#7d2b59` | `#3d122f` |
-| Trio | `#543a99` | `#261850` |
-| Tower | `#1f5a8f` | `#102c4c` |
+| Trio | `#523896` | `#261850` |
+| Tower | `#1b4d7b` | `#102c4c` |
 | Trail | `#8f4228` | `#451b10` |
 
 Set them with `data-game`; without it the two are `dusk` and `night`.

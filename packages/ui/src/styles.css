@@ -190,8 +190,8 @@
 [data-game="orbit"]   { --theme-sky: #343891; --theme-deep: #141747; }
 [data-game="shikaku"] { --theme-sky: #14503b; --theme-deep: #0f352a; }
 [data-game="kings"]   { --theme-sky: #7d2b59; --theme-deep: #3d122f; }
-[data-game="trio"]    { --theme-sky: #543a99; --theme-deep: #261850; }
-[data-game="tower"]   { --theme-sky: #1f5a8f; --theme-deep: #102c4c; }
+[data-game="trio"]    { --theme-sky: #523896; --theme-deep: #261850; }
+[data-game="tower"]   { --theme-sky: #1b4d7b; --theme-deep: #102c4c; }
 [data-game="trail"]   { --theme-sky: #8f4228; --theme-deep: #451b10; }
 
 /* A striped frame in the game's colour. */
