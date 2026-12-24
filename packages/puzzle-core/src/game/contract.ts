@@ -11,6 +11,8 @@ export interface LevelRules {
   timeLimit?: number;
   attempts?: number;
   target?: number;
+  /** Sandbox only: tools that work once per try work again and again. */
+  unlimited?: boolean;
 }
 
 export interface Level<P> {

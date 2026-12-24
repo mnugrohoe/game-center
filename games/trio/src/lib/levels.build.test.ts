@@ -8,6 +8,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { mkRng, shuffle } from "@game-center/puzzle-core";
+import { deck } from "./deck";
 import { decodeCard, type StoredLevel } from "./levels";
 import { rateTrios } from "./reason";
 
@@ -45,14 +46,6 @@ const PLANS: Wish[][] = [
 const POOL = 3000;
 /** The boss gives this many times the estimated solving time. */
 const BOSS_TIME = 1.75;
-
-/** Every card that uses the first features only; the others stay at their first value, texture at solid. */
-function deck(features: Wish["features"]): string[] {
-  const three = [0, 1, 2];
-  return three.flatMap((symbol) => three.flatMap((color) =>
-    (features > 3 ? three : [2]).flatMap((texture) =>
-      (features > 2 ? three : [0]).map((count) => `${symbol}${color}${texture}${count}`))));
-}
 
 it.skipIf(!process.env.BUILD_LEVELS)("builds the next chapter", { timeout: 600_000 }, () => {
   const stored = JSON.parse(readFileSync(FILE, "utf8")) as StoredLevel[][];

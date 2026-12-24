@@ -27,9 +27,12 @@ function resume<P, B, M>(game: PlayableGame<P, B, M>, level: Level<P>): Session<
   return startSession(game.rules, level, Date.now());
 }
 
-/** Runs one level and writes progress in the same step as the move that caused it. */
-export function useSession<P, B, M>(game: PlayableGame<P, B, M>, level: Level<P>) {
-  const [session, setSession] = useState(() => resume(game, level));
+/**
+ * Runs one level and writes progress in the same step as the move that caused it. A `free` try, as in the sandbox,
+ * reads and writes nothing, so its tools never run out.
+ */
+export function useSession<P, B, M>(game: PlayableGame<P, B, M>, level: Level<P>, free = false) {
+  const [session, setSession] = useState(() => (free ? startSession(game.rules, level, Date.now()) : resume(game, level)));
   const [now, setNow] = useState(() => Date.now());
   const [reward, setReward] = useState<Reward | null>(null);
   const latest = useRef(session);
@@ -45,7 +48,7 @@ export function useSession<P, B, M>(game: PlayableGame<P, B, M>, level: Level<P>
 
       let won: Reward | null = null;
       const tool = usedTool(before, after);
-      const done = saveStore.update((save): SaveData | null => {
+      const done = free || saveStore.update((save): SaveData | null => {
         let next: SaveData | null = save;
         if (tool) next = spendTool(next, tool, uniqueId(), at);
         if (!next) return null;
@@ -61,7 +64,7 @@ export function useSession<P, B, M>(game: PlayableGame<P, B, M>, level: Level<P>
       setReward(won);
       return action.type !== "tool" || tool !== null;
     },
-    [game, level],
+    [game, level, free],
   );
 
   const running = session.phase === "playing";

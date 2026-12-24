@@ -16,7 +16,7 @@ const CONFLICTS: Record<Conflict, string> = {
   touch: "These kings touch.",
 };
 
-const kings: PlayableGame<KingsLevelPuzzle, Marks, KingsMove> = {
+export const kings: PlayableGame<KingsLevelPuzzle, Marks, KingsMove> = {
   id: "kings",
   name: "Kings",
   rules: kingsRules,

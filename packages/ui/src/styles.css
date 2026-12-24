@@ -95,6 +95,9 @@
   --color-sunlight:  #ffc54a;
   --color-amber-edge: #b9741a;
   --color-moonlight: #9ccbff;
+  /* A board as scripts/art renders it: a tray, open cells, and solid blocks. */
+  --color-tray:      #211d42;
+  --color-tile:      #65539f;
   --color-mist:      #f4effc;
   --color-haze:      #c0b5e0;
   --font-play:       var(--font-nunito), system-ui, sans-serif;
@@ -111,6 +114,7 @@
   /* A solid lower edge: buttons look like pieces you can press. */
   --shadow-press:      0 4px 0 var(--color-amber-edge);
   --shadow-press-dark: 0 4px 0 #0b0a1c;
+  --shadow-block:      inset 0 -4px 0 rgb(0 0 0 / 0.22), inset 0 1px 0 rgb(255 255 255 / 0.45);
 
   --animate-pop:    pop 220ms ease-out;
   --animate-hop:    hop 450ms ease-out backwards;

@@ -19,7 +19,7 @@ const Compare = ({ answer, guess }: { answer: number[]; guess: number[] }) => (
   </div>
 );
 
-const tower: PlayableGame<TowerLevelPuzzle, TowerBoard, TowerMove> = {
+export const tower: PlayableGame<TowerLevelPuzzle, TowerBoard, TowerMove> = {
   id: "tower",
   name: "Tower",
   rules: towerRules,

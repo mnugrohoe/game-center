@@ -18,7 +18,7 @@ const PAIR: [number, number, number][] = [[0, 0, 3], [2, 1, 3]];
 const TOP = { x: 0, y: 0, w: 3, h: 1 };
 const BOTTOM = { x: 0, y: 1, w: 3, h: 1 };
 
-const shikaku: PlayableGame<ShikakuLevelPuzzle, Box[], ShikakuMove> = {
+export const shikaku: PlayableGame<ShikakuLevelPuzzle, Box[], ShikakuMove> = {
   id: "shikaku",
   name: "Shikaku",
   rules: shikakuRules,

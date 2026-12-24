@@ -14,6 +14,8 @@
 - A page per game with screenshots, rules, every level, the board, and the tools: `games/<id>/README.md`.
 
 ### Changed
+- The sandbox is one screen for Orbit, Trio, Tower, Kings, and Shikaku: editable params with tier presets, a bot
+  report, and the player's board with unlimited tools. The old generator and solver screens of these games are gone.
 - Shikaku is played on the shared engine: a level map with chapter 1 (20 levels, one solution each), drag to draw,
   tap to remove, hints with a reason, and a guide. The old screen moved to the sandbox.
 - Mambo is now called Orbit and Sets is now called Trio; three matching cards are a trio. Old addresses forward.

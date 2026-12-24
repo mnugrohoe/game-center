@@ -62,7 +62,8 @@ gives 1.75 times the estimated time. A board is at most 10×12, so that a cell i
 | draws a rectangle that keeps the rules but cannot stay | it looks like any other until Check |
 | uses a keyboard | Enter on one corner, then on the other; twice on the same cell removes; Escape gives up |
 
-The colors of the rectangles only tell them apart.
+The board looks like its 3D art: open cells are dark tiles in a tray, and every rectangle is one solid block with a darker
+lower edge. The colors of the rectangles only tell them apart.
 
 ## Tools
 

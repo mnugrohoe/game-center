@@ -9,7 +9,7 @@ import { trioRules, type TrioBoard, type TrioMove } from "./lib/rules";
 
 const PLURAL = { symbol: "shapes", color: "colors", texture: "fillings", count: "numbers" } as const;
 
-const trios: PlayableGame<TrioPuzzle, TrioBoard, TrioMove> = {
+export const trios: PlayableGame<TrioPuzzle, TrioBoard, TrioMove> = {
   id: "trio",
   name: "Trio",
   rules: trioRules,

@@ -38,13 +38,15 @@ How games play is decided in [DESIGN.md](DESIGN.md). A game joins the engine wit
 - `src/lib/rules.ts`: a `GameRules` object (`@game-center/puzzle-core/game`), pure and tested.
 - `src/lib/levels.json`: the released levels, one list per chapter of any length. Frozen by a hash in a test.
 - `src/play.tsx`: a `PlayableGame` (`@game-center/ui/game`) with the board component and texts.
-- `src/sandbox.tsx`: the old generator and solver screen, served at `/sandbox/<id>`.
+- `src/lib/sandbox.ts`: params, presets (the tiers), the generator that builds the levels, and the bot report, pure and
+  tested. `src/sandbox.tsx` hands them to the shared `Sandbox` screen (`@game-center/ui/sandbox`), at `/sandbox/<id>`.
 
 Orbit, Trio, Tower, Kings, and Shikaku have joined. Trail keeps its own screen until its turn. To add a chapter: add a plan in `levels.build.test.ts`, run it with `BUILD_LEVELS=1`,
 then add the hash of the new chapter to `levels.test.ts`.
 
 Only the player screens may import `@game-center/ui/game`; `pnpm check` fails otherwise,
-so the sandbox cannot touch a player's progress.
+so the sandbox cannot touch a player's progress. It plays through `@game-center/ui/sandbox`, in free play: nothing is
+read into the try or saved, and `LevelRules.unlimited` lets Add time be used again.
 
 ## Art
 

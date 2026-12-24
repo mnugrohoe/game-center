@@ -115,6 +115,16 @@ describe("session", () => {
   });
 });
 
+describe("unlimited tools, for the sandbox", () => {
+  const time = (now: number): Action<Move> => ({ type: "tool", tool: "time", now });
+
+  it("adds time again and again", () => {
+    const lv = level(1, { timeLimit: 10, unlimited: true });
+    const s = play(lv, [set(0, 1, 0), time(1000), time(2000)]);
+    expect([s.extraMs, s.tools.time, canUse(s, lv, "time")]).toEqual([120_000, 2, true]);
+  });
+});
+
 describe("score", () => {
   const run = (over: Partial<Parameters<typeof scoreOf>[0]> = {}) =>
     scoreOf({ elapsedMs: 10_000, parSeconds: 10, mistakes: 0, tools: noTools(), ...over });

@@ -7,7 +7,7 @@ import { boxKey, covers, overlaps, type Box, type ShikakuLevelPuzzle } from "../
 import { faultOf, type ShikakuMove } from "../lib/rules";
 
 /** They only tell rectangles apart: the color says nothing about whether a rectangle is right. */
-const COLORS = ["#f7a8c4", "#8fe0c2", "#c9a7ff", "#ffd97a", "#9ccbff", "#ffa78a", "#c5e384"];
+const COLORS = ["#f7a8c4", "#8fe0c2", "#c9a7ff", "#ffc54a", "#9ccbff", "#ffa78a", "#7f8cf0"];
 /** A finger that moves less than this is a tap, in pixels. */
 const DRAG = 6;
 
@@ -113,7 +113,7 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hintMove, because, won
   const marking = selection ?? (corner && boxOf(corner, corner));
 
   return (
-    <div className="relative rounded-2xl bg-night p-1">
+    <div className="relative rounded-2xl border-2 border-dusk bg-tray p-1 shadow-press-dark">
       {selection && (
         <p className="absolute bottom-full left-1/2 mb-1 -translate-x-1/2 rounded-full bg-mist px-3 py-0.5 font-bold whitespace-nowrap text-night tabular-nums">
           {text.count(selection.w, selection.h)}
@@ -122,8 +122,15 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hintMove, because, won
       <div
         {...handlers}
         onKeyDown={(event) => event.key === "Escape" && cancelCorner()}
-        className="relative touch-none rounded-xl bg-mist select-none"
+        className="relative touch-none select-none"
       >
+        <div aria-hidden className="absolute inset-0 grid" style={{ gridTemplateColumns: `repeat(${width}, minmax(0, 1fr))` }}>
+          {Array.from({ length: width * height }, (_, i) => (
+            <span key={i} className="aspect-square p-px">
+              <span className="block size-full rounded-md bg-tile" />
+            </span>
+          ))}
+        </div>
         {board.map((box) => {
           const key = boxKey(box);
           const fault = faultOf(puzzle, box) !== null;
@@ -132,7 +139,7 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hintMove, because, won
             <span key={key} aria-hidden className="pointer-events-none absolute p-px" style={place(box)}>
               <span
                 className={cn(
-                  "block size-full rounded-lg border-2 border-night",
+                  "block size-full rounded-lg shadow-block",
                   selection && overlaps(box, selection) && "opacity-40",
                   // The delay gives time to correct it before the board says so.
                   fault && "animate-shake bg-red-700! transition-colors delay-500",
@@ -170,14 +177,16 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hintMove, because, won
                 aria-label={label.filter(Boolean).join(", ")}
                 // Pointers are handled above; a click without one comes from the keyboard.
                 onClick={(event) => event.detail === 0 && press([x, y])}
-                className="play-focus relative flex aspect-square items-center justify-center border border-night/10 focus-visible:z-10"
+                className="play-focus relative flex aspect-square items-center justify-center focus-visible:z-10"
               >
                 <span
                   className={cn(
                     "flex size-4/5 items-center justify-center rounded-md border-2 border-transparent text-base font-bold tabular-nums",
-                    explains && "border-dashed border-night",
+                    explains && "border-dashed border-current",
                     // White on the red of a wrong rectangle, after the same delay.
-                    bad ? "text-mist transition-colors delay-500" : "text-night",
+                    // Light on the dark tile and on the red of a wrong rectangle, dark on a block.
+                    own && !bad ? "text-night" : "text-mist",
+                    bad && "transition-colors delay-500",
                   )}
                 >
                   {clue?.area}
@@ -190,14 +199,14 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hintMove, because, won
           <span
             aria-hidden
             className={cn(
-              "pointer-events-none absolute rounded-lg border-4 border-night",
+              "pointer-events-none absolute rounded-lg border-4 border-mist",
               hintMove.remove && "border-dashed",
             )}
             style={place(hintMove.box)}
           />
         )}
         {marking && (
-          <span aria-hidden className="pointer-events-none absolute rounded-lg border-3 border-night bg-night/15" style={place(marking)} />
+          <span aria-hidden className="pointer-events-none absolute rounded-lg border-3 border-mist bg-mist/25" style={place(marking)} />
         )}
       </div>
     </div>

@@ -1,0 +1,235 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { ChevronLeft, Dices, Play as PlayIcon } from "lucide-react";
+import { mkRng } from "@game-center/puzzle-core";
+import type { RngFn } from "@game-center/puzzle-core/types";
+import type { Level, LevelRules } from "@game-center/puzzle-core/game";
+import { cn } from "../cn";
+import TierIcon from "../components/ui/TierIcon";
+import type { PlayableGame } from "./definition";
+import { Play } from "./PlayScreen";
+
+export interface SandboxParam {
+  key: string;
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step?: number;
+  /** Shown as a switch; 0 is off and 1 is on. */
+  toggle?: boolean;
+}
+
+export type SandboxValues = Record<string, number>;
+
+export interface SandboxMade<P> {
+  puzzle: P;
+  rules: LevelRules;
+}
+
+/** What one game adds to the shared sandbox. */
+export interface SandboxDef<P, B, M> {
+  game: PlayableGame<P, B, M>;
+  params: SandboxParam[];
+  /** A preset only fills the params; every one of them can be changed afterwards. */
+  presets: { name: string; icon: string; values: SandboxValues }[];
+  /** The generator that also builds the levels. Null when this try found nothing. */
+  make: (values: SandboxValues, rng: RngFn) => SandboxMade<P> | null;
+  /** What the bot says about a puzzle, as label and value. */
+  report: (puzzle: P, rules: LevelRules) => [label: string, value: string | number][];
+}
+
+/** Seeds tried after the given one before giving up. */
+const TRIES = 200;
+
+interface Built<P> extends SandboxMade<P> {
+  /** What made it, so that the same numbers give the same puzzle again. */
+  from: string;
+  report: [string, string | number][];
+}
+
+const newSeed = (): number => Math.floor(Math.random() * 1_000_000);
+
+export function Sandbox<P, B, M>({ def }: { def: SandboxDef<P, B, M> }) {
+  const { game } = def;
+  const [values, setValues] = useState<SandboxValues>(() => Object.fromEntries(def.params.map((p) => [p.key, p.value])));
+  const [seed, setSeed] = useState(1);
+  const [built, setBuilt] = useState<Built<P> | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [playing, setPlaying] = useState<number | null>(null);
+
+  const set = (next: SandboxValues) => {
+    setValues((old) => ({ ...old, ...next }));
+    setFailed(false);
+  };
+  const generate = (first: number) => {
+    setSeed(first);
+    for (let at = first; at < first + TRIES; at++) {
+      const made = def.make(values, mkRng(at));
+      if (!made) continue;
+      setBuilt({ ...made, from: `Seed ${at}`, report: def.report(made.puzzle, made.rules) });
+      setSeed(at);
+      return setFailed(false);
+    }
+    setBuilt(null);
+    setFailed(true);
+  };
+  const load = (n: number) => {
+    const level = game.levels[n - 1];
+    if (!level) return;
+    setBuilt({ puzzle: level.puzzle, rules: level.rules, from: `Level ${n}`, report: def.report(level.puzzle, level.rules) });
+    setFailed(false);
+  };
+
+  // A new try gets a new id, so that the screen starts over.
+  const level = useMemo(
+    (): Level<P> | null =>
+      built && playing !== null
+        ? {
+            id: `sandbox-${playing}`,
+            n: 1,
+            chapter: 1,
+            kind: "normal",
+            rules: { ...built.rules, unlimited: true },
+            par: 0,
+            effort: 0,
+            puzzle: built.puzzle,
+          }
+        : null,
+    [built, playing],
+  );
+  if (level && built) {
+    return <Play key={level.id} game={game} level={level} free={{ title: built.from, onBack: () => setPlaying(null) }} />;
+  }
+
+  return (
+    <main className="play-screen min-h-dvh bg-night p-4">
+      <div className="mx-auto flex max-w-md flex-col gap-5">
+        <header className="flex items-center gap-1">
+          <Link href="/sandbox" aria-label="Sandbox" className="play-icon-button">
+            <ChevronLeft className="size-6" aria-hidden />
+          </Link>
+          <h1 className="font-title text-xl font-semibold">{game.name} sandbox</h1>
+        </header>
+
+        <section aria-label="Presets" className="flex flex-wrap gap-2">
+          {def.presets.map((preset) => {
+            const active = Object.entries(preset.values).every(([key, value]) => values[key] === value);
+            return (
+              <button
+                key={preset.name}
+                type="button"
+                aria-pressed={active}
+                onClick={() => set(preset.values)}
+                className={cn(
+                  "play-focus flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold",
+                  active ? "bg-sunlight text-night" : "bg-dusk hover:brightness-110",
+                )}
+              >
+                <TierIcon name={preset.icon} />
+                {preset.name}
+              </button>
+            );
+          })}
+        </section>
+
+        <section aria-label="Params" className="flex flex-col gap-3">
+          {def.params.map(({ key, label, min, max, step = 1, toggle }) =>
+            toggle ? (
+              <label key={key} className="flex min-h-11 items-center justify-between gap-3 font-semibold">
+                {label}
+                <input
+                  type="checkbox"
+                  checked={values[key] === 1}
+                  onChange={(event) => set({ [key]: event.target.checked ? 1 : 0 })}
+                  className="play-focus size-6 accent-sunlight"
+                />
+              </label>
+            ) : (
+              <label key={key} className="flex flex-col gap-1">
+                <span className="flex justify-between font-semibold">
+                  {label}
+                  <span className="tabular-nums">{values[key]}</span>
+                </span>
+                <input
+                  type="range"
+                  min={min}
+                  max={max}
+                  step={step}
+                  value={values[key]}
+                  onChange={(event) => set({ [key]: Number(event.target.value) })}
+                  className="play-focus h-8 w-full accent-sunlight"
+                />
+              </label>
+            ),
+          )}
+        </section>
+
+        <div className="flex items-end gap-2">
+          <label className="flex flex-1 flex-col gap-1 font-semibold">
+            Seed
+            <input
+              type="number"
+              value={seed}
+              onChange={(event) => setSeed(Math.max(0, Math.floor(Number(event.target.value) || 0)))}
+              className="play-focus min-h-11 w-full rounded-xl bg-dusk px-3 tabular-nums"
+            />
+          </label>
+          <button type="button" aria-label="New seed" title="New seed" className="play-icon-button" onClick={() => generate(newSeed())}>
+            <Dices className="size-6" aria-hidden />
+          </button>
+          <button type="button" className="play-button" onClick={() => generate(seed)}>
+            Generate
+          </button>
+        </div>
+
+        {game.levels.length > 0 && (
+          <label className="flex items-center justify-between gap-3 font-semibold">
+            Or load a level
+            <select
+              value=""
+              onChange={(event) => load(Number(event.target.value))}
+              className="play-focus min-h-11 rounded-xl bg-dusk px-3"
+            >
+              <option value="" disabled>
+                Choose
+              </option>
+              {game.levels.map(({ n }) => (
+                <option key={n} value={n}>
+                  Level {n}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+
+        <section aria-live="polite" className="pb-6">
+          {failed && <p className="text-dawn">Nothing found with these params. Change them or try another seed.</p>}
+          {built && (
+            <div className="flex flex-col gap-3">
+              <h2 className="font-title text-lg font-semibold">{built.from}</h2>
+              <dl className="rounded-2xl bg-dusk px-4 py-2">
+                {built.report.map(([label, value]) => (
+                  <div key={label} className="flex justify-between gap-3 py-1">
+                    <dt className="text-haze">{label}</dt>
+                    <dd className="font-semibold tabular-nums">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <button
+                type="button"
+                className="play-button flex items-center justify-center gap-2"
+                onClick={() => setPlaying(Date.now())}
+              >
+                <PlayIcon className="size-5" aria-hidden />
+                Play
+              </button>
+            </div>
+          )}
+        </section>
+      </div>
+    </main>
+  );
+}

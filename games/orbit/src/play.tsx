@@ -7,7 +7,7 @@ import { orbitLevels } from "./lib/levels";
 import type { Grid, OrbitLevelPuzzle } from "./lib/reason";
 import { orbitRules, type OrbitMove } from "./lib/rules";
 
-const orbit: PlayableGame<OrbitLevelPuzzle, Grid, OrbitMove> = {
+export const orbit: PlayableGame<OrbitLevelPuzzle, Grid, OrbitMove> = {
   id: "orbit",
   name: "Orbit",
   rules: orbitRules,

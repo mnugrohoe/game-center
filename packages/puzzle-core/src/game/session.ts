@@ -81,7 +81,9 @@ export const toSaved = <B>(s: Session<B>, now: number): Session<B> =>
 export function canUse(s: Session<unknown>, level: Level<unknown>, tool: Tool): boolean {
   if (tool === "time") {
     const { timeLimit, attempts } = level.rules;
-    if ((timeLimit ?? attempts) === undefined || s.extraMs > 0 || s.extraAttempts || s.answerSeen) return false;
+    if ((timeLimit ?? attempts) === undefined || s.answerSeen) return false;
+    // Once per try, except in the sandbox.
+    if (!level.rules.unlimited && (s.extraMs > 0 || s.extraAttempts)) return false;
     return s.phase === "playing" || (s.phase === "lost" && s.lostBy === (timeLimit === undefined ? "rules" : "time"));
   }
   return s.phase === "ready" || s.phase === "playing";
@@ -172,7 +174,7 @@ export function reduce<P, B, M>(
       const used = { ...run(state), tools: { ...state.tools, [tool]: state.tools[tool] + 1 } };
       if (tool === "check") return used;
       if (tool === "time") {
-        const more = level.rules.timeLimit === undefined ? { extraAttempts: 1 } : { extraMs: ADD_TIME_MS };
+        const more = level.rules.timeLimit === undefined ? { extraAttempts: (state.extraAttempts ?? 0) + 1 } : { extraMs: state.extraMs + ADD_TIME_MS };
         return { ...used, ...more, phase: "playing", lostBy: null, runningSince: used.runningSince ?? now };
       }
       if (tool === "solve") {

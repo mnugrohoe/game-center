@@ -40,6 +40,8 @@ Dials (antislop): ENERGY 2, RHYTHM 2, MOTION 2. Playful, never loud: nothing bli
 | `dawn` | `#f0957a` | horizon, warnings |
 | `sunlight` | `#ffc54a` | main button, stars, sun, the current level |
 | `moonlight` | `#9ccbff` | moon, tool icons, focus ring, hint |
+| `tray` | `#211d42` | the tray a board lies in |
+| `tile` | `#65539f` | an open cell on a tray |
 | `mist` | `#f4effc` | main text |
 | `haze` | `#c0b5e0` | secondary text, quiet buttons |
 | `amber-edge` | `#b9741a` | lower edge of the main button |
@@ -246,6 +248,9 @@ One JSON object in the browser, `game-center:save`, version 1 (`packages/puzzle-
 - `/sandbox`, also in production, opened with a cheat code on the home page.
   It is a secret door, not security: the code can be found in the site's files.
 - The sandbox never touches progress, coins, or tools.
+- One sandbox screen for every game on the engine: presets fill the params, every param can be changed, and the same
+  seed gives the same puzzle. It shows what the bot says about the puzzle, and plays it on the player's board with
+  Hint, Check, Add time, and Auto-solve as often as wanted. A released level can be loaded to look at it.
 - A tier is a preset of the generator of one game, not a way of thinking, and players never see it. Its name follows the
   theme of the game, its icon is a `lucide` icon (`TIER_ICONS` in `packages/ui`), and its colors are shades of the card
   color (`tierShades`). Changing names, icons, or colors never changes a puzzle.

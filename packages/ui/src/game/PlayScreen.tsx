@@ -30,14 +30,20 @@ function IconButton({ label, onClick, disabled, children }: { label: string; onC
   );
 }
 
-function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Level<P> }) {
-  const { session, now, reward, act } = useSession(game, level);
+/** A try outside the levels: every tool is free and endless, and nothing is saved. */
+export interface FreePlay {
+  title: string;
+  onBack: () => void;
+}
+
+export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, M>; level: Level<P>; free?: FreePlay }) {
+  const { session, now, reward, act } = useSession(game, level, free !== undefined);
   const save = useSave();
   const texts = localize(game.texts);
   const mapHref = `/games/${game.id}`;
 
   const [open, setOpen] = useState<Open>(() =>
-    level.n === 1 && save && resultOf(save, level.id).plays === 0 ? { kind: "help" } : null,
+    !free && level.n === 1 && save && resultOf(save, level.id).plays === 0 ? { kind: "help" } : null,
   );
   const [message, setMessage] = useState("");
   const [wrong, setWrong] = useState(NOTHING);
@@ -78,6 +84,7 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
   }, [game, level, board, wrong]);
 
   if (!save) return null;
+  // In free play a tool is never bought and never confirmed.
   const wallet = walletOf(save);
   const { phase } = session;
   const remaining = remainingAt(session, level, now);
@@ -105,7 +112,8 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
     }
   };
   const pressTool = (tool: Tool) => {
-    if (wallet.tools[tool] === 0) show({ kind: "buy", tool });
+    if (free) applyTool(tool);
+    else if (wallet.tools[tool] === 0) show({ kind: "buy", tool });
     else if (tool === "solve") show({ kind: "solve" });
     else applyTool(tool);
   };
@@ -121,14 +129,22 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
     <div className="play-screen flex min-h-dvh flex-col bg-linear-to-t from-night to-dusk">
       <SaveWarning />
       <header className="mx-auto flex w-full max-w-md items-center gap-1 px-2 pt-2">
-        <Link href={mapHref} aria-label={text.map} title={text.map} className="play-icon-button">
-          <ChevronLeft className="size-6" aria-hidden />
-        </Link>
-        <h1 className="flex-1 font-title text-xl font-semibold">{text.level(level.n)}</h1>
-        <span className="flex items-center gap-1 px-2 font-semibold tabular-nums">
-          <Coins className="size-4 text-sunlight" aria-hidden />
-          <span aria-label={text.coins(wallet.coins)}>{wallet.coins}</span>
-        </span>
+        {free ? (
+          <IconButton label={text.back} onClick={free.onBack}>
+            <ChevronLeft className="size-6" aria-hidden />
+          </IconButton>
+        ) : (
+          <Link href={mapHref} aria-label={text.map} title={text.map} className="play-icon-button">
+            <ChevronLeft className="size-6" aria-hidden />
+          </Link>
+        )}
+        <h1 className="flex-1 font-title text-xl font-semibold">{free?.title ?? text.level(level.n)}</h1>
+        {!free && (
+          <span className="flex items-center gap-1 px-2 font-semibold tabular-nums">
+            <Coins className="size-4 text-sunlight" aria-hidden />
+            <span aria-label={text.coins(wallet.coins)}>{wallet.coins}</span>
+          </span>
+        )}
         <IconButton label={text.help} onClick={() => show({ kind: "help" })}>
           <CircleQuestionMark className="size-5" aria-hidden />
         </IconButton>
@@ -196,7 +212,7 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
               type="button"
               onClick={() => pressTool(tool)}
               disabled={!canUse(session, level, tool)}
-              aria-label={text.toolLeft(toolText(tool).name, wallet.tools[tool])}
+              aria-label={free ? toolText(tool).name : text.toolLeft(toolText(tool).name, wallet.tools[tool])}
               className="play-focus relative flex flex-col items-center gap-1 rounded-2xl bg-dusk px-1 py-3 text-xs font-bold shadow-press-dark transition hover:brightness-110 active:translate-y-1 active:shadow-none disabled:opacity-40"
             >
               <Icon className="size-6 text-moonlight" aria-hidden />
@@ -204,10 +220,10 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
               <span
                 className={cn(
                   "absolute -top-1.5 right-1 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs font-bold tabular-nums",
-                  wallet.tools[tool] > 0 ? "bg-sunlight text-night" : "bg-night text-haze",
+                  free || wallet.tools[tool] > 0 ? "bg-sunlight text-night" : "bg-night text-haze",
                 )}
               >
-                {wallet.tools[tool]}
+                {free ? "∞" : wallet.tools[tool]}
               </span>
             </button>
           ))}
@@ -265,6 +281,18 @@ function Play<P, B, M>({ game, level }: { game: PlayableGame<P, B, M>; level: Le
           <Link href={mapHref} className="play-button-quiet">
             {text.map}
           </Link>
+        </Modal>
+      ) : phase === "won" && free ? (
+        <Modal key="free-won" title={text.won} late>
+          <p className="text-haze tabular-nums">
+            {text.time} {formatTime(session.elapsedMs)} · {text.mistakes} {session.mistakes}
+          </p>
+          <button type="button" className="play-button" onClick={() => step("restart")}>
+            {text.replay}
+          </button>
+          <button type="button" className="play-button-quiet" onClick={free.onBack}>
+            {text.back}
+          </button>
         </Modal>
       ) : phase === "won" && reward ? (
         <Modal key="won" title={text.won} late top={<Sunrise stars={reward.stars} className="-mx-6 -mt-6 mb-4 h-32" />}>

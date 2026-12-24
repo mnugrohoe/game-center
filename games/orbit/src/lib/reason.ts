@@ -272,3 +272,25 @@ export function rateOrbit(puzzle: OrbitLevelPuzzle): Rating | null {
   }
   return { effort: Math.round(effort * 10) / 10, par: Math.round(seconds), steps };
 }
+
+/** How many ways the board can be completed, counted up to `max`. */
+export function countSolutions(puzzle: OrbitLevelPuzzle, max = 2): number {
+  const grid = copyGrid(puzzle.grid);
+  let found = 0;
+  const search = (): void => {
+    const r = grid.findIndex((row) => row.includes(0));
+    if (r < 0) {
+      found++;
+      return;
+    }
+    const c = grid[r].indexOf(0);
+    for (const value of [1, 2] as const) {
+      if (found >= max) break;
+      grid[r][c] = value;
+      if (completeGrid(puzzle, grid)) search();
+      grid[r][c] = 0;
+    }
+  };
+  if (completeGrid(puzzle, grid)) search();
+  return found;
+}
