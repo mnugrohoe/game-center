@@ -67,6 +67,8 @@ export function WinScreen({
   useEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
+    // Enter goes onwards: without this the close button, the first one, would have the focus.
+    dialog?.querySelector<HTMLElement>("[data-onward]")?.focus();
     return () => dialog?.close();
   }, []);
   const skip = () => {

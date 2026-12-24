@@ -106,8 +106,8 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
   const { phase } = session;
   const remaining = remainingAt(session, level, now);
   const last = level.n === game.levels.length;
-  // The next level that pays out a tool, and how far the way from the last such level has come.
-  const gift = game.levels.find((other) => other.n > level.n && other.kind !== "normal");
+  // The next level that still pays out a tool (only its first win does), and how far the way from the last such level has come.
+  const gift = game.levels.find((other) => other.n > level.n && other.kind !== "normal" && (!save || resultOf(save, other.id).wins === 0));
   const since = game.levels.findLast((other) => other.n < (gift?.n ?? 0) && other.n <= level.n && other.kind !== "normal")?.n ?? 0;
   const giftPart = gift ? (level.n - since) / (gift.n - since) : 0;
   const rules = rulesOf(session, level);
@@ -329,7 +329,7 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
               <button type="button" className={AGAIN} onClick={() => step("restart")}>
                 {text.again}
               </button>
-              <button type="button" className="play-button" onClick={free.onBack}>
+              <button type="button" data-onward className="play-button" onClick={free.onBack}>
                 {text.back}
               </button>
             </>
@@ -362,6 +362,7 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
                 {text.again}
               </button>
               <Link
+                data-onward
                 replace
                 href={last ? mapHref : `${mapHref}/${level.n + 1}`}
                 onClick={last ? (event) => backIfBehind(event, mapHref) : undefined}
@@ -375,38 +376,40 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
           <p className="text-sm font-semibold tabular-nums">
             {text.time} {formatTime(session.elapsedMs)} · {text.best} {formatTime(resultOf(save, level.id).bestMs ?? session.elapsedMs)}
           </p>
-          <div className="flex w-full items-center gap-3 rounded-2xl bg-night/5 p-2 text-left">
-            {/* The game's own piece stands where a mascot would. */}
-            {game.art && (
-              // eslint-disable-next-line @next/next/no-img-element -- a small WebP file
-              <img src={game.art.cover.src} alt="" className="size-16" />
-            )}
-            <div className="flex flex-1 flex-col gap-1 text-sm font-semibold">
-              {reward.coins > 0 && (
-                <p className="flex items-center gap-1.5 font-title text-lg tabular-nums">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- a tiny WebP file */}
-                  <img src={coin.src} alt="" className="size-7" />
-                  {text.earned(reward.coins)}
-                </p>
+          {(reward.coins > 0 || reward.tool || gift) && (
+            <div className="flex w-full items-center gap-3 rounded-2xl bg-night/5 p-2 text-left">
+              {/* The game's own piece stands where a mascot would. */}
+              {game.art && (
+                // eslint-disable-next-line @next/next/no-img-element -- a small WebP file
+                <img src={game.art.cover.src} alt="" className="size-16" />
               )}
-              {reward.tool ? (
-                <p>{text.gotTool(toolText(reward.tool).name)}</p>
-              ) : (
-                gift && (
-                  <>
-                    <p>{gift.n === level.n + 1 ? text.giftNext : text.giftIn(gift.n - level.n)}</p>
-                    <span aria-hidden className="h-2.5 overflow-hidden rounded-full bg-night/15">
-                      <span className="block h-full rounded-full bg-theme-sky" style={{ width: `${giftPart * 100}%` }} />
-                    </span>
-                  </>
-                )
+              <div className="flex flex-1 flex-col gap-1 text-sm font-semibold">
+                {reward.coins > 0 && (
+                  <p className="flex items-center gap-1.5 font-title text-lg tabular-nums">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- a tiny WebP file */}
+                    <img src={coin.src} alt="" className="size-7" />
+                    {text.earned(reward.coins)}
+                  </p>
+                )}
+                {reward.tool ? (
+                  <p>{text.gotTool(toolText(reward.tool).name)}</p>
+                ) : (
+                  gift && (
+                    <>
+                      <p>{gift.n === level.n + 1 ? text.giftNext : text.giftIn(gift.n - level.n)}</p>
+                      <span aria-hidden className="h-2.5 overflow-hidden rounded-full bg-night/15">
+                        <span className="block h-full rounded-full bg-theme-sky" style={{ width: `${giftPart * 100}%` }} />
+                      </span>
+                    </>
+                  )
+                )}
+              </div>
+              {gift && !reward.tool && (
+                // eslint-disable-next-line @next/next/no-img-element -- as above
+                <img src={giftArt.src} alt="" className="size-12" />
               )}
             </div>
-            {gift && !reward.tool && (
-              // eslint-disable-next-line @next/next/no-img-element -- as above
-              <img src={giftArt.src} alt="" className="size-12" />
-            )}
-          </div>
+          )}
           <p className="sr-only">{text.stars(reward.stars)}</p>
         </WinScreen>
       ) : phase === "lost" ? (

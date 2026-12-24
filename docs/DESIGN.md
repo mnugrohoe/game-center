@@ -17,6 +17,9 @@ What we build and why is in [PRD.md](PRD.md); where the code goes is in [ARCHITE
 
 ## Look
 
+**Familiar patterns, our own look.** A screen follows the UX pattern players already know from popular games; the art,
+the names, and the words are ours.
+
 **A shelf of toy games.** A violet night holds the games; each game brings its own place, and a win is a party. Decided with
 the owner on 2026-12-24, after the hubs of Steam and of old social games.
 Dials (antislop): ENERGY 3, RHYTHM 2, MOTION 2 while playing and 4 on a win. Calm while thinking: nothing blinks,
