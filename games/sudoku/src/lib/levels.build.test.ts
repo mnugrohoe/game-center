@@ -8,7 +8,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { mkRng } from "@game-center/puzzle-core";
-import { storedOf, type StoredLevel } from "./levels";
+import { puzzleOf, storedOf, type StoredLevel } from "./levels";
 import { pickPuzzles, type Recipe } from "./recipes";
 
 const FILE = join(import.meta.dirname, "levels.json");
@@ -34,14 +34,16 @@ it.skipIf(!process.env.BUILD_LEVELS)("builds the next chapter", { timeout: 600_0
   const plan = PLANS[0];
   expect(plan, "add a plan for the next chapter first, see LEVELS.md").toBeDefined();
 
-  const seen = new Set(stored.flat().map((level) => level.cells));
+  // The whole puzzle: two boards without a given digit differ only in their rules.
+  const same = (level: Parameters<typeof puzzleOf>[0]) => JSON.stringify(storedOf(puzzleOf(level)));
+  const seen = new Set(stored.flat().map(same));
   const added = plan.map(({ variant, size, grade, at, kind = "normal" }, i): StoredLevel => {
     const rng = mkRng(1_000_000 * (stored.length + 1) + i);
-    const fits = pickPuzzles({ variant, size, grade }, rng, 24, 3000).filter(({ puzzle }) => !seen.has(storedOf(puzzle).cells));
+    const fits = pickPuzzles({ variant, size, grade }, rng, 24, 3000).filter(({ puzzle }) => !seen.has(JSON.stringify(storedOf(puzzle))));
     expect(fits.length, `puzzles for level ${i + 1}: ${variant} ${size}×${size} ${grade}`).toBeGreaterThan(0);
     const { puzzle, rating } = fits[Math.round((fits.length - 1) * at)];
     const kept = storedOf(puzzle);
-    seen.add(kept.cells);
+    seen.add(JSON.stringify(kept));
     const { par, effort } = rating;
     return {
       id: `sudoku-${String(released + i + 1).padStart(3, "0")}`,

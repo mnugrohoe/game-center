@@ -126,8 +126,11 @@ export function makeRegions(size: Spec["size"], rng: RngFn, trades = size * size
   return regions;
 }
 
-/** Cages over the whole board, each of 2 to `most` cells with different digits (a lone cell is left over). */
-export function makeCages(size: number, answer: readonly number[], most: number, rng: RngFn): Cage[] {
+/**
+ * Cages over the whole board, each of at least 2 cells with different digits: a cage of one cell would give its digit
+ * away. A cell left alone joins a cage beside it. Null when none can take it.
+ */
+export function makeCages(size: number, answer: readonly number[], most: number, rng: RngFn): Cage[] | null {
   const taken = new Set<number>();
   const cages: Cage[] = [];
   for (const start of shuffle(answer.map((_, cell) => cell), rng)) {
@@ -144,9 +147,24 @@ export function makeCages(size: number, answer: readonly number[], most: number,
       cells.push(cell);
       taken.add(cell);
     }
-    cages.push({ sum: cells.reduce((total, cell) => total + answer[cell], 0), cells: cells.sort((a, b) => a - b) });
+    cages.push({ sum: 0, cells });
   }
-  return cages.sort((a, b) => a.cells[0] - b.cells[0]);
+  for (const lone of cages.filter((cage) => cage.cells.length === 1)) {
+    const [cell] = lone.cells;
+    // It may have gained a cell from another lone one.
+    if (lone.cells.length > 1) continue;
+    const beside = sideBySide(size, cell);
+    const host = cages
+      .filter((cage) => cage !== lone && cage.cells.some((other) => beside.includes(other)) && !cage.cells.some((other) => answer[other] === answer[cell]))
+      .sort((a, b) => a.cells.length - b.cells.length)[0];
+    if (!host) return null;
+    host.cells.push(cell);
+    lone.cells = [];
+  }
+  return cages
+    .filter((cage) => cage.cells.length > 0)
+    .map(({ cells }) => ({ sum: cells.reduce((total, cell) => total + answer[cell], 0), cells: cells.sort((a, b) => a - b) }))
+    .sort((a, b) => a.cells[0] - b.cells[0]);
 }
 
 /** Thermometers of 3 cells or more along rising digits, side by side or corner to corner. None cross. */
@@ -211,7 +229,11 @@ export function makeSudoku(wanted: Wanted, rng: RngFn): SudokuLevelPuzzle | null
   const full = search(spec, Array(size * size).fill(0), 1, rng, BUDGET)?.[0];
   if (!full) return null;
   if (thermo) spec.thermos = makeThermos(size, full, size === 9 ? 7 : size === 6 ? 4 : 2, rng);
-  if (killer) spec.cages = makeCages(size, full, size === 9 ? 4 : 3, rng);
+  if (killer) {
+    const cages = makeCages(size, full, size === 9 ? 4 : 3, rng);
+    if (!cages) return null;
+    spec.cages = cages;
+  }
   // The shape is remembered per object, so make a new one once the rules are complete.
   const puzzle = { ...spec };
   const values = [...full];

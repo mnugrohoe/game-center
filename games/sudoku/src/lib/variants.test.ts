@@ -21,6 +21,7 @@ describe("Sudoku variants", () => {
         const answers = findAnswers(puzzle, puzzle.givens, 2);
         if (answers.length !== 1) continue;
         made++;
+        expect(puzzle.cages?.every((cage) => cage.cells.length > 1) ?? true).toBe(true);
         const state = stateOf(puzzle, puzzle.givens);
         for (let found = findStep(state); found; found = findStep(state)) {
           const { place, remove } = found.step;

@@ -12,9 +12,8 @@ describe("Sudoku levels", () => {
   it("never change once released", () => {
     // One hash per chapter. Once a chapter is on master its line never changes.
     const released = ["d7c49129ef6f2ecb"];
-    const hashes = released.map((_, i) => createHash("sha256").update(JSON.stringify(data[i])).digest("hex").slice(0, 16));
+    const hashes = data.map((chapter) => createHash("sha256").update(JSON.stringify(chapter)).digest("hex").slice(0, 16));
     expect(hashes).toEqual(released);
-    expect(data).toHaveLength(released.length);
   });
 
   it("have unique ids, and every chapter of any length ends with its only boss", () => {

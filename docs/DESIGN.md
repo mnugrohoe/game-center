@@ -296,8 +296,8 @@ A chapter starts a layout anew. `packages/ui/src/game/layout.test.ts` checks tha
 
 A variant's lines are drawn inside the cells, under the digits and in the color of the cell's text: thermometers and
 diagonals faint, cage borders dashed with the sum at the top left of the first cell. Jigsaw shapes use the thick line of
-the boxes. A short rule stays above the board, so that no hint is needed to learn it, and the guide has a page per
-variant. Corner marks move in on a board with cages.
+the boxes. A short rule stays above the board (which is narrower by that much, so the pad stays on the screen), so that no hint is needed to learn it, and the guide gets a page
+for a variant once a level uses it. Corner marks move in on a board with cages.
 
 ## A game's own pad
 

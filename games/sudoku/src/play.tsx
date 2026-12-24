@@ -9,6 +9,9 @@ import type { SudokuLevelPuzzle } from "./lib/reason";
 import { conflictsOf, sudokuRules, type SudokuBoard, type SudokuMove } from "./lib/rules";
 import { art } from "./art";
 
+/** The guide explains a variant only once a level has its rule. */
+const uses = (rule: "regions" | "diagonal" | "thermos" | "cages") => sudokuLevels.some((level) => level.puzzle[rule]);
+
 /** Why the hint's digit is right, by the heaviest technique on the way to it. */
 const REASONS: Record<string, string> = {
   fixWrong: "This number was wrong. It is erased now.",
@@ -86,22 +89,38 @@ export const sudoku: PlayableGame<SudokuLevelPuzzle, SudokuBoard, SudokuMove> = 
           text: "Switch to corner or center marks to note numbers you still think about.",
           pictures: [{ alt: "A cell with the small notes two and four.", show: <Piece rows={["1030", "0000", "0000", "0000"]} notes={{ 1: [2, 4] }} /> }],
         },
-        {
-          text: "Jigsaw: odd shapes take the place of the boxes.",
-          pictures: [{ alt: "A board of four rows cut into four odd shapes.", show: <Piece rows={["1000", "0000", "0000", "0000"]} spec={{ regions: [0, 0, 0, 1, 0, 2, 1, 1, 2, 2, 3, 1, 2, 3, 3, 3] }} /> }],
-        },
-        {
-          text: "Diagonal: both long diagonals hold each number once too.",
-          pictures: [{ alt: "Numbers one to four stand along a marked diagonal.", show: <Piece rows={["1000", "0200", "0030", "0004"]} spec={{ diagonal: true }} /> }],
-        },
-        {
-          text: "Thermo: numbers rise from the round bulb to the tip.",
-          pictures: [{ alt: "A thermometer holds one, two, and four from its bulb.", show: <Piece rows={["1240", "0000", "0000", "0000"]} spec={{ thermos: [[0, 1, 2]] }} /> }],
-        },
-        {
-          text: "Killer: a cage adds up to its small number, and never repeats a number.",
-          pictures: [{ alt: "A cage of two cells adds up to seven with three and four.", show: <Piece rows={["3400", "0000", "0000", "0000"]} spec={{ cages: [{ sum: 7, cells: [0, 1] }] }} /> }],
-        },
+        ...(uses("regions")
+          ? [
+            {
+              text: "Jigsaw: odd shapes take the place of the boxes.",
+              pictures: [{ alt: "A board of four rows cut into four odd shapes.", show: <Piece rows={["1000", "0000", "0000", "0000"]} spec={{ regions: [0, 0, 0, 1, 0, 2, 1, 1, 2, 2, 3, 1, 2, 3, 3, 3] }} /> }],
+            },
+            ]
+          : []),
+        ...(uses("diagonal")
+          ? [
+            {
+              text: "Diagonal: both long diagonals hold each number once too.",
+              pictures: [{ alt: "Numbers one to four stand along a marked diagonal.", show: <Piece rows={["1000", "0200", "0030", "0004"]} spec={{ diagonal: true }} /> }],
+            },
+            ]
+          : []),
+        ...(uses("thermos")
+          ? [
+            {
+              text: "Thermo: numbers rise from the round bulb to the tip.",
+              pictures: [{ alt: "A thermometer holds one, two, and four from its bulb.", show: <Piece rows={["1240", "0000", "0000", "0000"]} spec={{ thermos: [[0, 1, 2]] }} /> }],
+            },
+            ]
+          : []),
+        ...(uses("cages")
+          ? [
+            {
+              text: "Killer: a cage adds up to its small number, and never repeats a number.",
+              pictures: [{ alt: "A cage of two cells adds up to seven with three and four.", show: <Piece rows={["3400", "0000", "0000", "0000"]} spec={{ cages: [{ sum: 7, cells: [0, 1] }] }} /> }],
+            },
+            ]
+          : []),
         {
           text: "Stuck? A hint shows the next number and the way of thinking behind it.",
           pictures: [{ alt: "Three numbers of a row are marked, so the fourth is known.", show: <Piece rows={["1230", "0000", "0000", "0000"]} because={[0, 1, 2]} /> }],

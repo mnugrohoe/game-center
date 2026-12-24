@@ -7,6 +7,7 @@ import { beat, localize, type BoardProps } from "@game-center/ui/game";
 import { digitsOf, shapeOf, type Shape } from "../lib/grid";
 import type { SudokuLevelPuzzle } from "../lib/reason";
 import { conflictsOf, placeKey, type Mode, type SudokuBoard, type SudokuMove } from "../lib/rules";
+import { sumsOf } from "../lib/sums";
 
 const text = localize({
   en: {
@@ -33,6 +34,10 @@ const text = localize({
     sum: (n: number) => `cage sum ${n}`,
     onThermo: (n: number) => `thermometer, step ${n}`,
     onDiagonal: "diagonal",
+    cages: (sums: number[], total: number, cells: number) =>
+      `${sums.length > 4 ? `${sums.length} cages` : `${sums.length > 1 ? "Cages " : "Cage "}${sums.join(" + ")}`}${sums.length > 1 ? ` = ${total}` : ""}, ${cells} cells`,
+    filled: (total: number, count: number) => (count > 1 ? `your ${count} numbers = ${total}` : `your number = ${total}`),
+    broken: (sum: number, has: number) => `cage ${sum} has ${has}`,
   },
 });
 
@@ -50,7 +55,7 @@ const CORNERS = [
 
 /** On a board with cages the corner marks keep clear of the dashed line and the sum. */
 const CAGE_CORNERS = [
-  "top-2.5 left-1.5", "top-2.5 right-1.5", "bottom-1.5 left-1.5", "bottom-1.5 right-1.5", "top-2.5 inset-x-0",
+  "top-3 left-1.5", "top-3 right-1.5", "bottom-1.5 left-1.5", "bottom-1.5 right-1.5", "top-3 inset-x-0",
   "bottom-1.5 inset-x-0", "inset-y-0 left-1.5", "inset-y-0 right-1.5", "inset-0",
 ];
 
@@ -58,7 +63,7 @@ const CAGE_CORNERS = [
  * What a variant draws in a cell, under the digits and in the color of the cell's text, so that it stays readable on
  * every background.
  */
-function Lines({ shape, cell }: { shape: Shape; cell: number }) {
+function Lines({ shape, cell, lit }: { shape: Shape; cell: number; lit: boolean }) {
   const { size, diagonals, thermos, cages } = shape;
   const row = Math.floor(cell / size);
   const col = cell % size;
@@ -81,7 +86,7 @@ function Lines({ shape, cell }: { shape: Shape; cell: number }) {
         </g>
       )}
       {cage && (
-        <g strokeWidth={1.25} strokeDasharray="3 2" opacity={0.8}>
+        <g strokeWidth={lit ? 2.5 : 1.25} strokeDasharray={lit ? undefined : "3 2"} opacity={lit ? 1 : 0.8}>
           {!top && <line x1={left ? 0 : 7} y1={7} x2={right ? 100 : 93} y2={7} vectorEffect="non-scaling-stroke" />}
           {!bottom && <line x1={left ? 0 : 7} y1={93} x2={right ? 100 : 93} y2={93} vectorEffect="non-scaling-stroke" />}
           {!left && <line x1={7} y1={top ? 0 : 7} x2={7} y2={bottom ? 100 : 93} vectorEffect="non-scaling-stroke" />}
@@ -119,6 +124,8 @@ export function Grid({ puzzle, board, picked = [], onPick, onKey, wrong = NONE, 
   const chosen = selected === null ? 0 : board.digits[selected];
   // With several cells picked, their neighbours are not marked.
   const near = new Set(picked.length === 1 ? peers[picked[0]] : []);
+  // The cages of the picked cells are drawn solid: they are the ones the helper adds up.
+  const lit = new Set(cages.filter((one) => one.cells.some((cell) => picked.includes(cell))).flatMap((one) => one.cells));
   const dragging = useRef(false);
   /** The cell under the finger: only a move to another one picks. */
   const under = useRef<number | null>(null);
@@ -206,10 +213,10 @@ export function Grid({ puzzle, board, picked = [], onPick, onKey, wrong = NONE, 
               style={beat((row + col) % 9)}
             >
               {board.colors[i] > 0 && <span aria-hidden className="absolute inset-1 rounded-md" style={{ backgroundColor: COLORS[board.colors[i]] }} />}
-              <Lines shape={shape} cell={i} />
-              {cage?.cells[0] === i && <span aria-hidden className="absolute top-0.5 left-1 font-play text-[0.55rem] leading-2 font-bold">{cage.sum}</span>}
+              <Lines shape={shape} cell={i} lit={lit.has(i)} />
+              {cage?.cells[0] === i && <span aria-hidden className="absolute top-0 left-0 rounded-br-md bg-inherit pr-0.5 pl-0.5 font-play text-[0.65rem] leading-3 font-bold">{cage.sum}</span>}
               {digit > 0 ? (
-                <span key={digit} className={cn("relative", board.colors[i] > 0 && "text-night", won ? "animate-hop" : givens[i] ? undefined : "animate-pop")} style={won ? { animationDelay: `${(row + col) * 40}ms` } : undefined}>
+                <span key={digit} className={cn("relative", cages.length > 0 && "top-0.5", board.colors[i] > 0 && "text-night", won ? "animate-hop" : givens[i] ? undefined : "animate-pop")} style={won ? { animationDelay: `${(row + col) * 40}ms` } : undefined}>
                   {digit}
                 </span>
               ) : (
@@ -260,6 +267,9 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hinted, because, won, 
   const [many, setMany] = useState(false);
   const none = picked.length === 0;
   const variant = [puzzle.regions && text.jigsaw, puzzle.diagonal && text.diagonal, puzzle.thermos && text.thermo, puzzle.cages && text.killer].filter(Boolean);
+
+  // With cells picked on a cage board, the line of the rule adds them up.
+  const sums = puzzle.cages && !won && !none ? sumsOf(puzzle.cages, board.digits, picked) : null;
 
   const pick = (cell: number, dragging: boolean) =>
     setPicked((old) => {
@@ -330,8 +340,21 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hinted, because, won, 
   return (
     <div className="flex flex-col gap-2">
       {/* The rule of a variant stays in sight, so that nobody needs a hint to learn it. */}
-      {variant.length > 0 && <p className="text-center text-xs font-bold text-mist">{variant.join(" ")}</p>}
-      <Grid puzzle={puzzle} board={board} picked={won ? [] : picked} onPick={pick} onKey={onKey} wrong={wrong} hinted={hinted} because={because} won={won} />
+      {sums ? (
+        <p aria-live="polite" className="truncate text-center text-xs font-bold text-mist tabular-nums">
+          {text.cages(sums.cages.map((cage) => cage.sum), sums.total, sums.cells)}
+          {sums.count > 0 && ` · ${text.filled(sums.filled, sums.count)}`}
+          {sums.broken.map((cage) => (
+            <span key={`${cage.sum}-${cage.has}`} className="ml-1 rounded bg-red-700 px-1">{text.broken(cage.sum, cage.has)}</span>
+          ))}
+        </p>
+      ) : (
+        variant.length > 0 && <p className="text-center text-xs font-bold text-mist">{variant.join(" ")}</p>
+      )}
+      {/* The board gives up the height that the rule takes, so that the pad and the tools stay on the screen. */}
+      <div className={cn(variant.length > 0 && "px-3")}>
+        <Grid puzzle={puzzle} board={board} picked={won ? [] : picked} onPick={pick} onKey={onKey} wrong={wrong} hinted={hinted} because={because} won={won} />
+      </div>
       <div role="group" aria-label={text.pad} className="grid grid-cols-5 gap-1.5">
         {side(text.undo, Undo2, () => history?.undo(), !history?.canUndo)}
         {/* Across × down: 2×2 for a 4×4 board, 2×3 for 6×6, 3×3 for 9×9. */}

@@ -34,7 +34,7 @@ has no levels to go through, no progress, and no reason to come back.
 - [x] Sudoku with a first chapter
 - [x] Sudoku variants (Jigsaw, Diagonal, Thermo, Killer) and a guide to picking levels
 - [ ] Sudoku played and approved by the owner
-- [ ] Sudoku's other chapters
+- [ ] Sudoku's other chapters (guide: [games/sudoku/LEVELS.md](../games/sudoku/LEVELS.md))
 - [x] About 100 levels per game
 
 How each of these works: [DESIGN.md](DESIGN.md).

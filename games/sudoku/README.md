@@ -24,6 +24,12 @@ colors are the player's own and never count. A placed number takes its mark from
 Classic, Jigsaw, Diagonal, Thermo, Killer, Jigsaw thermo, and Diagonal killer, on 4×4, 6×6, or 9×9. A variant shows its
 rule above the board. The guide to picking levels is [LEVELS.md](LEVELS.md). The released levels are all classic.
 
+## Killer helper
+
+Pick cells on a cage board and the line above it adds them up: the sums of the cages they touch (and how many cells
+those cover), the numbers already in the picked cells, and any touched cage that is over or wrong. The touched cages
+are drawn solid. With "pick several cells" this answers the usual question of the rule of 45.
+
 ## Ways of thinking
 
 `src/lib/techniques.ts` lists them from light to heavy. The rating, hints, level builder, and sandbox read that list; a
