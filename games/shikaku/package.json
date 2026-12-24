@@ -19,6 +19,7 @@
   "dependencies": {
     "@game-center/puzzle-core": "workspace:*",
     "@game-center/ui": "workspace:*",
+    "motion": "^15.0.3",
     "react": "19.3.1"
   }
 }

@@ -283,7 +283,7 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
           </Link>
         </Modal>
       ) : phase === "won" && free ? (
-        <WinScreen key="free-won" game={game.id} title={text.won} praise={text.praise[3]} stars={3} pieces={game.art?.pieces}>
+        <WinScreen key="free-won" game={game.id} title={text.won} praise={text.praise[3]} stars={3} pieces={game.art?.pieces} flight={game.art?.flight}>
           <p className="tabular-nums">
             {text.time} {formatTime(session.elapsedMs)} · {text.mistakes} {session.mistakes}
           </p>
@@ -303,7 +303,7 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
           stars={reward.stars}
           score={reward.score}
           scoreLabel={text.score}
-          pieces={game.art?.pieces}
+          pieces={game.art?.pieces} flight={game.art?.flight}
         >
           <p className="sr-only">{text.stars(reward.stars)}</p>
           <p className="tabular-nums">

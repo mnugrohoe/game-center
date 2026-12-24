@@ -48,6 +48,12 @@ Only the player screens may import `@game-center/ui/game`; `pnpm check` fails ot
 so the sandbox cannot touch a player's progress. It plays through `@game-center/ui/sandbox`, in free play: nothing is
 read into the try or saved, and `LevelRules.unlimited` lets Add time be used again.
 
+## Motion
+
+`apps/hub/app/layout.tsx` wraps everything in `MotionRoot` (`@game-center/ui/components/ui/MotionRoot`): `LazyMotion`
+with `domAnimation` in strict mode, and `reducedMotion="user"`. Import `* as m from "motion/react-m"`, never `motion`.
+Opacity still animates for those who ask for less motion, so a delayed entrance checks `useReducedMotion` too.
+
 ## Art
 
 `pnpm art <game>` writes a game's WebP files to `games/<id>/src/art` (`shared` to `packages/ui/src/art`). `src/art.ts`

@@ -103,9 +103,9 @@ Sentence case everywhere, no wide letter spacing. Numbers that change use `tabul
 | dialog opens | `appear` | 350 ms |
 | win: the board | `hop` | 450 ms, from one corner to the other |
 | win: the screen | `win` | 350 ms, after 700 ms |
-| win: pieces fly | `fly` | 1100 ms, from 700 ms; 10, 18, or 30 pieces for 1, 2, or 3 stars |
+| win: pieces move | spring or ease (Motion) | from 0.7 s; 10, 18, or 30 pieces for 1, 2, or 3 stars |
 | win: rays turn once | `rays` | 2400 ms, three stars only |
-| win: each star | `drop` | 420 ms, from 1020 ms, 220 ms apart |
+| win: each star | spring (Motion) | from 1.02 s, 0.22 s apart |
 | win: the praise | `ribbon` | 350 ms, at 1600 ms |
 | win: the score counts up | | 900 ms, from 900 ms |
 
@@ -113,6 +113,21 @@ Motion only answers the player; nothing loops, and nothing blocks the next tap. 
 motion, everything appears at once.
 A tap on the win screen ends the celebration; its buttons work from the first frame. Praise: "Well done!", "Great!",
 "Perfect!" for 1, 2, and 3 stars. Small effects for routine moves, big ones only for a win.
+
+Each game moves its pieces its own way when a level is won:
+
+| Game | Pieces |
+|---|---|
+| Shikaku | blocks fall from above and bounce |
+| Orbit | suns and moons swing out along a curve |
+| Kings | crowns come down slowly, swaying |
+| Trio | cards turn over as they fly |
+| Tower | pegs rise from below, one after another |
+| Trail | beads burst out |
+
+CSS does the one-off effects that need no state (`pop`, `hop`, `shake`, `rays`). Motion (`motion/react`) does what CSS
+cannot: springs, per-game paths, and leaving animations. Also with Motion: a removed Shikaku block shrinks away, and the
+cards on home are dealt in one after another, their covers leaning when pressed.
 
 ## Home and themes
 

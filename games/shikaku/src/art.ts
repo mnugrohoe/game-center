@@ -8,4 +8,4 @@ import block5 from "./art/block-5.webp";
 import block6 from "./art/block-6.webp";
 import block7 from "./art/block-7.webp";
 
-export const art: GameArt = { cover, pieces: [block1, block2, block3, block4, block5, block6, block7] };
+export const art: GameArt = { flight: "stack", cover, pieces: [block1, block2, block3, block4, block5, block6, block7] };

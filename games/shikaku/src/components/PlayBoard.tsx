@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { cn } from "@game-center/ui/cn";
 import { localize, type BoardProps } from "@game-center/ui/game";
 import { boxKey, covers, overlaps, type Box, type ShikakuLevelPuzzle } from "../lib/reason";
@@ -137,12 +139,23 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hintMove, because, won
             );
           })}
         </div>
+        <AnimatePresence>
         {board.map((box) => {
           const key = boxKey(box);
           const fault = faultOf(puzzle, box) !== null;
           const marked = wrong.has(key);
           return (
-            <span key={key} aria-hidden className="pointer-events-none absolute p-px" style={place(box)}>
+            <m.span
+              key={key}
+              aria-hidden
+              className="pointer-events-none absolute p-px"
+              style={place(box)}
+              // A block springs up where it was drawn, and shrinks away when it is removed.
+              initial={{ scale: 0.6, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.6, opacity: 0, transition: { duration: 0.15 } }}
+              transition={{ type: "spring", stiffness: 500, damping: 22 }}
+            >
               <span
                 className={cn(
                   "block size-full rounded-lg shadow-block",
@@ -150,16 +163,17 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hintMove, because, won
                   // The delay gives time to correct it before the board says so.
                   fault && "animate-shake bg-red-700! transition-colors delay-500",
                   marked && "bg-red-700!",
-                  won ? "animate-hop" : "animate-pop",
+                  won && "animate-hop",
                 )}
                 style={{
                   backgroundColor: COLORS[(box.x * 3 + box.y * 5) % COLORS.length],
                   animationDelay: won ? `${box.y * 60}ms` : fault ? "500ms" : undefined,
                 }}
               />
-            </span>
+            </m.span>
           );
         })}
+        </AnimatePresence>
         <div className="relative grid" style={{ gridTemplateColumns: `repeat(${width}, minmax(0, 1fr))` }}>
           {Array.from({ length: width * height }, (_, i) => {
             const x = i % width;

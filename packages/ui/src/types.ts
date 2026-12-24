@@ -64,7 +64,11 @@ export interface ArtImage {
 }
 
 /** The pictures of one game, from scripts/art. */
+/** How the pieces of a game move when a level is won. */
+export type Flight = "burst" | "stack" | "rain" | "orbit" | "flip" | "rise";
+
 export interface GameArt {
+  flight: Flight;
   /** Shown on the game's card. */
   cover: ArtImage;
   /** Fly about when a level is won. */

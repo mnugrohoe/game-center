@@ -8,15 +8,16 @@
     "start": "next start"
   },
   "dependencies": {
-    "@game-center/trail": "workspace:*",
     "@game-center/kings": "workspace:*",
     "@game-center/orbit": "workspace:*",
     "@game-center/puzzle-core": "workspace:*",
-    "@game-center/trio": "workspace:*",
     "@game-center/shikaku": "workspace:*",
     "@game-center/tower": "workspace:*",
+    "@game-center/trail": "workspace:*",
+    "@game-center/trio": "workspace:*",
     "@game-center/ui": "workspace:*",
     "lucide-react": "^1.95.0",
+    "motion": "^15.0.3",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"

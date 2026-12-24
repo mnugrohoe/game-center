@@ -14,6 +14,8 @@
 - A page per game with screenshots, rules, every level, the board, and the tools: `games/<id>/README.md`.
 
 ### Changed
+- Animations use Motion: every game's pieces move their own way on a win, Shikaku blocks spring in and shrink away,
+  and the cards on home are dealt in.
 - Home shows cover cards with the 3D art, progress, and stars. Trail says "Coming soon" there.
 - A win fills the screen: rays, the game's own pieces, stars that drop in, praise, and a score that counts up.
 - Shikaku has a garden theme on its map and play screen.
@@ -47,6 +49,8 @@
 - antislop skills in `.agents/skills` and the first audit in `anti-slop/`.
 
 ### Changed
+- Animations use Motion: every game's pieces move their own way on a win, Shikaku blocks spring in and shrink away,
+  and the cards on home are dealt in.
 - `/games` leads to the home page. Game descriptions and rules are in short English.
 - Two fonts on player screens instead of six.
 
@@ -64,6 +68,8 @@
 - `/sandbox` with the generators and solvers, opened with a cheat code on the home page.
 
 ### Changed
+- Animations use Motion: every game's pieces move their own way on a win, Shikaku blocks spring in and shrink away,
+  and the cards on home are dealt in.
 - `/games/mambo` is now the level map. The old screen is at `/sandbox/mambo`.
 - `/debug/*` moved to `/sandbox/*`.
 - Mambo, the home page, and the game library use short English texts of at least 12 px.
@@ -74,6 +80,8 @@
 ## 0.3.0 · 2026-12-23
 
 ### Changed
+- Animations use Motion: every game's pieces move their own way on a win, Shikaku blocks spring in and shrink away,
+  and the cards on home are dealt in.
 - Dependencies updated: Next.js 16.5, React 19.3, Vitest 5, jsdom 31, TypeScript 7.
   `tsc` is TypeScript 7 (`@typescript/native`); the `typescript` name stays on the 6.0 API
   because `typescript-eslint` does not support 7 yet.
@@ -89,6 +97,8 @@
 ## 0.2.0 · 2026-12-23
 
 ### Changed
+- Animations use Motion: every game's pieces move their own way on a win, Shikaku blocks spring in and shrink away,
+  and the cards on home are dealt in.
 - The repository is a pnpm workspace: `apps/hub`, one package per game in `games/`,
   `packages/ui`, and `packages/puzzle-core`. Routes are unchanged.
 - The `set` game folder is now `sets`, like its route and id.

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MotionRoot } from "@game-center/ui/components/ui/MotionRoot";
 import "./globals.css";
 import { fontVariables } from "@/lib/fonts";
 
@@ -11,7 +12,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={fontVariables}>
       <body className="min-h-screen flex flex-col antialiased">
-        {children}
+        <MotionRoot>{children}</MotionRoot>
       </body>
     </html>
   );

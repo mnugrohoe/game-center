@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useReducedMotion } from "motion/react";
+import * as m from "motion/react-m";
 import star from "../art/star.webp";
 import emptyStar from "../art/star-empty.webp";
-import type { ArtImage } from "../types";
+import type { ArtImage, Flight } from "../types";
 import { cn } from "../cn";
+import { flightOf } from "./flight";
 
 /** How many pieces fly, by stars: a win with Auto-solve gets one star and stays small. */
 const PIECES = [0, 10, 18, 30];
@@ -12,19 +15,6 @@ const COUNT_MS = 900;
 const COUNT_FROM_MS = 900;
 
 const stillness = (): boolean => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/** The same places every time: no chance in rendering. */
-function placeOf(i: number, count: number): CSSProperties {
-  const angle = (i / count) * 2 * Math.PI + (i % 3) * 0.2;
-  const far = 34 + ((i * 37) % 30);
-  return {
-    "--fly-x": `${(Math.cos(angle) * far).toFixed(1)}vmin`,
-    "--fly-y": `${(Math.sin(angle) * far * 1.5).toFixed(1)}vmin`,
-    "--fly-turn": `${((i * 71) % 180) - 90}deg`,
-    width: `${1.25 + (i % 4) * 0.4}rem`,
-    animationDelay: `${700 + (i % 6) * 40}ms`,
-  } as CSSProperties;
-}
 
 /** The number runs up once; a tap or the wish for less motion shows it at once. */
 function Count({ to, done }: { to: number; done: boolean }) {
@@ -49,7 +39,7 @@ function Count({ to, done }: { to: number; done: boolean }) {
  * It plays once. A tap ends it, and the buttons work from the start.
  */
 export function WinScreen({
-  title, praise, stars, score, scoreLabel, pieces = [], game, children,
+  title, praise, stars, score, scoreLabel, pieces = [], flight = "burst", game, children,
 }: {
   title: string;
   praise: string;
@@ -57,12 +47,16 @@ export function WinScreen({
   score?: number;
   scoreLabel?: string;
   pieces?: readonly ArtImage[];
+  flight?: Flight;
   /** Colours the screen, see styles.css. */
   game: string;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [skipped, setSkipped] = useState(false);
+  // Tapped, or less motion wished for: everything is already in its place.
+  const still = useReducedMotion();
+  const rest = skipped || still === true;
   useEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
@@ -85,22 +79,35 @@ export function WinScreen({
     >
       <div className="relative flex min-h-full flex-col items-center justify-center overflow-hidden px-4 py-6">
         <span aria-hidden className={cn("win-rays pointer-events-none absolute top-1/4 left-1/2 size-[60rem] -translate-1/2 rounded-full", stars === 3 && "animate-rays")} />
-        <span aria-hidden className="pointer-events-none absolute inset-0">
-          {Array.from({ length: count }, (_, i) => (
-            // eslint-disable-next-line @next/next/no-img-element -- tiny WebP files that need no resizing
-            <img key={i} src={pieces[i % pieces.length].src} alt="" className="absolute top-1/4 left-1/2 animate-fly" style={placeOf(i, count)} />
-          ))}
+        {/* A tap mounts these again, already in their places. */}
+        <span key={rest ? "rest" : "fly"} aria-hidden className="pointer-events-none absolute inset-0">
+          {Array.from({ length: count }, (_, i) => {
+            const { initial, animate, transition } = flightOf(flight, i, count);
+            return (
+              <m.img
+                key={i}
+                src={pieces[i % pieces.length].src}
+                alt=""
+                className="absolute top-1/4 left-1/2 -ml-3"
+                style={{ width: `${1.25 + (i % 4) * 0.4}rem` }}
+                initial={rest ? false : initial}
+                animate={animate}
+                transition={transition}
+              />
+            );
+          })}
         </span>
 
-        <div aria-hidden className="relative flex items-center justify-center">
+        <div key={rest ? "shown" : "drop"} aria-hidden className="relative flex items-center justify-center">
           {[1, 2, 3].map((n) => (
-            // eslint-disable-next-line @next/next/no-img-element -- as above
-            <img
+            <m.img
               key={n}
               src={(n <= stars ? star : emptyStar).src}
               alt=""
-              className={cn("animate-drop", n === 2 ? "w-32" : "mt-8 w-24", n === 1 && "-rotate-12", n === 3 && "rotate-12")}
-              style={{ animationDelay: `${800 + n * 220}ms` }}
+              className={cn(n === 2 ? "w-32" : "mt-8 w-24")}
+              initial={rest ? false : { opacity: 0, scale: 2.6, rotate: 0 }}
+              animate={{ opacity: 1, scale: 1, rotate: (n - 2) * 12 }}
+              transition={{ type: "spring", stiffness: 260, damping: 15, delay: 0.8 + n * 0.22 }}
             />
           ))}
         </div>
@@ -112,7 +119,7 @@ export function WinScreen({
           <h2 className="font-title text-lg font-semibold">{title}</h2>
           {score !== undefined && (
             <p className="font-title text-5xl font-semibold tabular-nums">
-              <Count to={score} done={skipped} />
+              <Count to={score} done={rest} />
               <span className="sr-only">{`${scoreLabel} ${score}`}</span>
             </p>
           )}
