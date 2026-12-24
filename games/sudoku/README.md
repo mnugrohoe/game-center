@@ -1,0 +1,37 @@
+# Sudoku
+
+| ![Sudoku: level map](ss/map.webp) | ![Sudoku: a 9×9 level in progress](ss/play.webp) |
+|---|---|
+
+Fill the board so that every row, column, and box holds each number exactly once. Boards are 4×4 (boxes 2×2), 6×6
+(boxes 2×3), and 9×9. Every puzzle has exactly one answer and needs no guess.
+
+The player picks a cell and then a number; notes are small numbers of their own and never count. A placed number takes
+its note from the cells it sees. Keys: arrows, 1–9, Backspace, N for notes.
+
+## Ways of thinking
+
+`src/lib/techniques.ts` lists them from light to heavy. The rating, hints, level builder, and sandbox read that list; a
+step always uses the first one that works. The cost is the effort of one use; the estimated time is 2.5 seconds per
+point of effort.
+
+| No. | Technique | Cost |
+|---|---|---|
+| 1 | Full house | 1 |
+| 2 | Hidden single | 2 |
+| 3 | Naked single | 3 |
+| 4–5 | Pointing, claiming | 6, 7 |
+| 6–11 | Naked and hidden pair, triple, quad | 8–20 |
+| 12–15 | X-Wing, Skyscraper, 2-String Kite, Empty rectangle | 22–26 |
+| 16–18 | Swordfish, Unique rectangle (types 1, 2, 4), BUG+1 | 28–29 |
+| 19–22 | XY-Wing, XYZ-Wing, W-Wing, Simple coloring | 30–33 |
+| 23–26 | Finned X-Wing, Jellyfish, finned Swordfish, finned Jellyfish | 34–44 |
+| 27–29 | XY-Chain, alternating chain, ALS-XZ | 46–60 |
+
+Not included: forcing chains and other trial and error, and rare patterns such as Sue de Coq and Exocet. Unique
+rectangles and BUG+1 rely on the puzzle having one answer.
+
+## Chapter 1
+
+Singles only: levels 1–4 are 4×4, 5–12 are 6×6 (level 11 is the bonus), 13–20 are 9×9 with fewer and fewer numbers
+given, and 20 is the boss with a time limit of 1.75 times its estimated time.

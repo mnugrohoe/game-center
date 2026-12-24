@@ -54,7 +54,8 @@ hurries the player, and the only loop is the idle one (below), which a touch end
 | red 400 (Tailwind) | | a wrong entry, always with a border or a word |
 | red 700 (Tailwind) | | a wrong rectangle in Shikaku, under a light number; a wrong king or cross in Kings; a wrong number in Trail |
 
-Game accents: Orbit `#ffc54a`, Kings `#f7a8c4`, Shikaku `#8fe0c2`, Trio `#c9a7ff`, Trail `#ffa78a`, Tower `#9ccbff`.
+Game accents: Orbit `#ffc54a`, Kings `#f7a8c4`, Shikaku `#8fe0c2`, Trio `#c9a7ff`, Trail `#ffa78a`, Tower `#9ccbff`, Sudoku `#c5e384`. Sudoku's board also uses `game-sudoku-soft` `#dcefb4` (the row,
+column, and box of the picked cell) and `game-sudoku-ink` `#2b3a8f` (the player's numbers).
 
 | Game | `theme-sky` | `theme-deep` |
 |---|---|---|
@@ -64,6 +65,7 @@ Game accents: Orbit `#ffc54a`, Kings `#f7a8c4`, Shikaku `#8fe0c2`, Trio `#c9a7ff
 | Trio | `#523896` | `#261850` |
 | Tower | `#1b4d7b` | `#102c4c` |
 | Trail | `#763521` | `#451b10` |
+| Sudoku | `#3d4a6b` | `#1c2440` |
 
 Set them with `data-game`; without it the two are `dusk` and `night`.
 Text has a contrast of at least 4.5:1, also on a gradient at its lightest point.
@@ -286,6 +288,7 @@ Every level has a grade, shown before it is opened. It comes from the bot's effo
 | Kings | castle stairs, up to one side and back |
 | Shikaku | plots in rows of three, snaking |
 | Trail | a winding trail |
+| Sudoku | blocks of nine in a frame, three rows of three, snaking |
 
 A chapter starts a layout anew. `packages/ui/src/game/layout.test.ts` checks that no two levels overlap on a 360 px screen.
 
@@ -311,11 +314,12 @@ A game has about 100 levels, in six chapters. The usual order:
 The next chapter starts easier than the boss before it.
 
 A level is chosen by the thinking it needs, not only by its length: a chapter brings in one new way of thinking at a time.
-A puzzle does not need to have only one solution. In Kings, Shikaku, and Trail a level never needs a guess, and so has only one. The boss gives 1.75 times the
+A puzzle does not need to have only one solution. In Kings, Shikaku, Trail, and Sudoku a level never needs a guess, and so has only one. The boss gives 1.75 times the
 estimated solving time; in Tower it gives fewer guesses instead.
 
 The rules, ways of thinking, levels, and board of one game are in its own page: [Orbit](../games/orbit/README.md),
-[Trio](../games/trio/README.md), [Tower](../games/tower/README.md), [Kings](../games/kings/README.md), [Shikaku](../games/shikaku/README.md), [Trail](../games/trail/README.md).
+[Trio](../games/trio/README.md), [Tower](../games/tower/README.md), [Kings](../games/kings/README.md), [Shikaku](../games/shikaku/README.md), [Trail](../games/trail/README.md),
+[Sudoku](../games/sudoku/README.md).
 
 ### Rules per level
 
@@ -432,7 +436,7 @@ The contract in `packages/puzzle-core/src/game/contract.ts` against every game:
 
 ## Order of work
 
-From easy to hard to build: Orbit, Trio, Tower, Kings, Shikaku, Trail. Chapter 1 of all six is built.
+From easy to hard to build: Orbit, Trio, Tower, Kings, Shikaku, Trail, Sudoku. The first six have their six chapters; Sudoku has chapter 1.
 
 Every game goes through the same steps. The owner decides at steps 2, 4, and 7:
 

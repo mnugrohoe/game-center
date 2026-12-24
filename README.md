@@ -9,6 +9,7 @@ Logic puzzle games for the browser. A pnpm workspace: one Next.js app and one pa
 | Shikaku | Divide the grid into rectangles that match their number | level map |
 | Trio | Find three cards that are all the same or all different in every feature | level map |
 | [Trail](games/trail/README.md) | Draw one line through every cell, passing the numbers in order | level map |
+| [Sudoku](games/sudoku/README.md) | Every row, column, and box holds each number once | level map, chapter 1 |
 | Tower | Find the hidden colors from the clues | level map |
 
 All games run on the shared engine ([order of work](docs/DESIGN.md#order-of-work)).

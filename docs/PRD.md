@@ -31,6 +31,9 @@ has no levels to go through, no progress, and no reason to come back.
 - [ ] Shikaku played and approved by the owner
 - [x] Trail with a first chapter
 - [ ] Trail played and approved by the owner
+- [x] Sudoku with a first chapter
+- [ ] Sudoku played and approved by the owner
+- [ ] Sudoku's other chapters
 - [x] About 100 levels per game
 
 How each of these works: [DESIGN.md](DESIGN.md).
@@ -47,7 +50,7 @@ How each of these works: [DESIGN.md](DESIGN.md).
 
 Not planned, kept from the first README:
 
-- Games: Sudoku, Flow Free, Sliding Puzzle, Nonogram, Sokoban, Maze, Unblock Me
+- Games: Flow Free, Sliding Puzzle, Nonogram, Sokoban, Maze, Unblock Me
 - Daily challenges, leaderboards, replays, multiplayer
 - AI-generated puzzles, benchmark charts of the solvers
 

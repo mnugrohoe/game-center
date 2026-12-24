@@ -4,7 +4,7 @@
  */
 import type { Level } from "@game-center/puzzle-core/game";
 
-export type MapLayout = "winding" | "tower" | "rows" | "stairs" | "cards" | "arcs";
+export type MapLayout = "winding" | "tower" | "rows" | "stairs" | "cards" | "arcs" | "blocks";
 
 export interface Point {
   x: number;
@@ -21,6 +21,8 @@ interface Shape {
   at: (i: number) => Point;
   /** How the path runs between two levels; a tower and hands of cards need none. */
   path: "curve" | "line" | "step" | "none";
+  /** Levels that stand together in a frame of their own. */
+  group?: number;
 }
 
 const STAIRS = [23, 41, 59, 77, 59, 41];
@@ -45,11 +47,22 @@ const SHAPES: Record<MapLayout, Shape> = {
   cards: { at: (i) => ({ x: TRIPLE[i % 3], up: Math.floor(i / 3) * 128 + (i % 3 === 1 ? 26 : 0) }), path: "none" },
   // Wide orbits: once around for every eight levels.
   arcs: { at: (i) => ({ x: 50 - 32 * Math.cos((i * Math.PI) / 4), up: i * 88 }), path: "curve" },
+  // Blocks of nine, as in a Sudoku: three rows, snaking through the block.
+  blocks: {
+    at: (i) => {
+      const row = Math.floor((i % 9) / 3);
+      return { x: [26, 50, 74][row % 2 ? 2 - (i % 3) : i % 3], up: Math.floor(i / 9) * 304 + row * 86 };
+    },
+    path: "line",
+    group: 9,
+  },
 };
 
 export function layoutOf(layout: MapLayout, levels: readonly Pick<Level<unknown>, "chapter">[]) {
-  const { at, path } = SHAPES[layout];
+  const { at, path, group } = SHAPES[layout];
   const points: Point[] = [];
+  /** From and to, in pixels from the bottom. */
+  const frames: [number, number][] = [];
   let base = BOTTOM;
   let top = 0;
   let first = 0;
@@ -60,9 +73,11 @@ export function layoutOf(layout: MapLayout, levels: readonly Pick<Level<unknown>
     }
     const { x, up } = at(i - first);
     points.push({ x, up: base + up });
+    if (group && (i - first) % group === 0) frames.push([base + up, base + up]);
+    else if (group) frames[frames.length - 1][1] = base + up;
     top = Math.max(top, base + up);
   });
-  return { points, path, height: MAP_TOP + top };
+  return { points, path, frames, height: MAP_TOP + top };
 }
 
 /** The path through all levels, in a box 100 wide and `height` high. */

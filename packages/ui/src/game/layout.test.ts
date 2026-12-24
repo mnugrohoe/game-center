@@ -6,7 +6,7 @@ const NODE = 64;
 const TALL = 84; // a node with its stars under it
 const levels = [20, 14, 22].flatMap((count, i) => Array.from({ length: count }, () => ({ chapter: i + 1 })));
 
-describe.each(["winding", "tower", "rows", "stairs", "cards", "arcs"] as MapLayout[])("%s map", (layout) => {
+describe.each(["winding", "tower", "rows", "stairs", "cards", "arcs", "blocks"] as MapLayout[])("%s map", (layout) => {
   const { points, height, path } = layoutOf(layout, levels);
 
   it("keeps every level on the screen and none on another", () => {

@@ -95,7 +95,7 @@ export function LevelMap<P, B, M>({ game }: { game: PlayableGame<P, B, M> }) {
   const { levels } = game;
   const { chapters } = localize(game.texts);
   const layout = game.theme?.layout ?? "winding";
-  const { points, path, height } = layoutOf(layout, levels);
+  const { points, path, frames, height } = layoutOf(layout, levels);
   const tower = layout === "tower";
   /** Plots lie beside a path that leaves them room. */
   const roomy = layout === "winding" || layout === "stairs" || layout === "arcs";
@@ -170,6 +170,15 @@ export function LevelMap<P, B, M>({ game }: { game: PlayableGame<P, B, M> }) {
                 style={{ bottom: points[i].up - 32 }}
               />
             ))}
+          {/* The frame of each block of nine. */}
+          {frames.map(([from, to]) => (
+            <span
+              key={from}
+              aria-hidden
+              className="pointer-events-none absolute inset-x-[10%] rounded-3xl border-3 border-mist/20 bg-mist/5"
+              style={{ bottom: from - 52, height: to - from + 96 }}
+            />
+          ))}
           {/* A ring around every turn of eight levels. */}
           {layout === "arcs" &&
             points.map(({ up }, i) =>

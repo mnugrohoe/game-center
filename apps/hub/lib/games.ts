@@ -18,6 +18,9 @@ import { towerLevels } from "@game-center/tower/levels";
 import { meta as trailMeta } from "@game-center/trail/meta";
 import { art as trailArt } from "@game-center/trail/art";
 import { trailLevels } from "@game-center/trail/levels";
+import { meta as sudokuMeta } from "@game-center/sudoku/meta";
+import { art as sudokuArt } from "@game-center/sudoku/art";
+import { sudokuLevels } from "@game-center/sudoku/levels";
 
 export interface HubGame {
   meta: GameMetadata;
@@ -32,4 +35,5 @@ export const games: HubGame[] = [
   { meta: trioMeta, art: trioArt, levels: trioLevels },
   { meta: trailMeta, art: trailArt, levels: trailLevels },
   { meta: towerMeta, art: towerArt, levels: towerLevels },
+  { meta: sudokuMeta, art: sudokuArt, levels: sudokuLevels },
 ];

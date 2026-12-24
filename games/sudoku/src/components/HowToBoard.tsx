@@ -1,0 +1,24 @@
+import { bit } from "../lib/grid";
+import { Grid } from "./PlayBoard";
+
+/** A small 4×4 piece of the real board for the guide: rows of four characters, 0 for empty. */
+export function Piece({ rows, givens = rows, notes, because = [] }: {
+  rows: string[];
+  givens?: string[];
+  /** By cell number: the digits noted there. */
+  notes?: Record<number, number[]>;
+  because?: number[];
+}) {
+  const digits = (lines: string[]) => [...lines.join("")].map(Number);
+  const board = digits(rows);
+  return (
+    <div className="w-32">
+      <Grid
+        puzzle={{ size: 4, givens: digits(givens) }}
+        board={{ digits: board, notes: board.map((_, i) => (notes?.[i] ?? []).reduce((mask, d) => mask | bit(d), 0)) }}
+        small
+        because={new Set(because.map(String))}
+      />
+    </div>
+  );
+}

@@ -110,6 +110,11 @@
   --color-game-trio:    #c9a7ff;
   --color-game-trail: #ffa78a;
   --color-game-tower:   #9ccbff;
+  --color-game-sudoku:  #c5e384;
+  /* The row, column, and box of the picked cell. */
+  --color-game-sudoku-soft: #dcefb4;
+  /* A digit of the player on a light cell. */
+  --color-game-sudoku-ink: #2b3a8f;
 
   /* A solid lower edge: buttons look like pieces you can press. */
   --shadow-press:      0 4px 0 var(--color-amber-edge);
@@ -207,6 +212,7 @@
 [data-game="trio"]    { --base-sky: #523896; --base-deep: #261850; }
 [data-game="tower"]   { --base-sky: #1b4d7b; --base-deep: #102c4c; }
 [data-game="trail"]   { --base-sky: #763521; --base-deep: #451b10; }
+[data-game="sudoku"]  { --base-sky: #3d4a6b; --base-deep: #1c2440; }
 [data-game] { --theme-sky: var(--base-sky); --theme-deep: var(--base-deep); }
 /* A harder level changes the place: each game's colors lean to the grade's. */
 [data-game][data-grade="normal"] { --theme-sky: color-mix(in srgb, var(--base-sky) 40%, #0a4a47); --theme-deep: color-mix(in srgb, var(--base-deep) 40%, #06302e); }
@@ -377,6 +383,7 @@ input[type="number"] { -moz-appearance: textfield; }
   [data-idle="tower"]   { --idle: idle-tower; }
   [data-idle="shikaku"] { --idle: idle-shikaku; }
   [data-idle="trail"]   { --idle: idle-trail; }
+  [data-idle="sudoku"]  { --idle: idle-sudoku; }
 }
 @keyframes idle-orbit {
   0%, 45%, 100% { transform: none; }
@@ -402,6 +409,11 @@ input[type="number"] { -moz-appearance: textfield; }
 @keyframes idle-trail {
   0%, 35%, 100% { transform: none; }
   14% { transform: translateY(-6px) scale(1.12); }
+}
+/* A wave of light runs across the grid. */
+@keyframes idle-sudoku {
+  0%, 30%, 100% { filter: none; transform: none; }
+  12% { filter: brightness(1.2); transform: scale(0.92); }
 }
 @keyframes idle-shikaku {
   0%, 40%, 100% { transform: none; }
