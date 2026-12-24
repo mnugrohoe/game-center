@@ -1,5 +1,6 @@
 "use client";
 
+import { Copy } from "lucide-react";
 import { cn } from "@game-center/ui/cn";
 import { localize, type BoardProps, beat } from "@game-center/ui/game";
 import type { TowerLevelPuzzle } from "../lib/reason";
@@ -66,12 +67,17 @@ function Clue({ place, color }: { place: number; color: number }) {
 }
 
 /** A row of pegs, with its clue when the answer is given. */
-export function Floor({ row, answer, small }: { row: readonly number[]; answer?: readonly number[]; small?: boolean }) {
+export function Floor({ row, answer, small, copy }: { row: readonly number[]; answer?: readonly number[]; small?: boolean; copy?: boolean }) {
   const clue = answer && validateTowerGuess([...row], [...answer]);
   return (
     <span className="flex items-center justify-center gap-1">
       {/* As wide as the clue, so the pegs stand under the slots, in the middle. */}
-      {clue && <span className="w-9" />}
+      {clue && (
+        <span className="flex w-9 justify-center">
+          {/* The whole floor is the button; this says what a tap does. */}
+          {copy && <Copy className="size-4 text-haze" aria-hidden />}
+        </span>
+      )}
       <span className="flex gap-0.5">
         {row.map((color, i) => (
           <span key={i} className="flex w-11 justify-center">
@@ -148,7 +154,7 @@ export function PlayBoard({ puzzle, board, onMove, wrong, won }: BoardProps<Towe
                       i === rows.length - 1 && (won ? "animate-hop bg-tile" : "animate-drop"),
                     )}
                   >
-                    <Floor row={row} answer={answer} small={small} />
+                    <Floor row={row} answer={answer} small={small} copy={!won} />
                   </button>
                 </li>
               );
