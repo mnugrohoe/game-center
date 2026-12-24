@@ -1,0 +1,24 @@
+[
+  [
+    {"id":"trail-001","kind":"normal","par":25,"effort":15,"width":4,"height":4,"numbers":[3,13],"walls":[[2,3],[8,9]]},
+    {"id":"trail-002","kind":"normal","par":25,"effort":15,"width":4,"height":4,"numbers":[0,6],"walls":[[5,9],[4,5]]},
+    {"id":"trail-003","kind":"normal","par":25,"effort":15,"width":4,"height":4,"numbers":[10,12],"walls":[[10,11],[2,6],[8,9]]},
+    {"id":"trail-004","kind":"normal","par":40,"effort":25,"width":5,"height":5,"numbers":[0,16],"walls":[[10,15],[13,14],[8,13],[5,6]]},
+    {"id":"trail-005","kind":"normal","par":40,"effort":26,"width":5,"height":5,"numbers":[14,6],"walls":[[7,12],[16,21],[18,23],[15,16],[17,18]]},
+    {"id":"trail-006","kind":"normal","par":45,"effort":27,"width":5,"height":5,"numbers":[8,16],"walls":[[6,7],[11,12],[13,14],[7,12]]},
+    {"id":"trail-007","kind":"normal","par":70,"effort":42,"width":5,"height":5,"numbers":[8,3,18,23,17,2,6,12],"walls":[]},
+    {"id":"trail-008","kind":"normal","par":75,"effort":45,"width":5,"height":5,"numbers":[16,12,6,13,7,2],"walls":[]},
+    {"id":"trail-009","kind":"normal","par":85,"effort":49,"width":5,"height":5,"numbers":[12,13,23,9,3,8,17,10],"walls":[]},
+    {"id":"trail-010","kind":"normal","par":120,"effort":70,"width":6,"height":6,"numbers":[20,21,8,6,9,16,12,35],"walls":[]},
+    {"id":"trail-011","kind":"normal","par":125,"effort":74,"width":6,"height":6,"numbers":[21,32,22,11,15,7,14,31,20],"walls":[]},
+    {"id":"trail-012","kind":"normal","par":85,"effort":49,"width":6,"height":6,"numbers":[0,15,34,2,5],"walls":[[25,26],[0,6],[31,32],[27,28],[33,34]]},
+    {"id":"trail-013","kind":"normal","par":95,"effort":56,"width":6,"height":6,"numbers":[20,25,29,28,8,7],"walls":[[14,20],[25,26],[24,25],[14,15],[10,11]]},
+    {"id":"trail-014","kind":"normal","par":115,"effort":70,"width":7,"height":7,"numbers":[12,31,34,39,30,16,8],"walls":[[10,11],[12,19],[26,33],[14,15],[28,35],[12,13],[39,46],[31,38],[40,41]]},
+    {"id":"trail-015","kind":"bonus","par":40,"effort":26,"width":5,"height":5,"numbers":[22,2],"walls":[[7,8],[1,2],[2,7],[12,17]]},
+    {"id":"trail-016","kind":"normal","par":125,"effort":76,"width":7,"height":7,"numbers":[32,33,31,23,37,39,14],"walls":[[13,20],[28,35],[2,3],[10,11],[33,34],[38,39],[15,16],[16,23]]},
+    {"id":"trail-017","kind":"normal","par":140,"effort":81,"width":7,"height":7,"numbers":[14,8,37,20,36],"walls":[[17,24],[24,25],[8,15],[35,36],[13,20],[1,8],[9,16],[14,15]]},
+    {"id":"trail-018","kind":"normal","par":155,"effort":93,"width":8,"height":8,"numbers":[19,5,14,13,23,44,57,43,18],"walls":[[24,32],[36,37],[40,48],[17,18],[52,60],[53,54],[31,39],[36,44],[33,34],[10,11],[35,43]]},
+    {"id":"trail-019","kind":"normal","par":170,"effort":102,"width":8,"height":8,"numbers":[11,22,2,18,61,57,52,44],"walls":[[13,14],[41,49],[22,23],[1,2],[46,47],[16,24],[13,21],[32,40],[46,54]]},
+    {"id":"trail-020","kind":"boss","timeLimit":330,"par":185,"effort":110,"width":8,"height":8,"numbers":[9,18,26,17,24,33,22,3,55,42,38,46],"walls":[[50,58],[30,38],[26,27],[43,44],[33,41],[46,47]]}
+  ]
+]
