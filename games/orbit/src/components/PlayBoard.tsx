@@ -32,10 +32,11 @@ function Link({ link, rows, columns, broken }: { link: OrbitConstraint; rows: nu
     <span
       aria-hidden
       className={cn(
-        "pointer-events-none absolute z-10 size-6 -translate-x-1/2 -translate-y-1/2 rounded-full",
+        "pointer-events-none absolute z-10 aspect-square max-w-6 -translate-x-1/2 -translate-y-1/2 rounded-full",
         broken && "ring-3 ring-red-400 delay-500",
       )}
       style={{
+        width: `${42 / columns}%`,
         left: `${((link.c1 + link.c2 + 1) / 2 / columns) * 100}%`,
         top: `${((link.r1 + link.r2 + 1) / 2 / rows) * 100}%`,
       }}
