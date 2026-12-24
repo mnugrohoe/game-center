@@ -1,15 +1,14 @@
 /** Solving a puzzle the way a player thinks: one step at a time, always with the lightest technique that works. */
-import { bit, candidatesOf, shapeOf, type Size } from "./grid";
+import { bit, candidatesOf, shapeOf, type Spec } from "./grid";
 import { TECHNIQUES, type State, type Step, type Technique } from "./techniques";
 
-export interface SudokuLevelPuzzle {
-  size: Size;
+export interface SudokuLevelPuzzle extends Spec {
   /** Row by row; 0 is an empty cell. */
   givens: number[];
 }
 
-export const stateOf = (size: Size, values: readonly number[]): State => {
-  const shape = shapeOf(size);
+export const stateOf = (spec: Spec, values: readonly number[]): State => {
+  const shape = shapeOf(spec);
   return { shape, values: [...values], cand: candidatesOf(shape, values) };
 };
 
@@ -42,8 +41,8 @@ export interface Rating {
 }
 
 /** Null when the techniques up to `limit` are not enough: such a puzzle would need a guess. */
-export function rateSudoku({ size, givens }: SudokuLevelPuzzle, limit = TECHNIQUES.length): Rating | null {
-  const state = stateOf(size, givens);
+export function rateSudoku(puzzle: SudokuLevelPuzzle, limit = TECHNIQUES.length): Rating | null {
+  const state = stateOf(puzzle, puzzle.givens);
   const steps: Record<string, number> = {};
   let effort = 0;
   let hardest = 0;
@@ -67,8 +66,8 @@ export interface NextDigit {
 }
 
 /** The next digit that can be proven from the digits on the board. All of them must be right. */
-export function nextDigit(size: Size, values: readonly number[]): NextDigit | null {
-  const state = stateOf(size, values);
+export function nextDigit(puzzle: Spec, values: readonly number[]): NextDigit | null {
+  const state = stateOf(puzzle, values);
   let heaviest: { technique: Technique; step: Step } | null = null;
   for (let found = findStep(state); found; found = findStep(state)) {
     if (!heaviest || found.technique.cost > heaviest.technique.cost) heaviest = found;

@@ -1,8 +1,10 @@
-import { bit } from "../lib/grid";
+import { bit, type Spec } from "../lib/grid";
 import { Grid } from "./PlayBoard";
 
 /** A small 4×4 piece of the real board for the guide: rows of four characters, 0 for empty. */
-export function Piece({ rows, givens = rows, notes, because = [] }: {
+export function Piece({ rows, givens = rows, notes, because = [], spec }: {
+  /** The rules of a variant. */
+  spec?: Omit<Spec, "size">;
   rows: string[];
   givens?: string[];
   /** By cell number: the digits noted there. */
@@ -14,7 +16,7 @@ export function Piece({ rows, givens = rows, notes, because = [] }: {
   return (
     <div className="w-32">
       <Grid
-        puzzle={{ size: 4, givens: digits(givens) }}
+        puzzle={{ ...spec, size: 4, givens: digits(givens) }}
         board={{
           digits: board,
           corner: board.map((_, i) => (notes?.[i] ?? []).reduce((mask, d) => mask | bit(d), 0)),

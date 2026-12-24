@@ -19,6 +19,11 @@ colors are the player's own and never count. A placed number takes its mark from
   slip cannot wipe a board.
 - Keys: arrows (with Shift to pick more), 1–9, Backspace, and Z, X, C, V for the four modes.
 
+## Variants and levels
+
+Classic, Jigsaw, Diagonal, Thermo, Killer, Jigsaw thermo, and Diagonal killer, on 4×4, 6×6, or 9×9. A variant shows its
+rule above the board. The guide to picking levels is [LEVELS.md](LEVELS.md). The released levels are all classic.
+
 ## Ways of thinking
 
 `src/lib/techniques.ts` lists them from light to heavy. The rating, hints, level builder, and sandbox read that list; a
@@ -30,16 +35,17 @@ point of effort.
 | 1 | Full house | 1 |
 | 2 | Hidden single | 2 |
 | 3 | Naked single | 3 |
-| 4–5 | Pointing, claiming | 6, 7 |
-| 6–11 | Naked and hidden pair, triple, quad | 8–20 |
-| 12–15 | X-Wing, Skyscraper, 2-String Kite, Empty rectangle | 22–26 |
-| 16–18 | Swordfish, Unique rectangle (types 1, 2, 4), BUG+1 | 28–29 |
-| 19–22 | XY-Wing, XYZ-Wing, W-Wing, Simple coloring | 30–33 |
-| 23–26 | Finned X-Wing, Jellyfish, finned Swordfish, finned Jellyfish | 34–44 |
-| 27–29 | XY-Chain, alternating chain, ALS-XZ | 46–60 |
+| 4–7 | Variants only: cage single, thermometer order, cage sums, rule of 45 | 3–5 |
+| 8–9 | Pointing, claiming | 6, 7 |
+| 10–15 | Naked and hidden pair, triple, quad | 8–20 |
+| 16–19 | X-Wing, Skyscraper, 2-String Kite, Empty rectangle | 22–26 |
+| 20–22 | Swordfish, Unique rectangle (types 1, 2, 4), BUG+1 | 28–29 |
+| 23–26 | XY-Wing, XYZ-Wing, W-Wing, Simple coloring | 30–33 |
+| 27–30 | Finned X-Wing, Jellyfish, finned Swordfish, finned Jellyfish | 34–44 |
+| 31–33 | XY-Chain, alternating chain, ALS-XZ | 46–60 |
 
 Not included: forcing chains and other trial and error, and rare patterns such as Sue de Coq and Exocet. Unique
-rectangles and BUG+1 rely on the puzzle having one answer.
+rectangles and BUG+1 rely on the puzzle having one answer, and are left out on diagonal, thermometer, and cage boards.
 
 ## Chapter 1
 

@@ -4,7 +4,7 @@
  */
 import type { Level, LevelKind } from "@game-center/puzzle-core/game";
 import data from "./levels.json";
-import type { Size } from "./grid";
+import type { Cage, Size } from "./grid";
 import type { SudokuLevelPuzzle } from "./reason";
 
 /** `cells` is the board row by row, one character per cell, 0 for an empty one. */
@@ -15,7 +15,29 @@ export interface StoredLevel {
   par: number;
   effort: number;
   cells: string;
+  /** The rules of a variant. A cage is its sum followed by its cells. */
+  regions?: string;
+  diagonal?: boolean;
+  cages?: number[][];
+  thermos?: number[][];
 }
+
+export const puzzleOf = ({ cells, regions, diagonal, cages, thermos }: StoredLevel): SudokuLevelPuzzle => ({
+  size: Math.sqrt(cells.length) as Size,
+  givens: [...cells].map(Number),
+  ...(regions && { regions: [...regions].map(Number) }),
+  ...(diagonal && { diagonal }),
+  ...(cages && { cages: cages.map(([sum, ...inside]): Cage => ({ sum, cells: inside })) }),
+  ...(thermos && { thermos }),
+});
+
+export const storedOf = ({ givens, regions, diagonal, cages, thermos }: SudokuLevelPuzzle) => ({
+  cells: givens.join(""),
+  ...(regions && { regions: regions.join("") }),
+  ...(diagonal && { diagonal }),
+  ...(cages && { cages: cages.map((cage) => [cage.sum, ...cage.cells]) }),
+  ...(thermos && { thermos }),
+});
 
 export const sudokuLevels: Level<SudokuLevelPuzzle>[] = (data as StoredLevel[][])
   .flatMap((levels, i) => levels.map((level) => ({ level, chapter: i + 1 })))
@@ -27,5 +49,5 @@ export const sudokuLevels: Level<SudokuLevelPuzzle>[] = (data as StoredLevel[][]
     rules: level.timeLimit === undefined ? {} : { timeLimit: level.timeLimit },
     par: level.par,
     effort: level.effort,
-    puzzle: { size: Math.sqrt(level.cells.length) as Size, givens: [...level.cells].map(Number) },
+    puzzle: puzzleOf(level),
   }));

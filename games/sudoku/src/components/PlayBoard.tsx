@@ -4,7 +4,7 @@ import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { CopyPlus, Delete, Redo2, Undo2 } from "lucide-react";
 import { cn } from "@game-center/ui/cn";
 import { beat, localize, type BoardProps } from "@game-center/ui/game";
-import { digitsOf, shapeOf } from "../lib/grid";
+import { digitsOf, shapeOf, type Shape } from "../lib/grid";
 import type { SudokuLevelPuzzle } from "../lib/reason";
 import { conflictsOf, placeKey, type Mode, type SudokuBoard, type SudokuMove } from "../lib/rules";
 
@@ -25,6 +25,14 @@ const text = localize({
     many: "Pick several cells",
     undo: "Undo",
     redo: "Redo",
+    // Short, so that one line holds two of them and the pad stays on the screen.
+    jigsaw: "Shapes, not boxes.",
+    diagonal: "Diagonals count too.",
+    thermo: "Thermometers rise from the bulb.",
+    killer: "Cages add up, no repeats.",
+    sum: (n: number) => `cage sum ${n}`,
+    onThermo: (n: number) => `thermometer, step ${n}`,
+    onDiagonal: "diagonal",
   },
 });
 
@@ -39,6 +47,50 @@ const CORNERS = [
   "top-0.5 left-1", "top-0.5 right-1", "bottom-0.5 left-1", "bottom-0.5 right-1", "top-0.5 inset-x-0",
   "bottom-0.5 inset-x-0", "inset-y-0 left-1", "inset-y-0 right-1", "inset-0",
 ];
+
+/** On a board with cages the corner marks keep clear of the dashed line and the sum. */
+const CAGE_CORNERS = [
+  "top-2.5 left-1.5", "top-2.5 right-1.5", "bottom-1.5 left-1.5", "bottom-1.5 right-1.5", "top-2.5 inset-x-0",
+  "bottom-1.5 inset-x-0", "inset-y-0 left-1.5", "inset-y-0 right-1.5", "inset-0",
+];
+
+/**
+ * What a variant draws in a cell, under the digits and in the color of the cell's text, so that it stays readable on
+ * every background.
+ */
+function Lines({ shape, cell }: { shape: Shape; cell: number }) {
+  const { size, diagonals, thermos, cages } = shape;
+  const row = Math.floor(cell / size);
+  const col = cell % size;
+  /** From the middle of this cell half way to a neighbour. */
+  const toward = (other: number) => ({ x2: 50 + 50 * ((other % size) - col), y2: 50 + 50 * (Math.floor(other / size) - row) });
+  const cage = cages.find((one) => one.cells.includes(cell));
+  const same = (r: number, c: number) => r >= 0 && r < size && c >= 0 && c < size && !!cage?.cells.includes(r * size + c);
+  const [top, right, bottom, left] = [same(row - 1, col), same(row, col + 1), same(row + 1, col), same(row, col - 1)];
+  const thermo = thermos.find((line) => line.includes(cell));
+  const at = thermo?.indexOf(cell) ?? -1;
+  if (!cage && !thermo && !diagonals.some((line) => line.includes(cell))) return null;
+  return (
+    <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 size-full" fill="none" stroke="currentColor">
+      {diagonals[0]?.includes(cell) && <path d="M0 0L100 100" strokeWidth={5} opacity={0.3} />}
+      {diagonals[1]?.includes(cell) && <path d="M100 0L0 100" strokeWidth={5} opacity={0.3} />}
+      {thermo && (
+        <g opacity={0.3} strokeWidth={22} strokeLinecap="round">
+          {[thermo[at - 1], thermo[at + 1]].map((other) => other !== undefined && <line key={other} x1={50} y1={50} {...toward(other)} />)}
+          {at === 0 && <circle cx={50} cy={50} r={36} fill="currentColor" stroke="none" />}
+        </g>
+      )}
+      {cage && (
+        <g strokeWidth={1.25} strokeDasharray="3 2" opacity={0.8}>
+          {!top && <line x1={left ? 0 : 7} y1={7} x2={right ? 100 : 93} y2={7} vectorEffect="non-scaling-stroke" />}
+          {!bottom && <line x1={left ? 0 : 7} y1={93} x2={right ? 100 : 93} y2={93} vectorEffect="non-scaling-stroke" />}
+          {!left && <line x1={7} y1={top ? 0 : 7} x2={7} y2={bottom ? 100 : 93} vectorEffect="non-scaling-stroke" />}
+          {!right && <line x1={93} y1={top ? 0 : 7} x2={93} y2={bottom ? 100 : 93} vectorEffect="non-scaling-stroke" />}
+        </g>
+      )}
+    </svg>
+  );
+}
 
 interface GridProps {
   puzzle: SudokuLevelPuzzle;
@@ -60,7 +112,8 @@ const NONE: ReadonlySet<string> = new Set();
 /** The board alone, also used by the guide. */
 export function Grid({ puzzle, board, picked = [], onPick, onKey, wrong = NONE, hinted = null, because = NONE, won, small }: GridProps) {
   const { size, givens } = puzzle;
-  const { boxRows, boxCols, peers } = shapeOf(size);
+  const shape = shapeOf(puzzle);
+  const { peers, boxOf, cages, thermos, diagonals } = shape;
   const conflicts = conflictsOf(puzzle, board.digits).cells;
   const selected = picked.at(-1) ?? null;
   const chosen = selected === null ? 0 : board.digits[selected];
@@ -104,6 +157,8 @@ export function Grid({ puzzle, board, picked = [], onPick, onKey, wrong = NONE, 
           const col = i % size;
           const key = placeKey(i);
           const bad = conflicts.has(i) || wrong.has(key);
+          const cage = cages.find((one) => one.cells.includes(i));
+          const step = thermos.find((line) => line.includes(i))?.indexOf(i);
           const label = [
             text.cell(row + 1, col + 1),
             digit || text.empty,
@@ -113,6 +168,9 @@ export function Grid({ puzzle, board, picked = [], onPick, onKey, wrong = NONE, 
             bad && text.wrong,
             hinted === key && text.hinted,
             because.has(key) && text.because,
+            cage && text.sum(cage.sum),
+            step !== undefined && text.onThermo(step + 1),
+            diagonals.some((line) => line.includes(i)) && text.onDiagonal,
           ];
           return (
             <button
@@ -128,8 +186,8 @@ export function Grid({ puzzle, board, picked = [], onPick, onKey, wrong = NONE, 
               className={cn(
                 "idle-piece play-focus relative flex aspect-square touch-manipulation items-center justify-center font-title font-semibold tabular-nums focus-visible:z-10",
                 // Thin lines between cells, thick ones between boxes.
-                col > 0 && (col % boxCols === 0 ? "border-l-3 border-l-night" : "border-l border-l-night/25"),
-                row > 0 && (row % boxRows === 0 ? "border-t-3 border-t-night" : "border-t border-t-night/25"),
+                col > 0 && (boxOf[i] !== boxOf[i - 1] ? "border-l-3 border-l-night" : "border-l border-l-night/25"),
+                row > 0 && (boxOf[i] !== boxOf[i - size] ? "border-t-3 border-t-night" : "border-t border-t-night/25"),
                 picked.includes(i)
                   ? "bg-sunlight text-night"
                   : bad
@@ -148,6 +206,8 @@ export function Grid({ puzzle, board, picked = [], onPick, onKey, wrong = NONE, 
               style={beat((row + col) % 9)}
             >
               {board.colors[i] > 0 && <span aria-hidden className="absolute inset-1 rounded-md" style={{ backgroundColor: COLORS[board.colors[i]] }} />}
+              <Lines shape={shape} cell={i} />
+              {cage?.cells[0] === i && <span aria-hidden className="absolute top-0.5 left-1 font-play text-[0.55rem] leading-2 font-bold">{cage.sum}</span>}
               {digit > 0 ? (
                 <span key={digit} className={cn("relative", board.colors[i] > 0 && "text-night", won ? "animate-hop" : givens[i] ? undefined : "animate-pop")} style={won ? { animationDelay: `${(row + col) * 40}ms` } : undefined}>
                   {digit}
@@ -155,7 +215,7 @@ export function Grid({ puzzle, board, picked = [], onPick, onKey, wrong = NONE, 
               ) : (
                 <span aria-hidden className="absolute inset-0 font-play text-[0.6rem] leading-3 font-bold text-night">
                   {digitsOf(board.corner[i]).map((d, n) => (
-                    <span key={d} className={cn("absolute flex items-center justify-center", CORNERS[n])}>{d}</span>
+                    <span key={d} className={cn("absolute flex items-center justify-center", (cages.length > 0 ? CAGE_CORNERS : CORNERS)[n])}>{d}</span>
                   ))}
                   <span className="absolute inset-0 flex flex-wrap content-center items-center justify-center px-0.5 tracking-tighter">
                     {digitsOf(board.center[i]).map((d) => (
@@ -199,6 +259,7 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hinted, because, won, 
   const [mode, setMode] = useState<Mode>("digit");
   const [many, setMany] = useState(false);
   const none = picked.length === 0;
+  const variant = [puzzle.regions && text.jigsaw, puzzle.diagonal && text.diagonal, puzzle.thermos && text.thermo, puzzle.cages && text.killer].filter(Boolean);
 
   const pick = (cell: number, dragging: boolean) =>
     setPicked((old) => {
@@ -268,6 +329,8 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hinted, because, won, 
 
   return (
     <div className="flex flex-col gap-2">
+      {/* The rule of a variant stays in sight, so that nobody needs a hint to learn it. */}
+      {variant.length > 0 && <p className="text-center text-xs font-bold text-mist">{variant.join(" ")}</p>}
       <Grid puzzle={puzzle} board={board} picked={won ? [] : picked} onPick={pick} onKey={onKey} wrong={wrong} hinted={hinted} because={because} won={won} />
       <div role="group" aria-label={text.pad} className="grid grid-cols-5 gap-1.5">
         {side(text.undo, Undo2, () => history?.undo(), !history?.canUndo)}

@@ -292,7 +292,14 @@ Every level has a grade, shown before it is opened. It comes from the bot's effo
 
 A chapter starts a layout anew. `packages/ui/src/game/layout.test.ts` checks that no two levels overlap on a 360 px screen.
 
-### A game's own pad
+### Variant boards
+
+A variant's lines are drawn inside the cells, under the digits and in the color of the cell's text: thermometers and
+diagonals faint, cage borders dashed with the sum at the top left of the first cell. Jigsaw shapes use the thick line of
+the boxes. A short rule stays above the board, so that no hint is needed to learn it, and the guide has a page per
+variant. Corner marks move in on a board with cages.
+
+## A game's own pad
 
 A game whose board comes with a tall pad sets `ownPad` (Sudoku). The pad holds undo and redo (restart stays in the pause window), and the play
 screen around it is compact: time and mistakes on one line each, smaller tools. A 9×9 board with its pad and the tools

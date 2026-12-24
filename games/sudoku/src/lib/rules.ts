@@ -33,15 +33,28 @@ const blank = (digits: readonly number[]): SudokuBoard => {
 
 const answers = new WeakMap<SudokuLevelPuzzle, number[] | null>();
 export function answerOf(puzzle: SudokuLevelPuzzle): number[] | null {
-  if (!answers.has(puzzle)) answers.set(puzzle, findAnswers(puzzle.size, puzzle.givens, 1)[0] ?? null);
+  if (!answers.has(puzzle)) answers.set(puzzle, findAnswers(puzzle, puzzle.givens, 1)[0] ?? null);
   return answers.get(puzzle)!;
 }
 
-/** Cells that hold the same digit as a cell they see. */
-export function conflictsOf({ size }: SudokuLevelPuzzle, digits: readonly number[]): { cells: ReadonlySet<number>; pairs: number } {
-  const { peers } = shapeOf(size);
+export interface Conflicts {
+  /** Every cell that takes part in a broken rule. */
+  cells: ReadonlySet<number>;
+  /** How many rules the board breaks. */
+  pairs: number;
+  /** Which rules: a repeat, a cage sum, a thermometer. */
+  repeat: boolean;
+  sum: boolean;
+  order: boolean;
+}
+
+/** Equal digits that see each other, full cages with another sum, and thermometers that do not rise. */
+export function conflictsOf(puzzle: SudokuLevelPuzzle, digits: readonly number[]): Conflicts {
+  const { peers, cages, thermos } = shapeOf(puzzle);
   const cells = new Set<number>();
   let pairs = 0;
+  let sum = false;
+  let order = false;
   digits.forEach((digit, i) => {
     if (!digit) return;
     for (const other of peers[i]) {
@@ -51,7 +64,29 @@ export function conflictsOf({ size }: SudokuLevelPuzzle, digits: readonly number
       }
     }
   });
-  return { cells, pairs };
+  const repeat = pairs > 0;
+  for (const cage of cages) {
+    const filled = cage.cells.filter((cell) => digits[cell]);
+    const total = filled.reduce((all, cell) => all + digits[cell], 0);
+    if (total > cage.sum || (filled.length === cage.cells.length && total !== cage.sum)) {
+      for (const cell of filled) cells.add(cell);
+      sum = true;
+      pairs++;
+    }
+  }
+  for (const thermo of thermos) {
+    thermo.forEach((low, i) => {
+      for (let j = i + 1; j < thermo.length; j++) {
+        const high = thermo[j];
+        // The cells between them need a step each.
+        if (!digits[low] || !digits[high] || digits[high] - digits[low] >= j - i) continue;
+        cells.add(low).add(high);
+        order = true;
+        pairs++;
+      }
+    });
+  }
+  return { cells, pairs, repeat, sum, order };
 }
 
 const wrongCells = (puzzle: SudokuLevelPuzzle, { digits }: SudokuBoard): number[] => {
@@ -62,7 +97,8 @@ const wrongCells = (puzzle: SudokuLevelPuzzle, { digits }: SudokuBoard): number[
 export const sudokuRules: GameRules<SudokuLevelPuzzle, SudokuBoard, SudokuMove> = {
   createBoard: ({ givens }) => blank(givens),
 
-  applyMove({ size, givens }, board, { cells, mode, value }) {
+  applyMove(puzzle, board, { cells, mode, value }) {
+    const { size, givens } = puzzle;
     if (value < 0 || value > size) return null;
     const next: SudokuBoard = {
       digits: [...board.digits],
@@ -85,7 +121,7 @@ export const sudokuRules: GameRules<SudokuLevelPuzzle, SudokuBoard, SudokuMove> 
         next.digits[cell] = value;
         next.corner[cell] = next.center[cell] = 0;
         // A placed digit is no longer a mark beside it.
-        for (const peer of shapeOf(size).peers[cell]) {
+        for (const peer of shapeOf(puzzle).peers[cell]) {
           next.corner[peer] &= ~bit(value);
           next.center[peer] &= ~bit(value);
         }
@@ -105,7 +141,7 @@ export const sudokuRules: GameRules<SudokuLevelPuzzle, SudokuBoard, SudokuMove> 
     return !digits.includes(0) && conflictsOf(puzzle, digits).pairs === 0 ? "won" : "playing";
   },
 
-  /** Pairs of equal digits that see each other. A note is the player's own and breaks none. */
+  /** The broken rules. A note is the player's own and breaks none. */
   violations: (puzzle, { digits }) => conflictsOf(puzzle, digits).pairs,
 
   wrongPlaces: (puzzle, board) => wrongCells(puzzle, board).map(placeKey),
@@ -113,7 +149,7 @@ export const sudokuRules: GameRules<SudokuLevelPuzzle, SudokuBoard, SudokuMove> 
   hint(puzzle, board) {
     const [wrong] = wrongCells(puzzle, board);
     if (wrong !== undefined) return { move: { cells: [wrong], mode: "digit", value: 0 }, reason: "fixWrong" };
-    const next = nextDigit(puzzle.size, board.digits);
+    const next = nextDigit(puzzle, board.digits);
     if (next) {
       return { move: { cells: [next.cell], mode: "digit", value: next.digit }, reason: next.technique, because: next.because.map(placeKey) };
     }

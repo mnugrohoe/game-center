@@ -8,6 +8,8 @@ import { shapeOf } from "./grid";
 import { TECHNIQUES } from "./techniques";
 
 const SINGLES = ["fullHouse", "hiddenSingle", "nakedSingle"];
+/** The rules of a variant have their own tests, in variants.test.ts. */
+const VARIANT = ["cageSingle", "thermoOrder", "cageSums", "fortyFive"];
 type Fixture = { givens: string; values: string; cand: number[] };
 
 const sound = (answer: number[], step: NonNullable<ReturnType<(typeof TECHNIQUES)[number]["find"]>>) =>
@@ -20,9 +22,9 @@ describe("Sudoku techniques", () => {
   });
 
   // Each board is one where the technique works, after the lighter steps.
-  it.each(TECHNIQUES.filter((t) => !SINGLES.includes(t.id)))("$name finds a step that keeps the answer", (technique) => {
+  it.each(TECHNIQUES.filter((t) => ![...SINGLES, ...VARIANT].includes(t.id)))("$name finds a step that keeps the answer", (technique) => {
     const fixture = (fixtures as Record<string, Fixture>)[technique.id];
-    const [answer] = findAnswers(9, [...fixture.givens].map(Number), 1);
+    const [answer] = findAnswers({ size: 9 }, [...fixture.givens].map(Number), 1);
     const state = { shape: shapeOf(9), values: [...fixture.values].map(Number), cand: [...fixture.cand] };
     const step = technique.find(state)!;
     expect(step).not.toBeNull();
@@ -35,10 +37,10 @@ describe("Sudoku techniques", () => {
     let beyond = 0;
     for (const size of [4, 6, 9] as const) {
       for (let n = 0; n < 60; n++) {
-        const puzzle = makeSudoku(size, 0, rng)!;
-        const answers = findAnswers(size, puzzle.givens, 2);
+        const puzzle = makeSudoku({ size, givens: 0 }, rng)!;
+        const answers = findAnswers(puzzle, puzzle.givens, 2);
         expect(answers).toHaveLength(1);
-        const state = stateOf(size, puzzle.givens);
+        const state = stateOf(puzzle, puzzle.givens);
         for (let found = findStep(state); found; found = findStep(state)) {
           expect(sound(answers[0], found.step), found.technique.id).toBe(true);
           applyStep(state, found.step);

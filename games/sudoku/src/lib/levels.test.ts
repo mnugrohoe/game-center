@@ -34,7 +34,7 @@ describe("Sudoku levels", () => {
 
   it.each(sudokuLevels.map((level) => [level.id, level] as const))("%s has one answer and is won by its own hints in time", (_, level) => {
     const { puzzle, par, effort } = level;
-    expect(findAnswers(puzzle.size, puzzle.givens, 2)).toHaveLength(1);
+    expect(findAnswers(puzzle, puzzle.givens, 2)).toHaveLength(1);
     expect(rateSudoku(puzzle)).toMatchObject({ par, effort });
 
     const empty = puzzle.givens.filter((d) => d === 0).length;

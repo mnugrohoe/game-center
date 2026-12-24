@@ -2,7 +2,7 @@
  * Every way of thinking the game knows, from the lightest to the heaviest. The rating, the hints, the level builder,
  * and the sandbox all read this list. None of them guesses: each step is a proof from the candidates.
  */
-import { bit, choose, count, digitsOf, type Shape } from "./grid";
+import { bit, choose, count, digitsOf, sumSets, type Shape } from "./grid";
 
 export interface State {
   shape: Shape;
@@ -64,8 +64,8 @@ function fullHouse(state: State): Step | null {
 
 function hiddenSingle(state: State): Step | null {
   // A box is the easiest place to look.
-  const { boxes, rows, cols } = state.shape;
-  for (const unit of [...boxes, ...rows, ...cols]) {
+  const { boxes, rows, cols, diagonals } = state.shape;
+  for (const unit of [...boxes, ...rows, ...cols, ...diagonals]) {
     for (const digit of allDigits(state)) {
       const at = spots(state, unit, digit);
       if (at.length === 1) return placing(at[0], digit, unit.filter((cell) => cell !== at[0]));
@@ -77,6 +77,77 @@ function hiddenSingle(state: State): Step | null {
 function nakedSingle(state: State): Step | null {
   const cell = state.cand.findIndex((mask) => count(mask) === 1);
   return cell < 0 ? null : placing(cell, digitsOf(state.cand[cell])[0], state.shape.peers[cell].filter((peer) => state.values[peer]));
+}
+
+/* The extra rules of a variant */
+
+/** The last open cell of a cage takes what the sum still asks for. */
+function cageSingle(state: State): Step | null {
+  for (const { sum, cells } of state.shape.cages) {
+    const open = cells.filter((cell) => !state.values[cell]);
+    if (open.length !== 1) continue;
+    const digit = sum - cells.reduce((total, cell) => total + state.values[cell], 0);
+    if (digit > 0 && has(state, open[0], digit)) return placing(open[0], digit, cells.filter((cell) => cell !== open[0]));
+  }
+  return null;
+}
+
+/** Only the digits of a set that reaches the sum of a cage stay in it. */
+function cageSums(state: State): Step | null {
+  for (const { sum, cells } of state.shape.cages) {
+    const open = cells.filter((cell) => !state.values[cell]);
+    if (open.length === 0) continue;
+    const rest = sum - cells.reduce((total, cell) => total + state.values[cell], 0);
+    const all = unionOf(state, open);
+    const sets = sumSets(state.shape.size, open.length, rest).filter(
+      (set) => (set & all) === set && open.every((cell) => state.cand[cell] & set),
+    );
+    const allowed = sets.reduce((mask, set) => mask | set, 0);
+    const step = removing(state, open.flatMap((cell) => digitsOf(state.cand[cell] & ~allowed).map((d): Removal => [cell, d])), cells);
+    if (step) return step;
+  }
+  return null;
+}
+
+/** Along a thermometer every digit is higher than the one before it. */
+function thermoOrder(state: State): Step | null {
+  const lowest = (cell: number) => state.values[cell] || digitsOf(state.cand[cell])[0];
+  const highest = (cell: number) => state.values[cell] || digitsOf(state.cand[cell]).at(-1)!;
+  for (const thermo of state.shape.thermos) {
+    const remove: Removal[] = [];
+    let below = 0;
+    for (const cell of thermo) {
+      for (const d of digitsOf(state.cand[cell])) if (d <= below) remove.push([cell, d]);
+      below = Math.max(below + 1, lowest(cell));
+    }
+    let above = state.shape.size + 1;
+    for (const cell of [...thermo].reverse()) {
+      for (const d of digitsOf(state.cand[cell])) if (d >= above) remove.push([cell, d]);
+      above = Math.min(above - 1, highest(cell));
+    }
+    const step = removing(state, remove, thermo);
+    if (step) return step;
+  }
+  return null;
+}
+
+/** A row, column, or box always adds up to the same: its cages leave the last cell no choice. */
+function fortyFive(state: State): Step | null {
+  const { units, cages, size } = state.shape;
+  if (cages.length === 0) return null;
+  for (const unit of units) {
+    const inside = cages.filter((cage) => cage.cells.every((cell) => unit.includes(cell)));
+    const covered = new Set(inside.flatMap((cage) => cage.cells));
+    const rest = unit.filter((cell) => !covered.has(cell));
+    const open = rest.filter((cell) => !state.values[cell]);
+    if (inside.length === 0 || open.length !== 1) continue;
+    const digit =
+      (size * (size + 1)) / 2 -
+      inside.reduce((total, cage) => total + cage.sum, 0) -
+      rest.reduce((total, cell) => total + state.values[cell], 0);
+    if (digit > 0 && has(state, open[0], digit)) return placing(open[0], digit, unit.filter((cell) => cell !== open[0]));
+  }
+  return null;
 }
 
 /* A digit locked into the meeting of a box and a line */
@@ -333,14 +404,20 @@ function wWing(state: State): Step | null {
   return null;
 }
 
+/** The uniqueness patterns hold only where no rule tells two places of a digit apart. */
+const swappable = ({ shape }: State): boolean => shape.diagonals.length + shape.cages.length + shape.thermos.length === 0;
+
 /* Uniqueness: a real puzzle has one answer, so four cells may never be left free to swap two digits. */
 
 function uniqueRectangle(state: State): Step | null {
+  if (!swappable(state)) return null;
   const { rows, cols, boxOf, units } = state.shape;
   for (const [r1, r2] of choose(rows, 2)) {
     for (const [c1, c2] of choose(cols.map((_, c) => c), 2)) {
       const cells = [r1[c1], r1[c2], r2[c1], r2[c2]];
-      if (new Set(cells.map((cell) => boxOf[cell])).size !== 2 || cells.some((cell) => !state.cand[cell])) continue;
+      const [a, b, c, d] = cells.map((cell) => boxOf[cell]);
+      // Two boxes, each with two corners side by side: then swapping the two digits would change nothing else.
+      if (!((a === b && c === d && a !== c) || (a === c && b === d && a !== b)) || cells.some((cell) => !state.cand[cell])) continue;
       for (const [x, y] of choose(allDigits(state), 2)) {
         const pair = bit(x) | bit(y);
         if (cells.some((cell) => (state.cand[cell] & pair) !== pair)) continue;
@@ -371,6 +448,7 @@ function uniqueRectangle(state: State): Step | null {
 
 /** All open cells have two digits but one: that one takes the digit it has three times. */
 function bugPlusOne(state: State): Step | null {
+  if (!swappable(state)) return null;
   const open = state.cand.flatMap((mask, cell) => (mask ? [cell] : []));
   const odd = open.filter((cell) => count(state.cand[cell]) !== 2);
   if (odd.length !== 1 || count(state.cand[odd[0]]) !== 3) return null;
@@ -497,6 +575,10 @@ export const TECHNIQUES: readonly Technique[] = [
   technique("fullHouse", "Full house", 1, fullHouse),
   technique("hiddenSingle", "Hidden single", 2, hiddenSingle),
   technique("nakedSingle", "Naked single", 3, nakedSingle),
+  technique("cageSingle", "Cage single", 3, cageSingle),
+  technique("thermoOrder", "Thermometer order", 4, thermoOrder),
+  technique("cageSums", "Cage sums", 4, cageSums),
+  technique("fortyFive", "Rule of 45", 5, fortyFive),
   technique("pointing", "Pointing", 6, pointing),
   technique("claiming", "Claiming", 7, claiming),
   technique("nakedPair", "Naked pair", 8, nakedSet(2)),
