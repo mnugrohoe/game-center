@@ -7,6 +7,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
+import { planChapter } from "@game-center/puzzle-core/game/plan";
 import { mkRng } from "@game-center/puzzle-core";
 import type { StoredLevel } from "./levels";
 import { answersLeft, completions, rateTower, type Row } from "./reason";
@@ -30,6 +31,9 @@ const plain = (given: number, left: Wish["left"]): Wish => ({ slots: 4, colors: 
 const twice = (attempts: number, given: number, left: Wish["left"], has = true, kind?: Wish["kind"]): Wish =>
   ({ slots: 4, colors: 5, attempts, given, left, twice: has, kind });
 
+/** Five slots, all five colors. */
+const five = (attempts: number, given: number, left: Wish["left"], has = true): Wish => ({ slots: 5, colors: 5, attempts, given, left, twice: has });
+
 /** One plan per chapter, of any length. The fewer clues at the start, the more answers are open. */
 const PLANS: Wish[][] = [
   [
@@ -40,6 +44,12 @@ const PLANS: Wish[][] = [
     twice(7, 1, [60, 100]), twice(7, 1, [100, 160]), twice(7, 2, [25, 50], false), twice(7, 0, [625, 625]),
     twice(6, 0, [625, 625], true, "boss"),
   ],
+  // From chapter 2 on: `planChapter(stages, bonus, boss)`.
+  planChapter([[small(6, 1, [4, 8]), 3], [plain(2, [6, 16]), 3], [twice(8, 2, [10, 40]), 2]], small(6, 2, [2, 4]), twice(7, 1, [50, 140])),
+  planChapter([[plain(1, [20, 60]), 4], [twice(7, 1, [50, 140]), 4], [five(9, 3, [3, 30]), 6]], small(6, 1, [3, 6]), five(8, 2, [20, 150])),
+  planChapter([[plain(2, [6, 16]), 5], [twice(7, 1, [80, 200]), 5], [five(9, 2, [30, 200]), 5], [five(8, 2, [30, 200], false), 5]], plain(2, [4, 10]), five(7, 1, [100, 600])),
+  planChapter([[twice(6, 1, [60, 160]), 4], [five(9, 2, [40, 250]), 4], [five(8, 1, [100, 600]), 4]], plain(1, [12, 40]), five(7, 0, [3125, 3125])),
+  planChapter([[five(8, 2, [40, 250]), 5], [five(8, 1, [150, 900]), 5], [five(8, 0, [3125, 3125]), 6]], twice(8, 2, [5, 15]), five(6, 0, [3125, 3125])),
 ];
 const POOL = 4000;
 

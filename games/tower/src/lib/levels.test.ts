@@ -9,8 +9,15 @@ import { guessesOf, towerRules, type TowerBoard, type TowerMove } from "./rules"
 
 describe("Tower levels", () => {
   it("never change once released", () => {
-    // One hash per released chapter. Add a line for a new chapter; never edit an old one.
-    const released = ["bfa3eff038927a1f"];
+    // One hash per chapter. Once a chapter is on master its line never changes.
+    const released = [
+      "bfa3eff038927a1f",
+      "c666401722a3b780",
+      "a20dabc974772c80",
+      "97a45dfc1327c8b1",
+      "0923e1d5d257574a",
+      "c60fea6619de86b2",
+    ];
     const hashes = released.map((_, i) =>
       createHash("sha256").update(JSON.stringify(data[i])).digest("hex").slice(0, 16),
     );

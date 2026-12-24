@@ -37,7 +37,7 @@ export const tower: PlayableGame<TowerLevelPuzzle, TowerBoard, TowerMove> = {
   triesLeft: (puzzle, board, { attempts = 0 }) => attempts - guessesOf(puzzle, board),
   texts: {
     en: {
-      chapters: ["First Floors"],
+      chapters: ["First Floors", "Stairwell", "Mezzanine", "Clock Room", "Rooftops", "Spire"],
       goal: ({ attempts }) => `Find the hidden colors in ${attempts} guesses.`,
       answer(puzzle, { rows, current, known, answer }) {
         if (rows.some((row) => row.every((color, i) => color === current[i]))) return "This guess is on the board already.";
