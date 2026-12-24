@@ -1,13 +1,12 @@
 "use client";
 
 import { useRef, useState, type PointerEvent } from "react";
-import { Crown } from "lucide-react";
+import { Crown, X } from "lucide-react";
 import { cn } from "@game-center/ui/cn";
 import { localize, type BoardProps, beat } from "@game-center/ui/game";
 import { getRegionBorders } from "@game-center/puzzle-core/grid";
 import { attacks, kingsOn, type Cell, type KingsLevelPuzzle, type Mark, type Marks } from "../lib/reason";
 import { conflictsOf, placeKey, type KingsMove } from "../lib/rules";
-import cross from "../art/mark.webp";
 
 /** Regions next to each other often have numbers next to each other, so those differ the most. */
 const REGION_COLORS = ["#f7a8c4", "#8fe0c2", "#c9a7ff", "#ffd97a", "#9ccbff", "#ffa78a", "#ddd6ee", "#c5e384"];
@@ -171,8 +170,7 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hintMove, because, won
                       style={won ? { animationDelay: `${r * 80}ms` } : undefined}
                     />
                   )}
-                  {/* eslint-disable-next-line @next/next/no-img-element -- a tiny WebP file */}
-                  {mark === 1 && <img src={cross.src} alt="" className="size-full opacity-75" />}
+                  {mark === 1 && <X aria-hidden className="size-1/2 opacity-70" strokeWidth={3} />}
                   {blocked && <span className="size-1.5 rounded-full bg-night/45" />}
                 </span>
               </button>
