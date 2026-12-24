@@ -18,6 +18,8 @@ export const make: Def["make"] = ({ size, noWhatIf }, rng) => {
   return puzzle && rating && !(noWhatIf && rating.steps.whatIf + rating.steps.free > 0) ? { puzzle, rules: {} } : null;
 };
 
+export const effort: Def["effort"] = (puzzle) => rateKings(puzzle)?.effort ?? null;
+
 export const report: Def["report"] = (puzzle) => {
   const rating = rateKings(puzzle);
   const solutions = findSolutions(puzzle, emptyMarks(puzzle.size), 2).length;

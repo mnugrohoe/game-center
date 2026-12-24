@@ -45,6 +45,9 @@ Every game has joined. To add a chapter: add a plan in `levels.build.test.ts` (`
 A chapter is frozen once it is on `master`: from then on its levels never change. Before that it may be built again
 and its hash replaced. `apps/hub/lib/chapters.test.ts` checks what all games' chapters share.
 
+Each `SandboxDef` gives `effort`, the same number its levels store; the shared screen turns it into the tier with the
+game's `grades`, so a game writes no tier code of its own.
+
 Only the player screens may import `@game-center/ui/game`; `pnpm check` fails otherwise,
 so the sandbox cannot touch a player's progress. It plays through `@game-center/ui/sandbox`, in free play: nothing is
 read into the try or saved, and `LevelRules.unlimited` lets Add time be used again.

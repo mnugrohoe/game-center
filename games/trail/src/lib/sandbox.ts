@@ -18,6 +18,8 @@ export const make: Def["make"] = ({ size, numbers, walls }, rng) => {
   return puzzle && { puzzle, rules: {} };
 };
 
+export const effort: Def["effort"] = (puzzle) => rateTrail(puzzle)?.effort ?? null;
+
 export const report: Def["report"] = (puzzle) => {
   const rating = rateTrail(puzzle);
   return [

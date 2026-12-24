@@ -425,7 +425,11 @@ One JSON object in the browser, `game-center:save`, version 1 (`packages/puzzle-
 - One sandbox screen for every game on the engine: presets fill the params, every param can be changed, and the same
   seed gives the same puzzle. It shows what the bot says about the puzzle, and plays it on the player's board with
   Hint, Check, Add time, and Auto-solve as often as wanted. A tool or param that can do nothing there is not shown. A released level can be loaded to look at it.
-- A tier is a preset of the generator of one game, not a way of thinking, and players never see it. Its name follows the
+- Every game's sandbox has the same **Tier** param: Any, or one of the four grades a level can have, with that game's own
+  limits. With a tier chosen, a seed counts only when its puzzle would be a level of that grade. A small board often has
+  nothing above Easy; the screen then says that 200 seeds found nothing.
+- A preset is a named set of params of one game's generator. It only fills them, and does not promise a grade. Its name
+  is not a way of thinking, and players never see it. Its name follows the
   theme of the game, its icon is a `lucide` icon (`TIER_ICONS` in `packages/ui`), and its colors are shades of the card
   color (`tierShades`). Changing names, icons, or colors never changes a puzzle.
 

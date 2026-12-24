@@ -22,6 +22,8 @@ export const make: Def["make"] = ({ size, filled, links, unique }, rng) => {
   return unique && countSolutions(puzzle) !== 1 ? null : { puzzle, rules: {} };
 };
 
+export const effort: Def["effort"] = (puzzle) => rateOrbit(puzzle)?.effort ?? null;
+
 export const report: Def["report"] = (puzzle) => {
   const rating = rateOrbit(puzzle);
   return [

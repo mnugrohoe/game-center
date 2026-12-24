@@ -16,6 +16,8 @@ export const make: Def["make"] = ({ width, height }, rng) => {
   return made && { puzzle: made.puzzle, rules: {} };
 };
 
+export const effort: Def["effort"] = (puzzle) => rateShikaku(puzzle)?.effort ?? null;
+
 export const report: Def["report"] = (puzzle) => {
   const rating = rateShikaku(puzzle);
   const solutions = findSolutions(puzzle, [], 2).length;

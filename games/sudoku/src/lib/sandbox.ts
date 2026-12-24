@@ -1,10 +1,10 @@
 /** The sandbox of this game: its params, presets, generator, and bot report. */
-import { gradeOf, GRADES } from "@game-center/puzzle-core/game/grade";
+import { GRADES } from "@game-center/puzzle-core/game/grade";
 import type { SandboxDef } from "@game-center/ui/sandbox";
 import { findAnswers, makeSudoku } from "./generator";
 import type { Size } from "./grid";
 import { rateSudoku, type SudokuLevelPuzzle } from "./reason";
-import { GIVEN, GRADE_CUTS, VARIANTS, type Variant } from "./recipes";
+import { GIVEN, VARIANTS, type Variant } from "./recipes";
 import { TECHNIQUES } from "./techniques";
 
 type Def = Omit<SandboxDef<SudokuLevelPuzzle, unknown, unknown>, "game">;
@@ -12,8 +12,6 @@ type Def = Omit<SandboxDef<SudokuLevelPuzzle, unknown, unknown>, "game">;
 const SIZES: Size[] = [4, 6, 9];
 const KINDS = Object.keys(VARIANTS) as Variant[];
 
-const TIERS = ["Any", "Easy", "Normal", "Hard", "Super hard"];
-const tierOf = (effort: number): string => TIERS[GRADES.indexOf(gradeOf(effort, GRADE_CUTS)) + 1];
 
 const nameOf = (n: number): string => `${n}. ${TECHNIQUES[n - 1].name}`;
 /** The number of a technique, as the sliders count it. */
@@ -22,7 +20,6 @@ const at = (id: string): number => TECHNIQUES.findIndex((technique) => technique
 export const params: Def["params"] = [
   { key: "variant", label: "Variant", value: 1, min: 1, max: KINDS.length, show: (n) => VARIANTS[KINDS[n - 1]].name },
   { key: "shape", label: "Board", value: 3, min: 1, max: SIZES.length, show: (n) => `${SIZES[n - 1]}×${SIZES[n - 1]}` },
-  { key: "tier", label: "Tier", value: 0, min: 0, max: GRADES.length, show: (n) => TIERS[n] },
   { key: "givens", label: "Digits given, percent", value: 40, min: 0, max: 70, when: ({ tier }) => tier === 0 },
   { key: "upTo", label: "Heaviest technique", value: TECHNIQUES.length, min: at("nakedSingle"), max: TECHNIQUES.length, show: nameOf },
   { key: "atLeast", label: "Needs at least", value: 1, min: 1, max: TECHNIQUES.length, show: nameOf },
@@ -35,9 +32,10 @@ export const make: Def["make"] = ({ variant, shape, tier, givens, upTo, atLeast 
   const share = grade ? GIVEN[grade][1] + rng() * (GIVEN[grade][0] - GIVEN[grade][1]) : givens / 100;
   const puzzle = makeSudoku({ ...VARIANTS[KINDS[variant - 1]].rules, size, givens: Math.round(size * size * share) }, rng);
   const rating = puzzle && rateSudoku(puzzle, upTo);
-  if (!puzzle || !rating || rating.hardest < atLeast) return null;
-  return grade && gradeOf(rating.effort, GRADE_CUTS) !== grade ? null : { puzzle, rules: {} };
+  return puzzle && rating && rating.hardest >= atLeast ? { puzzle, rules: {} } : null;
 };
+
+export const effort: Def["effort"] = (puzzle) => rateSudoku(puzzle)?.effort ?? null;
 
 export const report: Def["report"] = (puzzle) => {
   const rating = rateSudoku(puzzle);
@@ -48,7 +46,6 @@ export const report: Def["report"] = (puzzle) => {
     ...(rating
       ? ([
           ["Estimated time", `${rating.par} s`],
-          ["Tier", tierOf(rating.effort)],
           ["Effort", rating.effort],
           ["Heaviest technique", nameOf(rating.hardest)],
           ...TECHNIQUES.flatMap(({ id }, i) => (rating.steps[id] ? [[nameOf(i + 1), rating.steps[id]]] : [])),

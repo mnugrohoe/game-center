@@ -20,6 +20,8 @@ export const make: Def["make"] = ({ cards, features, target }, rng) => {
   return rateTrios(puzzle, target) ? { puzzle, rules: { target } } : null;
 };
 
+export const effort: Def["effort"] = (puzzle, { target = 1 }) => rateTrios(puzzle, target)?.effort ?? null;
+
 export const report: Def["report"] = (puzzle, { target = 1 }) => {
   const rating = rateTrios(puzzle, target);
   return [

@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
+import { inTier } from "./grade";
 import {
   ADD_TIME_MS, buyTool, canPlayOn, canUse, elapsedAt, emptySave, hasTool, isOpen, keepStreak, mergeSaves, noTools, parseSave,
   payPlayOn, recordLoss, recordWin, reduce,
@@ -276,5 +277,13 @@ describe("tools of a level", () => {
     expect(hasTool(level({ timeLimit: 60 }), "time")).toBe(true);
     expect(hasTool(level({ attempts: 8 }), "time")).toBe(true);
     expect(["hint", "check", "solve"].every((tool) => hasTool(level({}), tool as "hint"))).toBe(true);
+  });
+});
+
+describe("tiers", () => {
+  it("keeps any puzzle for tier 0, and only its own grade for the others", () => {
+    const cuts = [40, 80, 130] as const;
+    expect([inTier(null, cuts, 0), inTier(null, cuts, 1), inTier(39, cuts, 1), inTier(40, cuts, 1), inTier(40, cuts, 2), inTier(130, cuts, 4)])
+      .toEqual([true, false, true, false, true, true]);
   });
 });

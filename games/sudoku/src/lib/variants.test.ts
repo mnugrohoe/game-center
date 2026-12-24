@@ -1,13 +1,14 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { mkRng } from "@game-center/puzzle-core";
+import { inTier } from "@game-center/puzzle-core/game/grade";
 import { findAnswers, makeRegions, makeSudoku, makeThermos } from "./generator";
 import { shapeOf, type Spec } from "./grid";
 import { puzzleOf, storedOf } from "./levels";
 import { applyStep, findStep, rateSudoku, stateOf, type SudokuLevelPuzzle } from "./reason";
-import { pickPuzzles, VARIANTS, type Variant } from "./recipes";
+import { GRADE_CUTS, pickPuzzles, VARIANTS, type Variant } from "./recipes";
 import { conflictsOf, sudokuRules } from "./rules";
-import { make, presets } from "./sandbox";
+import { effort, make, presets } from "./sandbox";
 
 const empty = (spec: Spec): SudokuLevelPuzzle => ({ ...spec, givens: Array(spec.size ** 2).fill(0) });
 
@@ -104,7 +105,7 @@ describe("Sudoku sandbox tiers", () => {
     const kind = Object.keys(VARIANTS).indexOf(variant) + 1;
     for (let seed = 1; seed <= 200; seed++) {
       const made = make({ ...values, variant: kind, tier }, mkRng(seed));
-      if (made) return { seed, puzzle: made.puzzle };
+      if (made && inTier(effort(made.puzzle, made.rules), GRADE_CUTS, tier)) return { seed, puzzle: made.puzzle };
     }
     return null;
   };

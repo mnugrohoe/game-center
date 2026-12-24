@@ -25,6 +25,8 @@ export const make: Def["make"] = ({ slots, colors, repeats, given: count, attemp
   return { puzzle: { ...shape, answer, given, expected }, rules: { attempts } };
 };
 
+export const effort: Def["effort"] = (puzzle, { attempts = 8 }) => rateTower(puzzle, attempts).effort;
+
 export const report: Def["report"] = (puzzle, { attempts = 8 }) => {
   const rating = rateTower(puzzle, attempts);
   return [

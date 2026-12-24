@@ -4,11 +4,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, Dices, Play as PlayIcon } from "lucide-react";
 import { mkRng } from "@game-center/puzzle-core";
+import { gradeOf, GRADES, inTier } from "@game-center/puzzle-core/game/grade";
 import type { RngFn } from "@game-center/puzzle-core/types";
 import type { Level, LevelRules } from "@game-center/puzzle-core/game";
 import { cn } from "../cn";
 import TierIcon from "../components/ui/TierIcon";
 import type { PlayableGame } from "./definition";
+import { gradeNames } from "./grades";
 import { Play } from "./PlayScreen";
 
 export interface SandboxParam {
@@ -41,9 +43,14 @@ export interface SandboxDef<P, B, M> {
   presets: { name: string; icon: string; values: SandboxValues }[];
   /** The generator that also builds the levels. Null when this try found nothing. */
   make: (values: SandboxValues, rng: RngFn) => SandboxMade<P> | null;
+  /** The effort the bot gives a puzzle, as a level stores it; null when it cannot rate it. It decides the tier. */
+  effort: (puzzle: P, rules: LevelRules) => number | null;
   /** What the bot says about a puzzle, as label and value. */
   report: (puzzle: P, rules: LevelRules) => [label: string, value: string | number][];
 }
+
+/** The tier is a param of every game: it keeps a seed only when the level of its puzzle would be of that grade. */
+const TIER: SandboxParam = { key: "tier", label: "Tier", value: 0, min: 0, max: GRADES.length, show: (n) => (n ? gradeNames[GRADES[n - 1]] : "Any") };
 
 /** Seeds tried after the given one before giving up. */
 const TRIES = 200;
@@ -58,11 +65,16 @@ const newSeed = (): number => Math.floor(Math.random() * 1_000_000);
 
 export function Sandbox<P, B, M>({ def }: { def: SandboxDef<P, B, M> }) {
   const { game } = def;
-  const [values, setValues] = useState<SandboxValues>(() => Object.fromEntries(def.params.map((p) => [p.key, p.value])));
+  const params = [TIER, ...def.params];
+  const [values, setValues] = useState<SandboxValues>(() => Object.fromEntries(params.map((p) => [p.key, p.value])));
   const [seed, setSeed] = useState(1);
   const [built, setBuilt] = useState<Built<P> | null>(null);
   const [failed, setFailed] = useState(false);
   const [playing, setPlaying] = useState<number | null>(null);
+  const reportOf = (puzzle: P, rules: LevelRules, effort = def.effort(puzzle, rules)): [string, string | number][] => {
+    const tier: [string, string][] = effort === null ? [] : [["Tier", gradeNames[gradeOf(effort, game.grades)]]];
+    return [...tier, ...def.report(puzzle, rules)];
+  };
   /** The seed being tried, counted from 1; null when nothing runs. */
   const [trying, setTrying] = useState<number | null>(null);
   /** Counts the searches, so that a stopped one knows it is no longer wanted. */
@@ -93,8 +105,8 @@ export function Sandbox<P, B, M>({ def }: { def: SandboxDef<P, B, M> }) {
         shown = performance.now();
       }
       const made = def.make(values, mkRng(at));
-      if (!made) continue;
-      setBuilt({ ...made, from: `Seed ${at}`, report: def.report(made.puzzle, made.rules) });
+      if (!made || (values.tier && !inTier(def.effort(made.puzzle, made.rules), game.grades, values.tier))) continue;
+      setBuilt({ ...made, from: `Seed ${at}`, report: reportOf(made.puzzle, made.rules) });
       setSeed(at);
       return setTrying(null);
     }
@@ -104,7 +116,7 @@ export function Sandbox<P, B, M>({ def }: { def: SandboxDef<P, B, M> }) {
   const load = (n: number) => {
     const level = game.levels[n - 1];
     if (!level) return;
-    setBuilt({ puzzle: level.puzzle, rules: level.rules, from: `Level ${n}`, report: def.report(level.puzzle, level.rules) });
+    setBuilt({ puzzle: level.puzzle, rules: level.rules, from: `Level ${n}`, report: reportOf(level.puzzle, level.rules, level.effort) });
     setFailed(false);
   };
 
@@ -161,7 +173,7 @@ export function Sandbox<P, B, M>({ def }: { def: SandboxDef<P, B, M> }) {
         </section>
 
         <section aria-label="Params" inert={busy} className="flex flex-col gap-3">
-          {def.params.filter((param) => param.when?.(values) ?? true).map(({ key, label, min, max, step = 1, toggle, show }) =>
+          {params.filter((param) => param.when?.(values) ?? true).map(({ key, label, min, max, step = 1, toggle, show }) =>
             toggle ? (
               <label key={key} className="flex min-h-11 items-center justify-between gap-3 font-semibold">
                 {label}

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Every sandbox can ask for a tier, Easy to Super hard, shows the tier of what it made, counts the seeds it tries, and
+  can be stopped. A level with no clock no longer shows the Add time tool.
 - The Sudoku sandbox plays twelve more variants: Anti-knight, Anti-king, Kropki, XV, Odd and even, Arrow, German
   whisper, Renban, Palindrome, Sandwich, Little killer, and Skyscraper (43 ways of thinking in all). It can ask for a
   tier, and a seed gives the same puzzle again.

@@ -9,3 +9,7 @@ export type Grade = (typeof GRADES)[number];
 export type GradeCuts = readonly [normal: number, hard: number, superHard: number];
 
 export const gradeOf = (effort: number, cuts: GradeCuts): Grade => GRADES[cuts.filter((cut) => effort >= cut).length];
+
+/** Whether a puzzle is of the wanted tier: 0 takes any, 1 to 4 name a grade. A puzzle that cannot be rated has none. */
+export const inTier = (effort: number | null, cuts: GradeCuts, tier: number): boolean =>
+  tier === 0 || (effort !== null && gradeOf(effort, cuts) === GRADES[tier - 1]);
