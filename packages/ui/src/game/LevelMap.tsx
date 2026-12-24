@@ -16,6 +16,8 @@ const ROW = 92; // px between two levels
 const TOP = 170; // room for the sunrise above the last level
 const BOTTOM = 100;
 const CHAPTER_GAP = 56; // extra room for the name of the next chapter
+/** The color behind a chapter's name, one after the other. All light: the text on them is dark. */
+const CHAPTER_TINTS = ["bg-sunlight", "bg-green-300", "bg-sky-300", "bg-pink-300", "bg-violet-300", "bg-orange-300"];
 
 /** Percent from the left: a path that swings from side to side. */
 const xOf = (n: number): number => 50 + 32 * Math.sin((n - 1) * 0.85);
@@ -217,7 +219,7 @@ export function LevelMap<P, B, M>({ game }: { game: PlayableGame<P, B, M> }) {
                 className={cn(
                   "absolute text-center font-title text-lg font-medium",
                   game.theme
-                    ? "left-1/2 -translate-x-1/2 rounded-xl bg-sunlight px-4 py-1 whitespace-nowrap text-night shadow-press"
+                    ? cn("left-1/2 -translate-x-1/2 rounded-xl px-4 py-1 whitespace-nowrap text-night shadow-press", CHAPTER_TINTS[(first.chapter - 1) % CHAPTER_TINTS.length])
                     : "inset-x-0 text-mist",
                 )}
                 style={{ bottom: upOf(first) - 80 }}

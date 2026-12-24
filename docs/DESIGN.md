@@ -248,7 +248,7 @@ Rules for pieces:
 ## Levels
 
 - A winding level map per game, in chapters. Chapters differ in length; no code may assume a
-  fixed number. Each chapter has its own name and colour. Own design and artwork.
+  fixed number. Each chapter has its own name and colour (the colour of its name on the map). Own design and artwork.
 - Winning a level opens the next one. Old levels can be replayed. There are no lives.
 - Levels are a fixed catalogue in the repository, not generated while playing.
   First goal: about 100 levels per game; the number can grow.
@@ -262,7 +262,8 @@ Measured like the industry does it:
 2. After release, player data corrects the bot: attempts per win, time, and tools used.
 
 Difficulty goes up and down, never in a straight line. Each chapter has its own plan with its own
-length. The usual order:
+length: 10 to 24 levels, never the same as the chapter before it, so the boss does not come at a steady beat.
+A game has about 100 levels, in six chapters. The usual order:
 
 | Part | Role |
 |---|---|

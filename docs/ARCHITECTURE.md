@@ -40,8 +40,10 @@ How games play is decided in [DESIGN.md](DESIGN.md). A game joins the engine wit
 - `src/lib/sandbox.ts`: params, presets (the tiers), the generator that builds the levels, and the bot report, pure and
   tested. `src/sandbox.tsx` hands them to the shared `Sandbox` screen (`@game-center/ui/sandbox`), at `/sandbox/<id>`.
 
-All six games have joined. To add a chapter: add a plan in `levels.build.test.ts`, run it with `BUILD_LEVELS=1`,
-then add the hash of the new chapter to `levels.test.ts`.
+All six games have joined. To add a chapter: add a plan in `levels.build.test.ts` (`planChapter`), run it with
+`BUILD_LEVELS=1`, then add the hash of the new chapter to `levels.test.ts`, and its name to `play.tsx`.
+A chapter is frozen once it is on `master`: from then on its levels never change. Before that it may be built again
+and its hash replaced. `apps/hub/lib/chapters.test.ts` checks what all games' chapters share.
 
 Only the player screens may import `@game-center/ui/game`; `pnpm check` fails otherwise,
 so the sandbox cannot touch a player's progress. It plays through `@game-center/ui/sandbox`, in free play: nothing is
