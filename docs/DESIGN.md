@@ -248,7 +248,8 @@ Rules for pieces:
 ## Levels
 
 - A winding level map per game, in chapters. Chapters differ in length; no code may assume a
-  fixed number. Each chapter has its own name and colour (the colour of its name on the map). Own design and artwork.
+  fixed number. Each chapter has its own name and colour (the colour of its name on the map, in this
+  order: `sunlight`, then Tailwind's `green-300`, `sky-300`, `pink-300`, `violet-300`, `orange-300`; `night` text). Own design and artwork.
 - Winning a level opens the next one. Old levels can be replayed. There are no lives.
 - Levels are a fixed catalogue in the repository, not generated while playing.
   First goal: about 100 levels per game; the number can grow.

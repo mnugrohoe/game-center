@@ -31,7 +31,7 @@ has no levels to go through, no progress, and no reason to come back.
 - [ ] Shikaku played and approved by the owner
 - [x] Trail with a first chapter
 - [ ] Trail played and approved by the owner
-- [ ] About 100 levels per game
+- [x] About 100 levels per game
 
 How each of these works: [DESIGN.md](DESIGN.md).
 

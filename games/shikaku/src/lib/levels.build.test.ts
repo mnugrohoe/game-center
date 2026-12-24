@@ -18,7 +18,7 @@ type Steps = [min: number, max: number];
 interface Wish {
   width: number;
   height: number;
-  /** Steps of each way of thinking. No level needs "what if". */
+  /** Steps of each way of thinking. */
   reach: Steps;
   shared: Steps;
   noRoom: Steps;

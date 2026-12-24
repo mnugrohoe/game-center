@@ -46,10 +46,10 @@ const PLANS: Wish[][] = [
   ],
   // From chapter 2 on: `planChapter(stages, bonus, boss)`.
   planChapter([[small(6, 1, [4, 8]), 3], [plain(2, [6, 16]), 3], [twice(8, 2, [10, 40]), 2]], small(6, 2, [2, 4]), twice(7, 1, [50, 140])),
-  planChapter([[plain(1, [20, 60]), 4], [twice(7, 1, [50, 140]), 4], [five(9, 3, [3, 30]), 6]], small(6, 1, [3, 6]), five(8, 2, [20, 150])),
+  planChapter([[plain(1, [20, 60]), 4], [twice(7, 1, [50, 140]), 4], [five(9, 3, [3, 30]), 6]], small(6, 1, [3, 6]), five(8, 1, [100, 600])),
   planChapter([[plain(2, [6, 16]), 5], [twice(7, 1, [80, 200]), 5], [five(9, 2, [30, 200]), 5], [five(8, 2, [30, 200], false), 5]], plain(2, [4, 10]), five(7, 1, [100, 600])),
   planChapter([[twice(6, 1, [60, 160]), 4], [five(9, 2, [40, 250]), 4], [five(8, 1, [100, 600]), 4]], plain(1, [12, 40]), five(7, 0, [3125, 3125])),
-  planChapter([[five(8, 2, [40, 250]), 5], [five(8, 1, [150, 900]), 5], [five(8, 0, [3125, 3125]), 6]], twice(8, 2, [5, 15]), five(6, 0, [3125, 3125])),
+  planChapter([[twice(6, 1, [60, 160]), 4], [five(8, 2, [40, 250]), 5], [five(7, 2, [100, 400]), 3], [five(7, 1, [150, 900]), 4]], twice(8, 2, [5, 15]), five(6, 0, [3125, 3125])),
 ];
 const POOL = 4000;
 
@@ -68,6 +68,11 @@ it.skipIf(!process.env.BUILD_LEVELS)("builds the next chapter", { timeout: 600_0
   const rowsOf = (level: StoredLevel): Row[] => [level.answer, ...level.given].map((row) => [...row].map(Number));
   const used = new Set(stored.flat().map((level) => signature(rowsOf(level))));
 
+  /** What the player sees before the first guess. No two levels may start alike. */
+  const startOf = (slots: number, colors: number, repeats: boolean, attempts: number, given: string[]) =>
+    JSON.stringify([slots, colors, repeats, attempts, given]);
+  const starts = new Set(stored.flat().map((l) => startOf(l.answer.length, l.colors, l.repeats, l.attempts, l.given)));
+
   const added = plan.map(({ slots, colors, attempts, given: count, left, twice: has, kind = "normal" }, i): StoredLevel => {
     const rng = mkRng(1_000_000 * (chapter + 1) + i);
     const repeats = has !== undefined;
@@ -84,6 +89,9 @@ it.skipIf(!process.env.BUILD_LEVELS)("builds the next chapter", { timeout: 600_0
       if (open < left[0] || open > left[1]) continue;
       const { par, effort, expected, wins } = rateTower({ ...shape, answer, given }, attempts);
       if (wins < 0.95) continue;
+      const start = startOf(slots, colors, repeats, attempts, given.map((row) => row.join("")));
+      if (starts.has(start)) continue;
+      starts.add(start);
       used.add(signature(rows));
       return {
         id: `tower-${String(released + i + 1).padStart(3, "0")}`,

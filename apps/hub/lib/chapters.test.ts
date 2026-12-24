@@ -30,6 +30,15 @@ describe.each([orbit, kings, shikaku, trio, trail, tower])("$name chapters", (ga
     }
   });
 
+  it("end with a boss harder than most of the chapter", () => {
+    // Tower's boss is told apart by its guesses (docs/DESIGN.md), but must still not be a light one.
+    for (const levels of chapters) {
+      const boss = levels[levels.length - 1];
+      const lighter = levels.filter((level) => level.effort < boss.effort).length;
+      expect(lighter / (levels.length - 1)).toBeGreaterThanOrEqual(0.8);
+    }
+  });
+
   it("never hold the same board twice", () => {
     expect(new Set(game.levels.map((level) => JSON.stringify(level.puzzle))).size).toBe(game.levels.length);
   });

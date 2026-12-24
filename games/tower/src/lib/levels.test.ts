@@ -13,16 +13,26 @@ describe("Tower levels", () => {
     const released = [
       "bfa3eff038927a1f",
       "c666401722a3b780",
-      "a20dabc974772c80",
+      "4f766accefa6242d",
       "97a45dfc1327c8b1",
       "0923e1d5d257574a",
-      "c60fea6619de86b2",
+      "b4a878da5a9db735",
     ];
     const hashes = released.map((_, i) =>
       createHash("sha256").update(JSON.stringify(data[i])).digest("hex").slice(0, 16),
     );
     expect(hashes).toEqual(released);
     expect(data).toHaveLength(released.length);
+  });
+
+  it("never look the same at the start as another level", () => {
+    const startOf = ({ puzzle: { slots, colors, repeats, given }, rules }: (typeof towerLevels)[number]) =>
+      JSON.stringify([slots, colors, repeats, rules.attempts, given]);
+    const later = towerLevels.filter((l) => l.chapter > 1);
+    // Chapter 1 was released with one such pair; later levels may match neither it nor each other.
+    const first = new Set(towerLevels.filter((l) => l.chapter === 1).map(startOf));
+    expect(new Set(later.map(startOf)).size).toBe(later.length);
+    expect(later.filter((l) => first.has(startOf(l)))).toEqual([]);
   });
 
   it("have unique ids, and every chapter ends with its only boss, which has the fewest attempts for its size", () => {

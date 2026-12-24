@@ -219,7 +219,7 @@ export function LevelMap<P, B, M>({ game }: { game: PlayableGame<P, B, M> }) {
                 className={cn(
                   "absolute text-center font-title text-lg font-medium",
                   game.theme
-                    ? cn("left-1/2 -translate-x-1/2 rounded-xl px-4 py-1 whitespace-nowrap text-night shadow-press", CHAPTER_TINTS[(first.chapter - 1) % CHAPTER_TINTS.length])
+                    ? cn("left-1/2 -translate-x-1/2 rounded-xl px-4 py-1 whitespace-nowrap text-night shadow-press-dark", CHAPTER_TINTS[(first.chapter - 1) % CHAPTER_TINTS.length])
                     : "inset-x-0 text-mist",
                 )}
                 style={{ bottom: upOf(first) - 80 }}

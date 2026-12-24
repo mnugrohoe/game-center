@@ -70,10 +70,10 @@ repeat but do not. Five slots come from chapter 2 on.
 | Chapter | Levels | Boards | Estimated time of a level | Boss |
 |---|---|---|---|---|
 | 2. Stairwell | 10 | 3 to 4 slots | 30 to 67 s | 67 s, 7 guesses |
-| 3. Mezzanine | 16 | 3 to 5 slots | 30 to 73 s | 59 s, 8 guesses |
+| 3. Mezzanine | 16 | 3 to 5 slots | 30 to 73 s | 72 s, 8 guesses |
 | 4. Clock Room | 22 | 4 to 5 slots | 43 to 86 s | 73 s, 7 guesses |
 | 5. Rooftops | 14 | 4 to 5 slots | 44 to 81 s | 81 s, 7 guesses |
-| 6. Spire | 18 | 4 to 5 slots | 54 to 88 s | 82 s, 6 guesses |
+| 6. Spire | 18 | 4 to 5 slots | 49 to 83 s | 82 s, 6 guesses |
 
 100 levels in all. Every chapter has one bonus before its last stretch and ends with its boss. The plans are in
 `src/lib/levels.build.test.ts`; the times are estimates of the bot, not of players.

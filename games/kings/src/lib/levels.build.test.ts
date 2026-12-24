@@ -18,7 +18,7 @@ const FILE = join(import.meta.dirname, "levels.json");
 type Steps = [min: number, max: number];
 interface Wish {
   size: number;
-  /** Steps of each way of thinking. No level needs "what if". */
+  /** Steps of each way of thinking. */
   noRoom: Steps;
   lines: Steps;
   /** Only late chapters ask for it. */
