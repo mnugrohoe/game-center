@@ -14,7 +14,7 @@ Design tokens and classes such as `play-button` are in `src/styles.css`.
 
 ## Player screens
 
-A game passes one `PlayableGame` object; see `games/mambo/src/play.tsx`. Texts of the screens are
+A game passes one `PlayableGame` object; see `games/orbit/src/play.tsx`. Texts of the screens are
 in `src/game/i18n.ts`. Progress goes through `src/game/store.ts` only.
 
 ## Hooks of the old screens
@@ -54,4 +54,4 @@ const grid = useGrid({ rows: 6, cols: 6 }, "rect");
 | `swap` | paths between fixed pairs, set with `initSwapPaths()`, drawn by `SwapPathOverlay` |
 
 Coordinates start at the top left: `x` is the column, `y` the row, and the key is `"x-y"`.
-Mambo's validation is the exception: it stores the row in `x`.
+Orbit's validation is the exception: it stores the row in `x`.

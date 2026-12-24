@@ -26,7 +26,7 @@
  * @example
  * // Find all valid card triples
  * const cards = [cardA, cardB, cardC, cardD];
- * const triples = findCombinations(cards, 3, (a, b, c) => isValidSet([a, b, c]));
+ * const triples = findCombinations(cards, 3, (a, b, c) => isValidTrio([a, b, c]));
  *
  * @example
  * // Find all pairs
@@ -76,7 +76,7 @@ export function findCombinations<T>(
  * @returns All valid triples.
  *
  * @example
- * const triples = findTriples(cards, (a, b, c) => isValidSet([a, b, c]));
+ * const triples = findTriples(cards, (a, b, c) => isValidTrio([a, b, c]));
  */
 export function findTriples<T>(
   items: readonly T[],
@@ -207,7 +207,7 @@ export function findPermutations<T>(items: readonly T[], n?: number): T[][] {
  * @returns First matching combination, or null if none found.
  *
  * @example
- * const first = findFirstCombination(cards, 3, (a, b, c) => isValidSet([a, b, c]));
+ * const first = findFirstCombination(cards, 3, (a, b, c) => isValidTrio([a, b, c]));
  */
 export function findFirstCombination<T>(
   items: readonly T[],
@@ -252,7 +252,7 @@ export function findFirstCombination<T>(
  *   cards,
  *   (c) => c.color,
  *   3,
- *   (a, b, c) => isValidSet([a, b, c])
+ *   (a, b, c) => isValidTrio([a, b, c])
  * );
  * // { red: [...], blue: [...] }
  */

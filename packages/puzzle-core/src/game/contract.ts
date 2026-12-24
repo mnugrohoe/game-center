@@ -14,7 +14,7 @@ export interface LevelRules {
 }
 
 export interface Level<P> {
-  /** Stable forever, for example "mambo-001". Progress is stored under it. */
+  /** Stable forever, for example "orbit-001". Progress is stored under it. */
   id: string;
   n: number;
   chapter: number;

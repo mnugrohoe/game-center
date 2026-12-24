@@ -101,10 +101,10 @@
   --font-title:      var(--font-fredoka), system-ui, sans-serif;
 
   /* One accent per game. */
-  --color-game-mambo:   #ffc54a;
+  --color-game-orbit:   #ffc54a;
   --color-game-kings:   #f7a8c4;
   --color-game-shikaku: #8fe0c2;
-  --color-game-sets:    #c9a7ff;
+  --color-game-trio:    #c9a7ff;
   --color-game-trail: #ffa78a;
   --color-game-tower:   #9ccbff;
 

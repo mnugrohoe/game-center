@@ -8,7 +8,7 @@
  * - Parity (alternating values)
  * - Pair constraints (two cells must match/differ)
  *
- * Game-agnostic — works for Mambo, Sudoku, Bingo, etc.
+ * Game-agnostic — works for Orbit, Sudoku, Bingo, etc.
  *
  * Usage:
  *   import { checkRowQuota, checkNoTriple, checkPairConstraint } from "./index";
@@ -26,7 +26,7 @@
  * @returns True if quota is not exceeded.
  *
  * @example
- * // Mambo: each row must have ≤ 3 suns (N/2 when N=6)
+ * // Orbit: each row must have ≤ 3 suns (N/2 when N=6)
  * checkQuota([1, 1, 0, 0, 0, 0], 1, 3);  // true
  * checkQuota([1, 1, 1, 1, 0, 0], 1, 3);  // false
  */
@@ -61,7 +61,7 @@ export function checkExactQuota<T>(
 
 /**
  * Validates that no 3+ consecutive elements are identical.
- * Used by Mambo, munknown logic puzzles.
+ * Used by Orbit, munknown logic puzzles.
  *
  * @param sequence - Row/column to check.
  * @returns True if no 3+ consecutive identical values exist.
@@ -250,7 +250,7 @@ export function checkColWithConstraints(
 
 /**
  * Validates edge constraint between two adjacent cells.
- * Used by Mambo, Link puzzles, etc.
+ * Used by Orbit, Link puzzles, etc.
  *
  * @param cell1 - First cell value.
  * @param cell2 - Neighbor cell value.

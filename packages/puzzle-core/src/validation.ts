@@ -86,7 +86,7 @@ export function validCount<T>(
 
 /**
  * Validates whether a sequence contains no 3+ consecutive identical values.
- * Used by puzzles like Mambo (no 3 adjacent suns/moons).
+ * Used by puzzles like Orbit (no 3 adjacent suns/moons).
  *
  * @param sequence - Sequence to check.
  * @returns True if no 3+ consecutive values are identical.

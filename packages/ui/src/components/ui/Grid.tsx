@@ -26,7 +26,7 @@ export type RectDragPayload = {
   currentCoord: CellCoord;
 };
 
-/** Payload for a single-cell drag sweep (e.g. Mambo paint mode). */
+/** Payload for a single-cell drag sweep (e.g. Orbit paint mode). */
 export type CellDragPayload = {
   mode: "cell";
   currentCoord: CellCoord;

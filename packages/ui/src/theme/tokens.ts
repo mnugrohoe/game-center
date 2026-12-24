@@ -66,11 +66,11 @@ export const gameThemes = {
     accentDim: "rgba(201,168,76,0.25)",
     className: "game-kings",
   },
-  mambo: {
+  orbit: {
     accent:    "#a78bfa",
     accentBg:  "rgba(167,139,250,0.09)",
     accentDim: "rgba(167,139,250,0.25)",
-    className: "game-mambo",
+    className: "game-orbit",
   },
 } as const;
 
