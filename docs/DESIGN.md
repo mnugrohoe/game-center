@@ -47,7 +47,7 @@ loops, or hurries the player.
 | `mist` | `#f4effc` | main text |
 | `haze` | `#c0b5e0` | secondary text, quiet buttons |
 | `amber-edge` | `#b9741a` | lower edge of the main button |
-| `ribbon` | `#c22f45` | the praise on the win screen |
+| `ribbon` | `#c22f45` | the close button of the win panel |
 | red 400 (Tailwind) | | a wrong entry, always with a border or a word |
 | red 700 (Tailwind) | | a wrong rectangle in Shikaku, under a light number |
 
@@ -107,11 +107,16 @@ Sentence case everywhere, no wide letter spacing. Numbers that change use `tabul
 | win: rays turn once | `rays` | 2400 ms, three stars only |
 | win: each star | spring (Motion) | from 0.6 s, 0.15 s apart |
 | a level opens | spring (Motion) | the board slides in from the right |
-| win: the praise | `ribbon` | 350 ms, at 900 ms |
+| win: the praise | `ribbon` | 300 ms, at 900 ms |
 | win: the score counts up | | 900 ms, from 600 ms |
 
 Motion answers the player, and the cards on home are dealt in once; nothing loops, and nothing blocks the next tap. When the device asks for less
 motion, everything appears at once.
+The win screen follows the layout players know from level games: a striped frame in the game's colour around a light
+panel; the level on a sign on top; a close button (to the map) on the corner; three stars in an arc; the praise; the
+score on a plate; the time and the best time; the game's cover where a mascot would stand, with the coins, the way to
+the next tool, and a gift; then Retry and Next side by side. Only real values: there is no leaderboard without accounts.
+
 A tap on the win screen ends the celebration; its buttons work from the first frame. Praise: "Well done!", "Great!",
 "Perfect!" for 1, 2, and 3 stars. Small effects for routine moves, big ones only for a win.
 

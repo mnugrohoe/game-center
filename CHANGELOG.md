@@ -17,6 +17,8 @@
 - The old screens of Orbit, Kings, Shikaku, Trio, and Tower, and the shared parts only they used.
 
 ### Changed
+- The win screen is a framed panel with the level sign, a close button, stars, a score plate, the best time, the way
+  to the next tool, and Retry and Next side by side.
 - A new level slides in, the win screen follows the board without an empty screen, and the device's back button leaves
   a level for its map.
 - Animations use Motion: every game's pieces move their own way on a win, Shikaku blocks spring in and shrink away,

@@ -35,13 +35,16 @@ function Count({ to, done }: { to: number; done: boolean }) {
 }
 
 /**
- * The reward of a win, over the whole screen: rays, the game's own pieces, the stars one by one, and the score.
- * It plays once. A tap ends it, and the buttons work from the start.
+ * The reward of a win, over the whole screen, laid out like the win screens players know: a framed panel with the level
+ * on a sign, a close button on its corner, the stars in an arc, the score on a plate, and two buttons side by side.
+ * Behind it rays and the game's own pieces. It plays once; a tap ends it, and the buttons work from the start.
  */
 export function WinScreen({
-  title, praise, stars, score, scoreLabel, pieces = [], flight = "burst", game, children,
+  title, sign, praise, stars, score, scoreLabel, pieces = [], flight = "burst", game, close, actions, children,
 }: {
   title: string;
+  /** What the sign on top of the panel says. */
+  sign: string;
   praise: string;
   stars: number;
   score?: number;
@@ -50,6 +53,10 @@ export function WinScreen({
   flight?: Flight;
   /** Colours the screen, see styles.css. */
   game: string;
+  /** The round button on the corner of the panel. */
+  close: ReactNode;
+  /** The two buttons at the bottom: again on the left, onwards on the right. */
+  actions: ReactNode;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -98,32 +105,42 @@ export function WinScreen({
           })}
         </span>
 
-        <div key={rest ? "shown" : "drop"} aria-hidden className="relative flex items-center justify-center">
-          {[1, 2, 3].map((n) => (
-            <m.img
-              key={n}
-              src={(n <= stars ? star : emptyStar).src}
-              alt=""
-              className={cn(n === 2 ? "w-32" : "mt-8 w-24")}
-              initial={rest ? false : { opacity: 0, scale: 2.6, rotate: 0 }}
-              animate={{ opacity: 1, scale: 1, rotate: (n - 2) * 12 }}
-              transition={{ type: "spring", stiffness: 260, damping: 15, delay: 0.45 + n * 0.15 }}
-            />
-          ))}
-        </div>
-        <p className="relative mt-2 w-full max-w-80 animate-ribbon rounded-2xl bg-ribbon px-4 py-3 font-title text-3xl font-semibold shadow-ribbon">
-          {praise}
-        </p>
-
-        <div className="relative mt-6 flex w-full max-w-80 flex-col gap-2 rounded-3xl bg-mist p-5 text-night">
-          <h2 className="font-title text-lg font-semibold">{title}</h2>
-          {score !== undefined && (
-            <p className="font-title text-5xl font-semibold tabular-nums">
-              <Count to={score} done={rest} />
-              <span className="sr-only">{`${scoreLabel} ${score}`}</span>
-            </p>
-          )}
-          {children}
+        <div className="relative mt-5 w-full max-w-88">
+          {/* The sign and the close button sit on the frame. */}
+          <p className="absolute -top-5 left-1/2 z-10 -translate-x-1/2 rounded-full border-4 border-mist bg-sunlight px-6 py-1 font-title text-2xl font-semibold whitespace-nowrap text-night shadow-press">
+            {sign}
+          </p>
+          <div className="absolute -top-3 -right-1 z-10">{close}</div>
+          <div className="win-frame rounded-4xl p-2 shadow-press-dark">
+            <div className="flex flex-col items-center gap-2 rounded-3xl bg-mist px-4 pt-8 pb-4 text-night">
+              <div key={rest ? "shown" : "drop"} aria-hidden className="flex items-start justify-center gap-1">
+                {[1, 2, 3].map((n) => (
+                  <m.img
+                    key={n}
+                    src={(n <= stars ? star : emptyStar).src}
+                    alt=""
+                    className={cn("size-20", n !== 2 && "mt-4")}
+                    initial={rest ? false : { opacity: 0, scale: 2.6, rotate: 0 }}
+                    animate={{ opacity: 1, scale: 1, rotate: (n - 2) * 12 }}
+                    transition={{ type: "spring", stiffness: 260, damping: 15, delay: 0.45 + n * 0.15 }}
+                  />
+                ))}
+              </div>
+              <p className="animate-ribbon font-title text-3xl font-semibold text-theme-sky">{praise}</p>
+              <h2 className="sr-only">{title}</h2>
+              {score !== undefined && (
+                <div className="w-full max-w-56">
+                  <p aria-hidden className="font-title text-lg font-semibold text-theme-sky">{scoreLabel}</p>
+                  <p className="rounded-xl bg-theme-sky py-1 font-title text-4xl font-semibold text-mist tabular-nums shadow-block">
+                    <Count to={score} done={rest} />
+                    <span className="sr-only">{`${scoreLabel} ${score}`}</span>
+                  </p>
+                </div>
+              )}
+              {children}
+              <div className="mt-2 grid w-full grid-cols-2 gap-3">{actions}</div>
+            </div>
+          </div>
         </div>
       </div>
     </dialog>

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState, type MouseEvent, type ReactN
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import * as m from "motion/react-m";
-import { ChevronLeft, CircleQuestionMark, Coins, Pause, Redo2, RotateCcw, Undo2 } from "lucide-react";
+import { ChevronLeft, CircleQuestionMark, Coins, Pause, Redo2, RotateCcw, Undo2, X } from "lucide-react";
 import {
   buyTool, canUse, elapsedAt, isOpen, remainingAt, resultOf, rulesOf, TOOL_PRICE, walletOf, type Level, type Tool,
 } from "@game-center/puzzle-core/game";
@@ -20,6 +20,7 @@ import { textOf, TOOL_ICONS } from "./tools";
 import { uniqueId, useSession } from "./useSession";
 import { WinScreen } from "./WinScreen";
 import coin from "../art/coin.webp";
+import giftArt from "../art/gift.webp";
 
 type Open = { kind: "help" } | { kind: "buy"; tool: Tool } | { kind: "solve" } | null;
 const NOTHING: ReadonlySet<string> = new Set();
@@ -47,6 +48,10 @@ export interface FreePlay {
   title: string;
   onBack: () => void;
 }
+
+/** The round button on the corner of the win panel, and the button that plays the level again. */
+const CLOSE = "play-focus flex size-11 items-center justify-center rounded-full border-4 border-mist bg-ribbon text-mist shadow-press-dark active:translate-y-1";
+const AGAIN = "play-focus flex min-h-12 items-center justify-center rounded-2xl bg-theme-sky px-4 font-title text-lg font-semibold text-mist shadow-press-dark transition hover:brightness-110 active:translate-y-1 active:shadow-none";
 
 export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, M>; level: Level<P>; free?: FreePlay }) {
   const { session, now, reward, act } = useSession(game, level, free !== undefined);
@@ -101,6 +106,10 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
   const { phase } = session;
   const remaining = remainingAt(session, level, now);
   const last = level.n === game.levels.length;
+  // The next level that pays out a tool, and how far the way from the last such level has come.
+  const gift = game.levels.find((other) => other.n > level.n && other.kind !== "normal");
+  const since = game.levels.findLast((other) => other.n < (gift?.n ?? 0) && other.n <= level.n && other.kind !== "normal")?.n ?? 0;
+  const giftPart = gift ? (level.n - since) / (gift.n - since) : 0;
   const rules = rulesOf(session, level);
   const byGuess = level.rules.timeLimit === undefined && level.rules.attempts !== undefined;
   const toolText = (tool: Tool) => textOf(tool, byGuess);
@@ -301,51 +310,104 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
           </Link>
         </Modal>
       ) : phase === "won" && free ? (
-        <WinScreen key="free-won" game={game.id} title={text.won} praise={text.praise[3]} stars={3} pieces={game.art?.pieces} flight={game.art?.flight}>
+        <WinScreen
+          key="free-won"
+          game={game.id}
+          title={text.won}
+          sign={free.title}
+          praise={text.praise[3]}
+          stars={3}
+          pieces={game.art?.pieces}
+          flight={game.art?.flight}
+          close={
+            <button type="button" aria-label={text.back} onClick={free.onBack} className={CLOSE}>
+              <X className="size-6" aria-hidden />
+            </button>
+          }
+          actions={
+            <>
+              <button type="button" className={AGAIN} onClick={() => step("restart")}>
+                {text.again}
+              </button>
+              <button type="button" className="play-button" onClick={free.onBack}>
+                {text.back}
+              </button>
+            </>
+          }
+        >
           <p className="tabular-nums">
             {text.time} {formatTime(session.elapsedMs)} · {text.mistakes} {session.mistakes}
           </p>
-          <button type="button" className="play-button" onClick={() => step("restart")}>
-            {text.replay}
-          </button>
-          <button type="button" className="play-button-quiet text-dusk" onClick={free.onBack}>
-            {text.back}
-          </button>
         </WinScreen>
       ) : phase === "won" && reward ? (
         <WinScreen
           key="won"
           game={game.id}
           title={text.won}
+          sign={text.level(level.n)}
           praise={text.praise[reward.stars]}
           stars={reward.stars}
           score={reward.score}
           scoreLabel={text.score}
-          pieces={game.art?.pieces} flight={game.art?.flight}
-        >
-          <p className="sr-only">{text.stars(reward.stars)}</p>
-          <p className="tabular-nums">
-            {text.time} {formatTime(session.elapsedMs)}
-          </p>
-          {reward.coins > 0 && (
-            <p className="flex items-center justify-center gap-2 font-title text-xl font-semibold tabular-nums">
-              {/* eslint-disable-next-line @next/next/no-img-element -- a tiny WebP file */}
-              <img src={coin.src} alt="" className="size-9" />
-              {text.earned(reward.coins)}
-            </p>
-          )}
-          {reward.tool && <p className="font-semibold">{text.gotTool(toolText(reward.tool).name)}</p>}
-          <Link replace href={last ? mapHref : `${mapHref}/${level.n + 1}`} onClick={last ? (event) => backIfBehind(event, mapHref) : undefined} className="play-button">
-            {last ? text.map : text.next}
-          </Link>
-          <button type="button" className="play-button-quiet text-dusk" onClick={() => step("restart")}>
-            {text.replay}
-          </button>
-          {!last && (
-            <Link replace href={mapHref} onClick={(event) => backIfBehind(event, mapHref)} className="play-button-quiet text-dusk">
-              {text.map}
+          pieces={game.art?.pieces}
+          flight={game.art?.flight}
+          close={
+            <Link replace href={mapHref} onClick={(event) => backIfBehind(event, mapHref)} aria-label={text.map} className={CLOSE}>
+              <X className="size-6" aria-hidden />
             </Link>
-          )}
+          }
+          actions={
+            <>
+              <button type="button" className={AGAIN} onClick={() => step("restart")}>
+                {text.again}
+              </button>
+              <Link
+                replace
+                href={last ? mapHref : `${mapHref}/${level.n + 1}`}
+                onClick={last ? (event) => backIfBehind(event, mapHref) : undefined}
+                className="play-button"
+              >
+                {last ? text.toMap : text.onwards}
+              </Link>
+            </>
+          }
+        >
+          <p className="text-sm font-semibold tabular-nums">
+            {text.time} {formatTime(session.elapsedMs)} · {text.best} {formatTime(resultOf(save, level.id).bestMs ?? session.elapsedMs)}
+          </p>
+          <div className="flex w-full items-center gap-3 rounded-2xl bg-night/5 p-2 text-left">
+            {/* The game's own piece stands where a mascot would. */}
+            {game.art && (
+              // eslint-disable-next-line @next/next/no-img-element -- a small WebP file
+              <img src={game.art.cover.src} alt="" className="size-16" />
+            )}
+            <div className="flex flex-1 flex-col gap-1 text-sm font-semibold">
+              {reward.coins > 0 && (
+                <p className="flex items-center gap-1.5 font-title text-lg tabular-nums">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- a tiny WebP file */}
+                  <img src={coin.src} alt="" className="size-7" />
+                  {text.earned(reward.coins)}
+                </p>
+              )}
+              {reward.tool ? (
+                <p>{text.gotTool(toolText(reward.tool).name)}</p>
+              ) : (
+                gift && (
+                  <>
+                    <p>{gift.n === level.n + 1 ? text.giftNext : text.giftIn(gift.n - level.n)}</p>
+                    <span aria-hidden className="h-2.5 overflow-hidden rounded-full bg-night/15">
+                      <span className="block h-full rounded-full bg-theme-sky" style={{ width: `${giftPart * 100}%` }} />
+                    </span>
+                  </>
+                )
+              )}
+            </div>
+            {gift && !reward.tool && (
+              // eslint-disable-next-line @next/next/no-img-element -- as above
+              <img src={giftArt.src} alt="" className="size-12" />
+            )}
+          </div>
+          <p className="sr-only">{text.stars(reward.stars)}</p>
         </WinScreen>
       ) : phase === "lost" ? (
         <Modal key="lost" title={session.lostBy === "time" ? text.lostTime : text.lostRules}>

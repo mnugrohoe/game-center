@@ -115,7 +115,6 @@
   --shadow-press:      0 4px 0 var(--color-amber-edge);
   --shadow-press-dark: 0 4px 0 #0b0a1c;
   --color-ribbon:    #c22f45;
-  --shadow-ribbon:   0 6px 0 #7d1c2c;
   /* A game's own colours, set per game below; the night for the others. */
   --color-theme-sky:  var(--theme-sky, #3a2c63);
   --color-theme-deep: var(--theme-deep, #14122b);
@@ -175,6 +174,11 @@
 [data-game="trio"]    { --theme-sky: #543a99; --theme-deep: #261850; }
 [data-game="tower"]   { --theme-sky: #1f5a8f; --theme-deep: #102c4c; }
 [data-game="trail"]   { --theme-sky: #8f4228; --theme-deep: #451b10; }
+
+/* A striped frame in the game's colour. */
+@utility win-frame {
+  background: repeating-linear-gradient(45deg, var(--theme-sky, #3a2c63) 0 10px, #c0b5e0 10px 20px);
+}
 
 @utility win-rays {
   background: repeating-conic-gradient(rgb(255 255 255 / 0.08) 0 9deg, transparent 9deg 22deg);
