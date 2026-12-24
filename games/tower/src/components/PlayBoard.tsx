@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Copy } from "lucide-react";
 import { cn } from "@game-center/ui/cn";
 import { localize, type BoardProps, beat } from "@game-center/ui/game";
@@ -67,12 +68,19 @@ function Clue({ place, color }: { place: number; color: number }) {
 }
 
 /** A row of pegs, with its clue when the answer is given. */
-export function Floor({ row, answer, small, copy }: { row: readonly number[]; answer?: readonly number[]; small?: boolean; copy?: boolean }) {
+export function Floor({ row, answer, small, copy, note }: {
+  row: readonly number[];
+  answer?: readonly number[];
+  small?: boolean;
+  copy?: boolean;
+  /** Stands where the clue would, for a row without one. */
+  note?: ReactNode;
+}) {
   const clue = answer && validateTowerGuess([...row], [...answer]);
   return (
     <span className="flex items-center justify-center gap-1">
       {/* As wide as the clue, so the pegs stand under the slots, in the middle. */}
-      {clue && (
+      {(clue || note) && (
         <span className="flex w-9 justify-center">
           {/* The whole floor is the button; this says what a tap does. */}
           {copy && <Copy className="size-4 text-haze" aria-hidden />}
@@ -85,7 +93,7 @@ export function Floor({ row, answer, small, copy }: { row: readonly number[]; an
           </span>
         ))}
       </span>
-      {clue && <Clue place={clue.exactMatches} color={clue.partialMatches} />}
+      {clue ? <Clue place={clue.exactMatches} color={clue.partialMatches} /> : note && <span className="flex w-9 justify-center">{note}</span>}
     </span>
   );
 }

@@ -12,10 +12,7 @@ import { art } from "./art";
 /** The hidden answer above a guess, for the guide. */
 const Compare = ({ answer, guess }: { answer: number[]; guess: number[] }) => (
   <div className="flex flex-col gap-3">
-    <div className="flex items-center justify-center gap-6">
-      <Floor row={answer} />
-      <EyeOff className="mr-20 size-5 text-haze" aria-hidden />
-    </div>
+    <Floor row={answer} note={<EyeOff className="size-5 text-haze" aria-hidden />} />
     <Floor row={guess} answer={answer} />
   </div>
 );
