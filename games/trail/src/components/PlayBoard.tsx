@@ -3,8 +3,9 @@
 import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { cn } from "@game-center/ui/cn";
 import { beat, localize, type BoardProps } from "@game-center/ui/game";
+import { dragTo, toggle, type Drag } from "../lib/draw";
 import { cellsOf, joinedTo, linkOf, piecesOf, type Link, type TrailLevelPuzzle } from "../lib/reason";
-import { brokenOf, refusal, type TrailBoard, type TrailMove } from "../lib/rules";
+import { brokenOf, type TrailBoard, type TrailMove } from "../lib/rules";
 
 const text = localize({
   en: {
@@ -23,22 +24,15 @@ const text = localize({
 /** How near the middle of a cell the finger must be to enter it, so that cutting a corner enters nothing. */
 const REACH = 0.4;
 
-/** A line from the last cell to the next one, or that line rubbed out when it is there already. */
-function step(puzzle: TrailLevelPuzzle, board: TrailBoard, from: number, to: number): TrailBoard {
-  const link = linkOf(from, to);
-  if (board.includes(link)) return board.filter((other) => other !== link);
-  return refusal(puzzle, board, from, to) ? board : [...board, link];
-}
-
 const moveTo = (before: TrailBoard, after: TrailBoard): TrailMove => ({
   add: after.filter((link) => !before.includes(link)),
   remove: before.filter((link) => !after.includes(link)),
 });
 
 /** A drag draws from cell to cell; going back over a line rubs it out. The board above only shows the draft. */
-function useDrag(puzzle: TrailLevelPuzzle, board: TrailBoard, onMove: (move: TrailMove) => void) {
+function useDrag(puzzle: TrailLevelPuzzle, board: TrailBoard, onMove: (move: TrailMove) => void, onStart: () => void) {
   const [draft, setDraft] = useState<TrailBoard | null>(null);
-  const drag = useRef<{ x: number; y: number; head: number; board: TrailBoard } | null>(null);
+  const drag = useRef<(Drag & { x: number; y: number; clipped?: number }) | null>(null);
   const dragged = useRef(false);
 
   /** The cell under a point, and how far from its middle the point is. */
@@ -61,7 +55,7 @@ function useDrag(puzzle: TrailLevelPuzzle, board: TrailBoard, onMove: (move: Tra
       onPointerDown(event: PointerEvent<HTMLElement>) {
         dragged.current = false;
         const start = event.isPrimary && event.button === 0 ? cellAt(event, event.clientX, event.clientY) : null;
-        drag.current = start && { x: event.clientX, y: event.clientY, head: start.cell, board };
+        drag.current = start && { x: event.clientX, y: event.clientY, head: start.cell, board, drawn: new Set<Link>() };
       },
       onPointerMove(event: PointerEvent<HTMLElement>) {
         const now = drag.current;
@@ -69,23 +63,32 @@ function useDrag(puzzle: TrailLevelPuzzle, board: TrailBoard, onMove: (move: Tra
         const { clientX, clientY } = event;
         // A fast finger jumps over cells, so look at the points in between too.
         const points = Math.ceil(Math.hypot(clientX - now.x, clientY - now.y) / 8);
-        let next = now.board;
+        let next: Drag = now;
+        let { clipped } = now;
         for (let i = 1; i <= points; i++) {
           const at = cellAt(event, now.x + ((clientX - now.x) * i) / points, now.y + ((clientY - now.y) * i) / points);
-          if (!at || at.cell === now.head || at.off > REACH) continue;
+          if (!at) continue;
+          if (at.cell === next.head) {
+            // Back in the middle of its own cell, the finger starts over.
+            if (next.stuck && at.off <= REACH) next = { ...next, stuck: false };
+            continue;
+          }
+          // Near the edge of a cell it is only clipped, which tells which way a cut corner went.
+          if (at.off > REACH) {
+            clipped = at.cell;
+            continue;
+          }
           if (!dragged.current) {
             dragged.current = true;
             event.currentTarget.setPointerCapture(event.pointerId);
+            onStart();
           }
-          next = step(puzzle, next, now.head, at.cell);
-          now.head = at.cell;
+          next = dragTo(puzzle, next, at.cell, clipped);
+          clipped = undefined;
         }
-        now.x = clientX;
-        now.y = clientY;
-        if (next !== now.board) {
-          now.board = next;
-          setDraft(next);
-        }
+        const changed = next.board !== now.board;
+        drag.current = { ...next, x: clientX, y: clientY, clipped };
+        if (changed) setDraft(next.board);
       },
       onPointerUp() {
         const done = drag.current;
@@ -103,8 +106,9 @@ function useDrag(puzzle: TrailLevelPuzzle, board: TrailBoard, onMove: (move: Tra
 /** The player's board. Drag to draw, or tap a cell and then its neighbour; two taps on one cell rub its line out. */
 export function PlayBoard({ puzzle, board, onMove, wrong, hintMove, because, won }: BoardProps<TrailLevelPuzzle, TrailBoard, TrailMove>) {
   const { width, height, numbers, walls } = puzzle;
-  const { draft, isDrag, handlers } = useDrag(puzzle, board, onMove);
   const [selected, setSelected] = useState<number | null>(null);
+  // A drag forgets the tapped cell, so that a later tap next to it draws no surprise line.
+  const { draft, isDrag, handlers } = useDrag(puzzle, board, onMove, () => setSelected(null));
   const shown = draft ?? board;
   const joined = joinedTo(width * height, shown);
   const broken = draft ? null : brokenOf(puzzle, board).cells;
@@ -123,7 +127,7 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hintMove, because, won
       return setSelected(null);
     }
     if (selected !== null) {
-      const next = step(puzzle, board, selected, cell);
+      const next = toggle(puzzle, board, selected, cell);
       if (next !== board) onMove(moveTo(board, next));
     }
     setSelected(cell);

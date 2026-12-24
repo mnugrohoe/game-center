@@ -52,7 +52,7 @@ hurries the player, and the only loop is the idle one (below), which a touch end
 | `amber-edge` | `#b9741a` | lower edge of the main button |
 | `ribbon` | `#c22f45` | the close button of the win panel |
 | red 400 (Tailwind) | | a wrong entry, always with a border or a word |
-| red 700 (Tailwind) | | a wrong rectangle in Shikaku, under a light number; a wrong king or cross in Kings |
+| red 700 (Tailwind) | | a wrong rectangle in Shikaku, under a light number; a wrong king or cross in Kings; a wrong number in Trail |
 
 Game accents: Orbit `#ffc54a`, Kings `#f7a8c4`, Shikaku `#8fe0c2`, Trio `#c9a7ff`, Trail `#ffa78a`, Tower `#9ccbff`.
 
@@ -225,7 +225,7 @@ Starting values, to be changed per game: block 0.92 of a cell wide, 0.2 high, co
 changed is lower (0.08); line radius 0.17.
 
 Names: `icon`, `tray`, `open`, `fixed`, then what it is and which one, with hyphens: `region-3`, `peg-2`,
-`link-equal`, `love-orange-solid`. Lines are `path-` and the sides they touch: `path-ns`, `path-ne`; one letter is an end.
+`link-equal`, `love-orange-solid`.
 
 To make the art of a game:
 
@@ -237,7 +237,7 @@ Rules for pieces:
 
 - A board is put together from pieces, never one picture, so every board size works. Blocks and trays stretch
   as a `border-image` with 25% slices: the corners stay, the middle grows.
-- A line has one image per direction. Never turn or mirror an image, because the light would turn too.
+- Never turn or mirror an image, because the light would turn too.
 - Numbers and words stay text on top of a piece, at most 60% of the cell high.
   Only game icons may contain a number or a question mark.
 - Selected, hinted, wrong, and pressed are CSS, not separate images.
@@ -300,7 +300,8 @@ locks the board.
 - The score comes from speed, minus mistakes and tools used. Undo costs nothing.
 - A mistake is a broken rule left on the board when the player goes on to another place,
  so passing through "sun" on the way to "moon" is not a mistake. In Shikaku, drawing over the last rectangle or
-  removing it is still the same place. In Tower it is a guess more than the bot needs. After a final move it counts at once.
+  removing it is still the same place. In Trail, any drag or tap that takes a line away is still the same place.
+  In Tower it is a guess more than the bot needs. After a final move it counts at once.
 - 1 to 3 stars from the score. A win with Auto-solve gives at most 1 star.
 - Stars are for collecting; they do not open levels.
 

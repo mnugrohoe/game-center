@@ -66,8 +66,8 @@ export const trailRules: GameRules<TrailLevelPuzzle, TrailBoard, TrailMove> = {
 
   placeOf: ({ add, remove }) => add[0] ?? remove[0],
 
-  /** Taking lines away is correcting, not going on to another place. */
-  samePlace: (last, { add, remove }) => add.length === 0 || remove.includes(last),
+  /** A move that takes a line away is correcting, not going on to another place. */
+  samePlace: (_, { remove }) => remove.length > 0,
 
   status(puzzle, board) {
     const [piece, ...rest] = piecesOf(puzzle, board);
@@ -84,7 +84,8 @@ export const trailRules: GameRules<TrailLevelPuzzle, TrailBoard, TrailMove> = {
 
   hint(puzzle, board) {
     const [wrong] = trailRules.wrongPlaces(puzzle, board);
-    if (wrong) return { move: { add: [], remove: [wrong] }, reason: "fixLink" };
+    // The line is gone after this, so its two cells are marked.
+    if (wrong) return { move: { add: [], remove: [wrong] }, reason: "fixLink", because: cellsOf(wrong).map(String) };
     const step = nextStep(puzzle, board);
     if (step) return { move: { add: [step.link], remove: [] }, reason: step.reason, because: [String(step.cell)] };
     const missing = [...(answerOf(puzzle) ?? [])].find((link) => !board.includes(link));

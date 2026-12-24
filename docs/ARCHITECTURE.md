@@ -9,7 +9,6 @@ games/<id>/            @game-center/<id>: one independent game
   src/screen.tsx       the game screen
   src/lib/             rules, solver, generator (pure) and their tests
   src/components/      board and other parts of this game
-  src/hooks/           state of this game
 packages/ui/           shared screen parts, hooks, theme, design system CSS
   src/game/            player screens of the shared engine: level map, play screen, saving
 packages/puzzle-core/  shared pure logic: RNG, grid, backtracking, difficulty

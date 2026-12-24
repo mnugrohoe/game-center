@@ -28,7 +28,7 @@ What all games share (score, stars, coins, tools, saving) is in [DESIGN.md](../.
 |---|---|---|---|
 | Two ways | a cell has no other side left than the ones the line needs | 1 | 1.5 s |
 | No loops | the other side would close a loop | 2 | 4 s |
-| In order | the other side would put the numbers out of order | 4 | 7 s |
+| In order | the other side would put the numbers out of order, or reach the last number too early | 4 | 7 s |
 
 The bot draws one link at a time and always takes the easiest way. There is no "what if": no level needs it, and no
 board that the sandbox makes does.
@@ -80,7 +80,10 @@ so only its way of making the line is kept.
 | The player | The board |
 |---|---|
 | drags from cell to cell | draws the line. A cell takes two links, the first and last number one, and no link goes through a wall |
-| drags back over a line | rubs it out. One undo takes the whole drag back |
+| drags back from the end of a line | rubs it out. One undo takes the whole drag back |
+| drags along a finished part of a line | follows it and changes nothing |
+| drags into a wall or a full cell | the line waits where it is, without a gap |
+| cuts a corner | the line goes through the cell the finger clipped, or the only one that works |
 | taps a cell, then its neighbour | draws or rubs out that link; the second cell stays selected, to go on |
 | taps the selected cell again | rubs out the whole piece of line through it |
 | breaks a rule | the piece turns red and dashed, its numbers turn red, and a sentence names the rule |
@@ -92,7 +95,7 @@ The line, the numbers, and the walls are flat, which reads well on a small cell.
 
 | Tool | In Trail |
 |---|---|
-| Hint | rubs out a wrong link, or else draws the next one in blue and marks the cell that explains it with a dashed border |
+| Hint | rubs out a wrong link and marks its two cells, or else draws the next one in blue and marks the cell that explains it with a dashed border |
 | Check | marks the links that are not part of the answer |
 | Add time | 60 seconds more, on the boss |
 | Auto-solve | draws the whole line |

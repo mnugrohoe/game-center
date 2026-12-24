@@ -82,10 +82,10 @@ export const trail: PlayableGame<TrailLevelPuzzle, TrailBoard, TrailMove> = {
         },
       ],
       reasons: {
-        fixLink: "That line was wrong. It is rubbed out now.",
+        fixLink: "The line between the marked cells was wrong. It is rubbed out now.",
         two: "The marked cell has no other way to go.",
         loop: "The other way from the marked cell would close a loop.",
-        order: "The other way from the marked cell would break the order of the numbers.",
+        order: "The other way from the marked cell would break the order, or reach the last number too early.",
         free: "This line is part of the answer.",
       },
     },

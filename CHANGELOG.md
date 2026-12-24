@@ -16,11 +16,10 @@
 - Art standard in `docs/DESIGN.md`, "Art", and `pnpm art`, which makes boards, pieces, and icons with three.js.
   The settings per game are drafts, except where a game already uses its images.
 - Sets on the shared engine: level map, a first chapter of 20 levels, a new board, tools, and a guide with pictures.
-  The old screen is in the sandbox.
 - Tower on the shared engine: a first chapter of 20 levels, a new board, a guide, and one extra guess as a tool.
 - Kings on the shared engine: a first chapter of 20 levels that need no guessing, a new board with swiping, and a guide.
 - Shikaku: rules, bot, and a first chapter of 20 levels up to 10×12 that need no guessing, made by laying rectangles
-  instead of cutting the board with straight lines. Players still see the old screen.
+  instead of cutting the board with straight lines.
 - A page per game with screenshots, rules, every level, the board, and the tools: `games/<id>/README.md`.
 
 ### Removed
@@ -36,13 +35,13 @@
 - Home shows cover cards with the 3D art, progress, and stars.
 - A win fills the screen: rays, the game's own pieces, stars that drop in, praise, and a score that counts up.
 - Shikaku has a garden theme on its map and play screen.
-- The sandbox is one screen for Orbit, Trio, Tower, Kings, and Shikaku: editable params with tier presets, a bot
-  report, and the player's board with unlimited tools. The old generator and solver screens of these games are gone.
+- The sandbox is one screen for all six games: editable params with tier presets, a bot
+  report, and the player's board with unlimited tools. The old generator and solver screens are gone.
 - Shikaku is played on the shared engine: a level map with chapter 1 (20 levels, one solution each), drag to draw,
-  tap to remove, hints with a reason, and a guide. The old screen moved to the sandbox.
+  tap to remove, hints with a reason, and a guide.
 - Mambo is now called Orbit and Sets is now called Trio; three matching cards are a trio. Old addresses forward.
   Progress in these two games starts over, because it was saved under the old names.
-- Difficulty tiers in the sandbox and the old screens: names that fit each game, lucide icons, and the card color of
+- Difficulty tiers in the sandbox: names that fit each game, lucide icons, and the card color of
   the game. The puzzles are the same.
 - Arukone is now called Trail, its original name belonging to a puzzle that connects pairs. The old address forwards.
 - The rules shown for Sets, Tower, Kings, and Trail match what the games do.
