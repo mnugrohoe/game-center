@@ -22,6 +22,12 @@ const Compare = ({ answer, guess }: { answer: number[]; guess: number[] }) => (
 
 export const tower: PlayableGame<TowerLevelPuzzle, TowerBoard, TowerMove> = {
   art,
+  // Loose building blocks beside the path, and each level a block.
+  theme: {
+    plots: ["h-10 w-20 rounded-md bg-moonlight/30", "h-24 w-12 rounded-md bg-mist/20", "h-14 w-14 rounded-md bg-sunlight/30", "h-20 w-12 rounded-md bg-game-trio/30"],
+    shape: "rounded-md",
+    won: "bg-game-tower",
+  },
   id: "tower",
   name: "Tower",
   rules: towerRules,

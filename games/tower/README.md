@@ -67,6 +67,8 @@ repeat but do not. Five slots are kept for chapter 2.
 
 ## The board answers
 
+The tower stands on a tray that grows with it, and a new floor drops onto it. The map lies among building blocks.
+
 | The player | The board |
 |---|---|
 | taps a color | it fills the first empty slot |

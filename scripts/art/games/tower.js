@@ -8,7 +8,8 @@ export const settings = {
   floor: "#211d42", rim: "#65539f", ink: "#3a2c63", hidden: "#f4effc", place: "#ffc54a", color: "#f4effc",
   // Every colour also has its own mark, so the game does not depend on seeing colour.
   pegs: [
-    ["#f0616d", (ink) => cross(0.14, 0.045, ink)],
+    // A plus: the cross of the other games, turned an eighth.
+    ["#f0616d", (ink) => { const mark = cross(0.14, 0.045, ink); mark.rotation.z = Math.PI / 4; return mark; }],
     ["#ffc54a", flat(star(0.24, 0.12))],
     ["#8fe0c2", flat([[0, 0.2], [-0.2, -0.14], [0.2, -0.14]])],
     ["#9ccbff", (ink) => stroke([[-0.17, 0], [0.17, 0]], 0.05, ink)],

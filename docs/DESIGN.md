@@ -105,6 +105,7 @@ Sentence case everywhere, no wide letter spacing. Numbers that change use `tabul
 | fixed cell tapped | `shake` | 300 ms |
 | Orbit: a sun or moon arrives | `orbit-in` | 350 ms, it swings in on its path |
 | Trio: the cards are dealt | `deal` | 300 ms each, 40 ms apart |
+| Tower: a new floor | `drop` | 350 ms, it falls onto the tower |
 | dialog opens | `appear` | 350 ms |
 | win: the board | `hop` | 450 ms, from one corner to the other |
 | win: the screen | `win` | 250 ms, after 450 ms; the board stays in view until then |
@@ -162,7 +163,8 @@ board, and not at all with reduced motion.
   level, and stars. Only numbers from the save; no ratings or player counts. A game without levels says "Coming soon".
 - A themed game sets the shapes beside the path of its map, the shape of a level, and the colour of a won one; layout,
   buttons, and dialogs stay shared. Themed: Shikaku (a garden of plots, square levels in mint), Orbit (space:
-  planets, round levels in moonlight), and Trio (loose cards, levels in lilac). The others follow one by one. Ornaments never lie on a board or a touch target.
+  planets, round levels in moonlight), Trio (loose cards, levels in lilac), and Tower (building blocks, square levels
+  in moonlight). The others follow one by one. Ornaments never lie on a board or a touch target.
 
 - The old screens keep their look until their game joins the engine.
 
@@ -203,6 +205,8 @@ They are chosen when the game joins the engine. The files there now are drafts, 
   and white badges with the link sign, 42% of a cell wide and 24 px at most. A broken link gets a red ring.
 - Trio: cards are one `mist` block stretched as a `border-image`, on a tray. The symbols are matte, without the shine of
   the other pieces, so that their colours match the CSS: a shine turns the dark green grey, and the colour is a rule.
+- Tower: round pegs with their sign (red plus, yellow star, green triangle, blue line, purple diamond), an empty slot
+  with a rim, a full yellow pin and a white ring as clue. The floors are `dusk` blocks on a tray.
 
 Starting values, to be changed per game: block 0.92 of a cell wide, 0.2 high, corner 0.09; a cell that cannot be
 changed is lower (0.08); line radius 0.17.

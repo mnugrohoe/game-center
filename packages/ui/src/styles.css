@@ -126,6 +126,7 @@
   --animate-pop:    pop 220ms ease-out;
   --animate-orbit-in: orbit-in 350ms ease-out;
   --animate-deal:   deal 300ms ease-out backwards;
+  --animate-drop:   drop 350ms ease-in backwards;
   --animate-hop:    hop 450ms ease-out backwards;
   --animate-shake:  shake 300ms ease-out;
   --animate-star:   pop 350ms ease-out backwards;
@@ -139,6 +140,12 @@
   /* A card is dealt onto the table. */
   @keyframes deal {
     from { opacity: 0; transform: translateY(-1.5rem) rotate(-8deg); }
+  }
+
+  /* A floor falls onto the tower and settles. */
+  @keyframes drop {
+    from { opacity: 0; transform: translateY(-2.5rem); }
+    75% { transform: translateY(2px); }
   }
 
   @keyframes pop {
