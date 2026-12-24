@@ -4,6 +4,7 @@ import { games as hubGames } from "@/lib/games";
 const TOOLS = [
   { href: "/sandbox/grid", name: "Grid" },
   { href: "/sandbox/logo", name: "Logos" },
+  { href: "/sandbox/sudoku/boards", name: "Sudoku boards" },
 ];
 
 export default function SandboxPage() {

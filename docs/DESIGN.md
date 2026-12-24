@@ -299,6 +299,11 @@ diagonals faint, cage borders dashed with the sum at the top left of the first c
 the boxes. A short rule stays above the board (which is narrower by that much, so the pad stays on the screen), so that no hint is needed to learn it, and the guide gets a page
 for a variant once a level uses it. Corner marks move in on a board with cages.
 
+Drawings of variants without rules yet (`/sandbox/sudoku/boards`): a dot on the line between two cells is white with a
+dark rim, or dark; X and V sit on a small light disc. A grey circle marks an odd cell, a grey square an even one. Lines:
+German whisper green, renban purple, palindrome grey. An arrow is a grey circle, line, and head. Clues outside the
+board are small light numbers beside their row or column, with a small diagonal arrow for little killer.
+
 ## A game's own pad
 
 A game whose board comes with a tall pad sets `ownPad` (Sudoku). The pad holds undo and redo (restart stays in the pause window), and the play

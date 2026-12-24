@@ -6,6 +6,8 @@ import { cn } from "@game-center/ui/cn";
 import { beat, localize, type BoardProps } from "@game-center/ui/game";
 import { digitsOf, shapeOf, type Shape } from "../lib/grid";
 import type { SudokuLevelPuzzle } from "../lib/reason";
+import type { Marks } from "../lib/marks";
+import { CellMarks, EdgeMarks, OutsideMarks } from "./Marks";
 import { conflictsOf, placeKey, type Mode, type SudokuBoard, type SudokuMove } from "../lib/rules";
 import { leftoverOf, sumsOf } from "../lib/sums";
 
@@ -112,12 +114,14 @@ interface GridProps {
   won?: boolean;
   /** The board of the guide, with smaller digits. */
   small?: boolean;
+  /** Drawings of variants that have no rules yet. */
+  marks?: Marks;
 }
 
 const NONE: ReadonlySet<string> = new Set();
 
 /** The board alone, also used by the guide. */
-export function Grid({ puzzle, board, picked = [], onPick, onKey, wrong = NONE, hinted = null, because = NONE, won, small }: GridProps) {
+export function Grid({ puzzle, board, picked = [], onPick, onKey, wrong = NONE, hinted = null, because = NONE, won, small, marks }: GridProps) {
   const { size, givens } = puzzle;
   const shape = shapeOf(puzzle);
   const { peers, boxOf, cages, thermos, diagonals } = shape;
@@ -135,10 +139,13 @@ export function Grid({ puzzle, board, picked = [], onPick, onKey, wrong = NONE, 
     const cell = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>("[data-cell]")?.dataset.cell;
     return cell === undefined ? null : Number(cell);
   };
-  const digitSize = small ? "text-lg" : size === 9 ? "text-2xl" : size === 6 ? "text-3xl" : "text-4xl";
+  // Room for outside clues makes the cells small, and a tall digit would stretch its row.
+  const digitSize = small || marks?.outside ? "text-lg leading-none" : size === 9 ? "text-2xl" : size === 6 ? "text-3xl" : "text-4xl";
 
   return (
     <div className="rounded-2xl border-2 border-dusk bg-night p-1 shadow-press-dark">
+      <div className="relative">
+      {marks && <OutsideMarks marks={marks} size={size} />}
       <div
         className="grid touch-none select-none overflow-hidden rounded-xl"
         style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}
@@ -216,6 +223,7 @@ export function Grid({ puzzle, board, picked = [], onPick, onKey, wrong = NONE, 
             >
               {board.colors[i] > 0 && <span aria-hidden className="absolute inset-1 rounded-md" style={{ backgroundColor: COLORS[board.colors[i]] }} />}
               <Lines shape={shape} cell={i} lit={lit.has(i)} />
+              {marks && <CellMarks marks={marks} size={size} cell={i} />}
               {cage?.cells[0] === i && <span aria-hidden className="absolute top-0 left-0 rounded-br-md bg-inherit pr-0.5 pl-0.5 font-play text-[0.65rem] leading-3 font-bold">{cage.sum}</span>}
               {digit > 0 ? (
                 <span key={digit} className={cn("relative", cages.length > 0 && "top-0.5", board.colors[i] > 0 && "text-night", won ? "animate-hop" : givens[i] ? undefined : "animate-pop")} style={won ? { animationDelay: `${(row + col) * 40}ms` } : undefined}>
@@ -236,6 +244,8 @@ export function Grid({ puzzle, board, picked = [], onPick, onKey, wrong = NONE, 
             </button>
           );
         })}
+      </div>
+      {marks && <EdgeMarks marks={marks} size={size} />}
       </div>
     </div>
   );
