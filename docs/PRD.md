@@ -27,7 +27,9 @@ has no levels to go through, no progress, and no reason to come back.
 - [ ] Tower played and approved by the owner
 - [x] Kings with a first chapter
 - [ ] Kings played and approved by the owner
-- [ ] Shikaku and Trail on the engine, in this order
+- [x] Shikaku with a first chapter
+- [ ] Shikaku played and approved by the owner
+- [ ] Trail on the engine
 - [ ] About 100 levels per game
 
 How each of these works: [DESIGN.md](DESIGN.md).

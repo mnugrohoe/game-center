@@ -1,7 +1,7 @@
 /** Shikaku for the shared engine: packages/puzzle-core/src/game/contract.ts. */
 import type { GameRules } from "@game-center/puzzle-core/game";
 import {
-  boxKey, clueOf, findSolutions, nextStep, overlaps,
+  boxKey, clueOf, covers, findSolutions, nextStep, overlaps,
   type Box, type ShikakuLevelPuzzle,
 } from "./reason";
 
@@ -13,6 +13,15 @@ export interface ShikakuMove {
 
 const inside = ({ width, height }: ShikakuLevelPuzzle, { x, y, w, h }: Box): boolean =>
   [x, y, w, h].every(Number.isInteger) && x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= width && y + h <= height;
+
+/** Why a rectangle breaks a rule: it needs exactly one number, equal to its size. */
+export type Fault = "none" | "many" | "size";
+
+export function faultOf({ clues }: ShikakuLevelPuzzle, box: Box): Fault | null {
+  const inside = clues.filter((clue) => covers(box, clue.x, clue.y));
+  if (inside.length !== 1) return inside.length === 0 ? "none" : "many";
+  return inside[0].area === box.w * box.h ? null : "size";
+}
 
 /** Splits the board into rectangles that can stay and rectangles that must go. Earlier ones are kept first. */
 function keepPossible(puzzle: ShikakuLevelPuzzle, board: Box[]): { kept: Box[]; wrong: Box[] } {

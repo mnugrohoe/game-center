@@ -14,6 +14,8 @@
 - A page per game with screenshots, rules, every level, the board, and the tools: `games/<id>/README.md`.
 
 ### Changed
+- Shikaku is played on the shared engine: a level map with chapter 1 (20 levels, one solution each), drag to draw,
+  tap to remove, hints with a reason, and a guide. The old screen moved to the sandbox.
 - Mambo is now called Orbit and Sets is now called Trio; three matching cards are a trio. Old addresses forward.
   Progress in these two games starts over, because it was saved under the old names.
 - Difficulty tiers in the sandbox and the old screens: names that fit each game, lucide icons, and the card color of

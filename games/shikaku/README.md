@@ -1,8 +1,17 @@
 # Shikaku
 
-Divide the grid into rectangles that match their numbers. Status: rules, bot, and chapter 1 are built; the board on the
-shared engine is next, so players still see the old screen.
+Divide the grid into rectangles that match their numbers. Status: chapter 1 is built; the owner still has to play it on a phone.
 What all games share (score, stars, coins, tools, saving) is in [DESIGN.md](../../docs/DESIGN.md).
+
+## In the game
+
+| Level map | Playing | A wrong rectangle |
+|---|---|---|
+| ![Shikaku: level map](ss/map.webp) | ![Shikaku: a level in progress](ss/play.webp) | ![Shikaku: a rectangle without a number, red, and the reason](ss/mistake.webp) |
+
+| Hint | How to play | Won |
+|---|---|---|
+| ![Shikaku: a hint draws a rectangle and marks its reason](ss/hint.webp) | ![Shikaku: a page of the guide](ss/guide.webp) | ![Shikaku: the win dialog](ss/win.webp) |
 
 ## Rules
 
@@ -41,6 +50,28 @@ The bot always takes the easiest step. Fewer numbers that are ready make the sea
 
 These numbers come from the frozen `src/lib/levels.json`; the times are estimates of the bot, not of players. The boss
 gives 1.75 times the estimated time. A board is at most 10×12, so that a cell is about 32 px on a phone.
+
+## The board answers
+
+| The player | The board |
+|---|---|
+| drags from corner to corner | a rectangle follows the finger, clamped to the board, and a label above the board counts it, such as 3 × 2 = 6; rectangles that it will replace fade |
+| lets go | draws the rectangle; one cell is nothing. A drag back to its first cell is given up |
+| taps a rectangle | removes it. A tap on an empty cell does nothing |
+| leaves a rectangle that breaks a rule | it turns red and shakes after 500 ms, and a sentence says why |
+| draws a rectangle that keeps the rules but cannot stay | it looks like any other until Check |
+| uses a keyboard | Enter on one corner, then on the other; twice on the same cell removes; Escape gives up |
+
+The colors of the rectangles only tell them apart.
+
+## Tools
+
+| Tool | In Shikaku |
+|---|---|
+| Hint | draws the next sure rectangle and marks the number or cell that explains it; a rectangle that cannot stay goes first |
+| Check | marks in red the rectangles that make the board impossible to finish |
+| Add time | 60 seconds more, on the boss |
+| Auto-solve | shows the solution |
 
 ## How boards are made
 

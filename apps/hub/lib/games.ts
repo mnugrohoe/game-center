@@ -1,6 +1,7 @@
 import type { Level } from "@game-center/puzzle-core/game";
 import { GameMetadata } from "@game-center/ui/types";
 import { meta as shikakuMeta } from "@game-center/shikaku/meta";
+import { shikakuLevels } from "@game-center/shikaku/levels";
 import { meta as trioMeta } from "@game-center/trio/meta";
 import { trioLevels } from "@game-center/trio/levels";
 import { meta as kingsMeta } from "@game-center/kings/meta";
@@ -22,7 +23,7 @@ export interface HubGame {
 export const games: HubGame[] = [
   { meta: orbitMeta, accent: "bg-game-orbit", levels: orbitLevels },
   { meta: kingsMeta, accent: "bg-game-kings", levels: kingsLevels },
-  { meta: shikakuMeta, accent: "bg-game-shikaku" },
+  { meta: shikakuMeta, accent: "bg-game-shikaku", levels: shikakuLevels },
   { meta: trioMeta, accent: "bg-game-trio", levels: trioLevels },
   { meta: trailMeta, accent: "bg-game-trail" },
   { meta: towerMeta, accent: "bg-game-tower", levels: towerLevels },

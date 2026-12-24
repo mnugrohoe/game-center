@@ -272,14 +272,14 @@ The contract in `packages/puzzle-core/src/game/contract.ts` against every game:
 |---|---|---|---|---|---|
 | Orbit | cell values | set a cell | none | time | time limit |
 | Kings | cell marks | mark one or more cells | none | time | time limit |
-| Shikaku | rectangles | add or remove a rectangle | none | time | time limit |
+| Shikaku | rectangles | draw a rectangle, or remove the one tapped | none | time | time limit |
 | Trio | picked cards, found trios, wrong tries | tap a card | every third card | time | target |
 | Trail | path as a list of cells | replace the path after a drag | none | time | time limit |
 | Tower | answer of this try, guesses, current row | set a slot, submit | submit | attempts | attempts |
 
 ## Order of work
 
-From easy to hard to build: Orbit, Trio, Tower, and Kings (chapter 1 is done), Shikaku, Trail. A game keeps its old screen
+From easy to hard to build: Orbit, Trio, Tower, Kings, and Shikaku (chapter 1 is done), Trail. A game keeps its old screen
 until its turn.
 
 Every game goes through the same steps. The owner decides at steps 2, 4, and 7:

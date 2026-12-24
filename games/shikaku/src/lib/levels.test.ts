@@ -6,7 +6,7 @@ import { reduce, startSession, type Session } from "@game-center/puzzle-core/gam
 import { shikakuLevels } from "./levels";
 import data from "./levels.json";
 import { boxKey, findSolutions, overlaps, rateShikaku, type Box, type ShikakuLevelPuzzle } from "./reason";
-import { shikakuRules } from "./rules";
+import { faultOf, shikakuRules } from "./rules";
 import { makePuzzle, maxArea } from "./tiles";
 import { checkShikakuAnchor, checkShikakuComplete } from "./validation";
 
@@ -166,4 +166,15 @@ it("makes full boards with one solution", () => {
     expect(Math.max(...puzzle.clues.map((c) => c.area))).toBeLessThanOrEqual(maxArea(width, height));
     expect(findSolutions(puzzle, [], 2)).toHaveLength(1);
   }
+});
+
+describe("Shikaku faults", () => {
+  const puzzle = { width: 3, height: 2, clues: [{ x: 0, y: 0, area: 3 }, { x: 2, y: 1, area: 3 }] };
+
+  it("names why a rectangle breaks a rule", () => {
+    expect(faultOf(puzzle, { x: 1, y: 0, w: 2, h: 1 })).toBe("none");
+    expect(faultOf(puzzle, { x: 0, y: 0, w: 3, h: 2 })).toBe("many");
+    expect(faultOf(puzzle, { x: 0, y: 0, w: 2, h: 1 })).toBe("size");
+    expect(faultOf(puzzle, { x: 0, y: 0, w: 3, h: 1 })).toBeNull();
+  });
 });
