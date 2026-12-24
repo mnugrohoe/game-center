@@ -250,32 +250,33 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hinted, because, won, 
       <ModeSign mode={one} />
     </button>
   );
-  const digit = (n: number) =>
-    n > size ? (
-      <span />
-    ) : (
-      <button
-        data-digit={n}
-        type="button"
-        aria-label={mode === "color" ? text.color(n) : undefined}
-        aria-disabled={none}
-        onClick={() => enter(n)}
-        className={cn(PAD, "bg-mist font-title font-semibold text-night", mode === "digit" || mode === "color" ? "text-2xl" : "text-base", mode === "digit" && used(n) >= size && "bg-haze/40 text-mist")}
-        style={mode === "color" ? { backgroundColor: COLORS[n] } : undefined}
-      >
-        {mode === "color" ? "" : n}
-      </button>
-    );
+  const digit = (n: number) => (
+    <button
+      key={n}
+      data-digit={n}
+      type="button"
+      aria-label={mode === "color" ? text.color(n) : undefined}
+      aria-disabled={none}
+      onClick={() => enter(n)}
+      // The digits fill their window, so a smaller board has larger keys.
+      className={cn(PAD, "h-full bg-mist font-title font-semibold text-night", mode === "digit" || mode === "color" ? "text-2xl" : "text-base", mode === "digit" && used(n) >= size && "bg-haze/40 text-mist")}
+      style={mode === "color" ? { backgroundColor: COLORS[n] } : undefined}
+    >
+      {mode === "color" ? "" : n}
+    </button>
+  );
 
   return (
     <div className="flex flex-col gap-2">
       <Grid puzzle={puzzle} board={board} picked={won ? [] : picked} onPick={pick} onKey={onKey} wrong={wrong} hinted={hinted} because={because} won={won} />
       <div role="group" aria-label={text.pad} className="grid grid-cols-5 gap-1.5">
         {side(text.undo, Undo2, () => history?.undo(), !history?.canUndo)}
-        {digit(1)}{digit(2)}{digit(3)}
+        {/* 2×2 for a 4×4 board, 3×2 for 6×6, 3×3 for 9×9. */}
+        <div className={cn("col-span-3 row-span-3 grid auto-rows-fr gap-1.5", size === 4 ? "grid-cols-2" : "grid-cols-3")}>
+          {Array.from({ length: size }, (_, i) => digit(i + 1))}
+        </div>
         {modeButton("digit")}
         {side(text.redo, Redo2, () => history?.redo(), !history?.canRedo)}
-        {digit(4)}{digit(5)}{digit(6)}
         {modeButton("corner")}
         <button
           type="button"
@@ -287,7 +288,6 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hinted, because, won, 
         >
           <CopyPlus className="size-5" aria-hidden />
         </button>
-        {digit(7)}{digit(8)}{digit(9)}
         {modeButton("center")}
         <button type="button" aria-label={text.erase} title={text.erase} aria-disabled={none} onClick={() => enter(0)} className={cn(PAD, "col-span-4 bg-dusk")}>
           <Delete className="size-6" aria-hidden />
