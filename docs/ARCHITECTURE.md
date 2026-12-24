@@ -94,3 +94,6 @@ The folder name, package suffix, `meta.id`, and route are the same word.
 ## Deployment
 
 The app lives in `apps/hub`. On Vercel, set the project's Root Directory to `apps/hub`.
+
+Pushing `master` deploys by itself. Pushing `claude` does not (`apps/hub/vercel.json`, `git.deploymentEnabled`): a preview
+of it is made only when the owner asks, from the pushed commit, as a preview deployment in Vercel.

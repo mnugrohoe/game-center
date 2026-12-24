@@ -23,6 +23,7 @@
 
 ## Git and release
 - Work on the working branch. Do not merge or push to production unless asked.
+- Deploy a preview of the working branch only when the owner asks; pushing does not deploy it.
 - Versions follow SemVer; every release has a `CHANGELOG.md` entry.
 
 ## Project specific
