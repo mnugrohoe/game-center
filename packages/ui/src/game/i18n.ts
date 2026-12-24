@@ -16,6 +16,7 @@ const messages = {
     earnedGems: (n: number) => (n === 1 ? "+1 gem" : `+${n} gems`),
     streak: (n: number) => `Win streak: ${n}`,
     streakStep: (step: number, gift: string, done: boolean) => `Step ${step}: ${gift}${done ? ", received" : ""}`,
+    noGift: "no gift",
     streakTool: (tool: string) => `Streak gift: ${tool}`,
     streakAtStake: (n: number) => `Starting over ends your win streak of ${n}.`,
     playOn: "Play on",

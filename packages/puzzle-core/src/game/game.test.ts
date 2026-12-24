@@ -222,7 +222,7 @@ describe("gems, playing on, and the win streak", () => {
 
   it("pays gems for a boss once and for a perfect chapter once", () => {
     const first = finish(emptySave(), level(1, {}, "boss"), ["toy-1"]);
-    expect(first.reward.gems).toBe(13);
+    expect(first.reward.gems).toBe(6);
     expect(finish(first.save, level(1, {}, "boss"), ["toy-1"]).reward.gems).toBe(0);
   });
 
@@ -252,7 +252,7 @@ describe("gems, playing on, and the win streak", () => {
       got.push([reward.streak, reward.streakTool, reward.gems]);
       save = next;
     }
-    expect(got).toEqual([[1, "hint", 0], [2, "check", 0], [3, "hint", 0], [4, "time", 0], [5, null, 3], [6, "hint", 0]]);
+    expect(got).toEqual([[1, "hint", 0], [2, null, 0], [3, "check", 0], [4, null, 0], [5, null, 1], [6, "hint", 0]]);
     expect(finish(save, level(1)).reward.streak).toBeNull();
   });
 

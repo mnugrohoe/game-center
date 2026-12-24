@@ -15,12 +15,12 @@ export const ADD_TIME_MS = 60_000;
 export const COINS = { win: 10, boss: 50, star: 5 } as const;
 
 /** Gems are the rare currency: earned by these only, and spent on playing on. */
-export const GEMS = { boss: 3, perfectChapter: 10 } as const;
+export const GEMS = { boss: 3, perfectChapter: 3 } as const;
 export const PLAY_ON_GEMS = 3;
 
-/** The gift for each new level won in a row. After the last step the track starts again. */
+/** The gift for each new level won in a row; an empty step has none. After the last step the track starts again. */
 export const STREAK: readonly { tool?: Tool; gems?: number }[] = [
-  { tool: "hint" }, { tool: "check" }, { tool: "hint" }, { tool: "time" }, { gems: 3 },
+  { tool: "hint" }, {}, { tool: "check" }, {}, { gems: 1 },
 ];
 
 export const SCORE = {

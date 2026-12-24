@@ -280,17 +280,17 @@ One bag and one wallet for all games, with two currencies, always shown as coins
 | Coins (common) | winning levels and new stars | tools |
 | Gems (premium) | see below: rare | playing on after a loss |
 
-- Gems: 3 for a boss on its first win, 10 for a chapter with three stars on every level, and 3 as the last gift of the
+- Gems: 3 for a boss on its first win, 3 for a chapter with three stars on every level, and 1 as the last gift of the
   win streak. Play on costs 3.
 - **Play on**: after running out of time or guesses, 60 more seconds or one more guess on the same board, as often as
   gems allow. It costs points like the Add time tool. Not after looking at the answer.
-- **Win streak**: new levels won in a row, over all games. Gifts per step: Hint, Check, Hint, Add time, 3 gems; then the
+- **Win streak**: new levels won in a row, over all games. Gifts per step: Hint, none, Check, none, 1 gem; then the
   track starts again. A loss on a level not yet won ends it; going on with that try keeps it. Replays neither add to it
   nor end it. Starting over in the middle of a try is not a loss.
-- What an unbroken chapter of 20 levels adds on top of its coins: 8 Hints, 4 Checks, and 4 Add times from the streak
-  (3,200 coins at shop prices), and 25 gems (12 streak, 3 boss, 10 perfect), or 8 times Play on. In Orbit, Shikaku,
-  Kings, and Trio only the boss of the first chapter can be lost, so there the streak hardly ever breaks. The numbers
-  are drafts until the owner has played with them.
+- What an unbroken chapter of 20 levels adds on top of its coins: 4 Hints and 4 Checks from the streak (1,400 coins at
+  shop prices), and 10 gems (4 streak, 3 boss, 3 perfect), or 3 times Play on. In Orbit, Shikaku, Kings, and Trio only
+  the boss of the first chapter can be lost, so there the streak hardly ever breaks. The numbers are drafts until the
+  owner has played with them.
 
 | Tool | Does | Price | Drop chance |
 |---|---|---|---|

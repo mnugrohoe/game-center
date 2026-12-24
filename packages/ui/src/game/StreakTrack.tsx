@@ -14,7 +14,7 @@ export function StreakTrack({ count }: { count: number }) {
       <ol className="mt-1.5 grid grid-cols-5 gap-1.5">
         {STREAK.map((gift, i) => {
           const Icon = TOOL_ICONS.find(([tool]) => tool === gift.tool)?.[1];
-          const name = gift.tool ? text.tools[gift.tool].name : text.gems(gift.gems ?? 0);
+          const name = gift.tool ? text.tools[gift.tool].name : gift.gems ? text.gems(gift.gems) : text.noGift;
           return (
             <li
               key={i}
@@ -25,9 +25,11 @@ export function StreakTrack({ count }: { count: number }) {
                 <Check className="size-5" aria-hidden />
               ) : Icon ? (
                 <Icon className="size-5" aria-hidden />
-              ) : (
+              ) : gift.gems ? (
                 // eslint-disable-next-line @next/next/no-img-element -- a tiny WebP file
                 <img src={gem.src} alt="" className="size-6" />
+              ) : (
+                <span aria-hidden className="font-title text-haze">{i + 1}</span>
               )}
               <span className="sr-only">{text.streakStep(i + 1, name, i < done)}</span>
             </li>
