@@ -324,7 +324,7 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
           pieces={game.art?.pieces}
           flight={game.art?.flight}
           close={
-            <button type="button" aria-label={text.back} onClick={free.onBack} className={CLOSE}>
+            <button type="button" data-close aria-label={text.back} onClick={free.onBack} className={CLOSE}>
               <X className="size-6" aria-hidden />
             </button>
           }
@@ -357,7 +357,7 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
           pieces={game.art?.pieces}
           flight={game.art?.flight}
           close={
-            <Link replace href={mapHref} onClick={(event) => backIfBehind(event, mapHref)} aria-label={text.map} className={CLOSE}>
+            <Link data-close replace href={mapHref} onClick={(event) => backIfBehind(event, mapHref)} aria-label={text.map} className={CLOSE}>
               <X className="size-6" aria-hidden />
             </Link>
           }
@@ -435,11 +435,11 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
           footer={!free && <StreakTrack count={streak || atStake} />}
           close={
             free ? (
-              <button type="button" aria-label={text.back} onClick={free.onBack} className={CLOSE}>
+              <button type="button" data-close aria-label={text.back} onClick={free.onBack} className={CLOSE}>
                 <X className="size-6" aria-hidden />
               </button>
             ) : (
-              <Link replace href={mapHref} onClick={(event) => backIfBehind(event, mapHref)} aria-label={text.map} className={CLOSE}>
+              <Link data-close replace href={mapHref} onClick={(event) => backIfBehind(event, mapHref)} aria-label={text.map} className={CLOSE}>
                 <X className="size-6" aria-hidden />
               </Link>
             )
@@ -456,7 +456,6 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
               <p className="font-title text-xl font-semibold">{text.playOnMore(byGuess)}</p>
               <button
                 type="button"
-                data-onward
                 disabled={!free && wallet.gems < PLAY_ON_GEMS}
                 className="play-button min-h-14 w-full gap-2 text-xl disabled:opacity-50"
                 onClick={() => act({ type: "playOn" })}
@@ -473,12 +472,12 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
               {!free && wallet.gems < PLAY_ON_GEMS && <p className="text-sm">{text.needGems(PLAY_ON_GEMS - wallet.gems)}</p>}
             </>
           )}
-          {canExtend && (free || wallet.tools.time > 0) && (
+          {canExtend && (
             <button type="button" className={QUIET} onClick={() => pressTool("time")}>
               {byGuess ? text.addGuess : text.addTime}
             </button>
           )}
-          <button type="button" data-onward className={cn(AGAIN, "w-full")} onClick={() => step("restart")}>
+          <button type="button" className={cn(AGAIN, "w-full")} onClick={() => step("restart")}>
             {text.again}
           </button>
           {!free && atStake > 0 && goOn && <p className="text-sm">{text.streakAtStake(atStake)}</p>}

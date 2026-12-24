@@ -85,7 +85,11 @@ export function WinScreen({
       ref={ref}
       data-game={game}
       aria-label={title}
-      onCancel={(event) => event.preventDefault()}
+      // Escape, and the device's back button, do what the close button does: leave for the map.
+      onCancel={(event) => {
+        event.preventDefault();
+        ref.current?.querySelector<HTMLElement>("[data-close]")?.click();
+      }}
       onPointerDown={skip}
       className="play-screen m-0 h-dvh max-h-none w-full max-w-none animate-win overflow-x-hidden overflow-y-auto bg-theme-deep p-0 text-center backdrop:bg-transparent"
     >

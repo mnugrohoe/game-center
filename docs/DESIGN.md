@@ -138,12 +138,12 @@ CSS does the one-off effects that need no state (`pop`, `hop`, `shake`, `rays`).
 cannot: springs, per-game paths, and leaving animations. Also with Motion: a removed Shikaku block shrinks away, and the
 cards on home are dealt in one after another. Their covers lean when pressed (CSS).
 
-Back from a level, by the button or the device, leads to its map, also when the level was opened from home. The next level
+Back from a level, by the button, the device, or Escape, also on the win and lost screens, leads to its map, also when the level was opened from home. The next level
 takes the place of the last one in the history.
 
 A lost try uses the same frame: the balance on top; what ran out; Play on with its price as the big button (greyed, with
 the missing gems, when they are not enough); Retry under it, with a note when that ends the win streak; the close
-button to the map. The win streak track sits under the panel, on wins and losses. Nothing flies on a loss, and nothing
+button to the map. It is seen at once and takes taps and keys after 500 ms, so a tap meant for the board spends nothing. The win streak track sits under the panel, on wins and losses. Nothing flies on a loss, and nothing
 claims the player was close.
 
 ## Home and themes
@@ -287,6 +287,10 @@ One bag and one wallet for all games, with two currencies, always shown as coins
 - **Win streak**: new levels won in a row, over all games. Gifts per step: Hint, Check, Hint, Add time, 3 gems; then the
   track starts again. A loss on a level not yet won ends it; going on with that try keeps it. Replays neither add to it
   nor end it. Starting over in the middle of a try is not a loss.
+- What an unbroken chapter of 20 levels adds on top of its coins: 8 Hints, 4 Checks, and 4 Add times from the streak
+  (3,200 coins at shop prices), and 25 gems (12 streak, 3 boss, 10 perfect), or 8 times Play on. In Orbit, Shikaku,
+  Kings, and Trio only the boss of the first chapter can be lost, so there the streak hardly ever breaks. The numbers
+  are drafts until the owner has played with them.
 
 | Tool | Does | Price | Drop chance |
 |---|---|---|---|
