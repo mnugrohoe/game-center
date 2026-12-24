@@ -1,4 +1,5 @@
 import { clamp, levelToTierIdx, seedFromLevel } from "@game-center/puzzle-core";
+import TierIcon from "./TierIcon";
 import { WavePreview } from "../charts/WavePreview";
 import { SectionLabel, PanelBody, InputNumberRow } from "./primitive";
 import { PickerProps } from "./GeneratorPanel";
@@ -58,7 +59,7 @@ export default function LevelPicker({
         }}
         className="w-full flex flex-col items-center p-2 rounded"
       >
-        <span style={{ fontSize: 16 }}>{curTier.icon}</span>
+        <TierIcon name={curTier.icon} />
         <span style={{ fontSize: 10, fontWeight: 700 }}>{curTier.name}</span>
         {curTier.sizeLabel && (
           <span style={{ fontSize: 9 }}>{curTier.sizeLabel}</span>

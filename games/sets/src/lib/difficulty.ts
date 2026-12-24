@@ -1,3 +1,4 @@
+import { tierShades } from "@game-center/puzzle-core/difficulty";
 // games/sets/src/lib/difficulty.ts
 
 import type { DiffTier } from "@game-center/puzzle-core/types";
@@ -34,94 +35,76 @@ export interface SetDiffTier extends DiffTier {
 
 export const SET_TIERS: SetDiffTier[] = [
   {
-    name: "Beginner",
-    icon: "△",
+    name: "Deal",
+    ...tierShades("#c9a7ff"),
+    icon: "Square",
     diffScore: 1,
     minCards: 12,
     maxCards: 12,
-    color: "#4FC3F7", // Sky Blue
-    dim: "#29B6F6",
-    bright: "#B3E5FC",
   },
   {
-    name: "Easy",
-    icon: "▲",
+    name: "Shuffle",
+    ...tierShades("#c9a7ff"),
+    icon: "Shuffle",
     diffScore: 2,
     minCards: 12,
     maxCards: 15,
-    color: "#66BB6A", // Green
-    dim: "#4CAF50",
-    bright: "#C8E6C9",
   },
   {
-    name: "Skilled",
-    icon: "∴",
+    name: "Draw",
+    ...tierShades("#c9a7ff"),
+    icon: "Copy",
     diffScore: 3,
     minCards: 15,
     maxCards: 15,
-    color: "#26C6DA", // Cyan
-    dim: "#00BCD4",
-    bright: "#B2EBF2",
   },
   {
-    name: "Advanced",
-    icon: "❖",
+    name: "Hand",
+    ...tierShades("#c9a7ff"),
+    icon: "Hand",
     diffScore: 4,
     minCards: 15,
     maxCards: 16,
-    color: "#D4E157", // Lime
-    dim: "#C0CA33",
-    bright: "#F0F4C3",
   },
   {
-    name: "Expert",
-    icon: "⧉",
+    name: "Suit",
+    ...tierShades("#c9a7ff"),
+    icon: "Spade",
     diffScore: 5,
     minCards: 16,
     maxCards: 18,
-    color: "#FFCA28", // Amber
-    dim: "#FFB300",
-    bright: "#FFECB3",
   },
   {
-    name: "Master",
-    icon: "⛶",
+    name: "Run",
+    ...tierShades("#c9a7ff"),
+    icon: "ArrowRight",
     diffScore: 6,
     minCards: 18,
     maxCards: 20,
-    color: "#BA68C8", // Purple
-    dim: "#AB47BC",
-    bright: "#E1BEE7",
   },
   {
-    name: "Grandmaster",
-    icon: "⁕",
+    name: "Flush",
+    ...tierShades("#c9a7ff"),
+    icon: "Droplets",
     diffScore: 7,
     minCards: 18,
     maxCards: 24,
-    color: "#FF8A65", // Orange
-    dim: "#FF7043",
-    bright: "#FFCCBC",
   },
   {
-    name: "Legend",
-    icon: "⬡",
+    name: "Deck",
+    ...tierShades("#c9a7ff"),
+    icon: "Layers",
     diffScore: 8,
     minCards: 24,
     maxCards: 27,
-    color: "#EF5350", // Red
-    dim: "#E53935",
-    bright: "#FFCDD2",
   },
   {
-    name: "Nightmare",
-    icon: "⬢",
+    name: "Full house",
+    ...tierShades("#c9a7ff"),
+    icon: "House",
     diffScore: 9,
     minCards: 27,
     maxCards: 30,
-    color: "#EC407A", // Magenta
-    dim: "#D81B60",
-    bright: "#F8BBD0",
   },
 ];
 

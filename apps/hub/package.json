@@ -8,7 +8,7 @@
     "start": "next start"
   },
   "dependencies": {
-    "@game-center/arukone": "workspace:*",
+    "@game-center/trail": "workspace:*",
     "@game-center/kings": "workspace:*",
     "@game-center/mambo": "workspace:*",
     "@game-center/puzzle-core": "workspace:*",

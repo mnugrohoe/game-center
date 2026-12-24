@@ -5,7 +5,7 @@ import type {
   PathSegment,
   CellKey,
 } from "@game-center/ui/components/ui/Grid";
-import { type ArukonePuzzle } from "../index";
+import { type TrailPuzzle } from "../index";
 import useGameBoard, {
   type UseGameBoardReturn,
 } from "@game-center/ui/hooks/useGameBoard";
@@ -21,8 +21,8 @@ import { colorId } from "@game-center/ui/tokens";
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
-export type UseArukoneBoardReturn = UseGameBoardReturn<
-  ArukonePuzzle,
+export type UseTrailBoardReturn = UseGameBoardReturn<
+  TrailPuzzle,
   CellKey
 > & {
   pointerHandlers: {
@@ -56,8 +56,8 @@ const getCoords = (payload: DragPayload) => {
  *
  * @returns A typed game board controller for specific puzzles.
  */
-export default function useArukoneBoard(): UseArukoneBoardReturn {
-  const base = useGameBoard<ArukonePuzzle, CellKey>();
+export default function useTrailBoard(): UseTrailBoardReturn {
+  const base = useGameBoard<TrailPuzzle, CellKey>();
   const puzzle = base.puzzle.value;
   const {
     interactionMode,

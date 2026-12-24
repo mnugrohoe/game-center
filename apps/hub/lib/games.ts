@@ -9,7 +9,7 @@ import { meta as mamboMeta } from "@game-center/mambo/meta";
 import { mamboLevels } from "@game-center/mambo/levels";
 import { meta as towerMeta } from "@game-center/tower/meta";
 import { towerLevels } from "@game-center/tower/levels";
-import { meta as arukoneMeta } from "@game-center/arukone/meta";
+import { meta as trailMeta } from "@game-center/trail/meta";
 
 export interface HubGame {
   meta: GameMetadata;
@@ -24,6 +24,6 @@ export const games: HubGame[] = [
   { meta: kingsMeta, accent: "bg-game-kings", levels: kingsLevels },
   { meta: shikakuMeta, accent: "bg-game-shikaku" },
   { meta: setsMeta, accent: "bg-game-sets", levels: setsLevels },
-  { meta: arukoneMeta, accent: "bg-game-arukone" },
+  { meta: trailMeta, accent: "bg-game-trail" },
   { meta: towerMeta, accent: "bg-game-tower", levels: towerLevels },
 ];

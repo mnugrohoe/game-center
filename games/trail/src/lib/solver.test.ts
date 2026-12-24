@@ -1,5 +1,5 @@
 // solver.test.ts
-import { solveArukone } from "./solver";
+import { solveTrail } from "./solver";
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 
@@ -52,16 +52,16 @@ function expectPath(result: string[] | null) {
 
 // ── guard tests ───────────────────────────────────────────────────────────────
 
-describe("solveArukone — guards", () => {
+describe("solveTrail — guards", () => {
   test("returns null for empty grid", () => {
     expectPath(
-      solveArukone({ rows: 3, cols: 3, grid: {}, walls: [] }),
+      solveTrail({ rows: 3, cols: 3, grid: {}, walls: [] }),
     ).toBeNull();
   });
 
   test("returns null if no clue starts at 1", () => {
     expectPath(
-      solveArukone({
+      solveTrail({
         rows: 2,
         cols: 2,
         grid: grid({ "0-0": 2, "1-1": 4 }),
@@ -72,7 +72,7 @@ describe("solveArukone — guards", () => {
 
   test("returns null for duplicate clue values", () => {
     expectPath(
-      solveArukone({
+      solveTrail({
         rows: 2,
         cols: 2,
         grid: grid({ "0-0": 1, "1-0": 1, "0-1": 2 }),
@@ -83,7 +83,7 @@ describe("solveArukone — guards", () => {
 
   test("returns null if maxClue exceeds totalCells", () => {
     expectPath(
-      solveArukone({
+      solveTrail({
         rows: 2,
         cols: 2,
         grid: grid({ "0-0": 1, "1-1": 99 }),
@@ -94,7 +94,7 @@ describe("solveArukone — guards", () => {
 
   test("returns null for non-integer clue values", () => {
     expectPath(
-      solveArukone({
+      solveTrail({
         rows: 2,
         cols: 2,
         grid: { "0-0": "1", "1-1": "2.5" },
@@ -105,7 +105,7 @@ describe("solveArukone — guards", () => {
 
   test("visits clues by value, not by their order in the grid", () => {
     const p = expectPath(
-      solveArukone({
+      solveTrail({
         rows: 2,
         cols: 2,
         grid: grid({ "0-0": 1, "1-0": 3, "0-1": 2 }),
@@ -119,9 +119,9 @@ describe("solveArukone — guards", () => {
 
 // ── basic correctness ─────────────────────────────────────────────────────────
 
-describe("solveArukone — basic correctness", () => {
+describe("solveTrail — basic correctness", () => {
   test("2x2: start=1 end=4, fills all cells", () => {
-    const result = solveArukone({
+    const result = solveTrail({
       rows: 2,
       cols: 2,
       grid: grid({ "0-0": 1, "1-0": 4 }),
@@ -134,7 +134,7 @@ describe("solveArukone — basic correctness", () => {
   });
 
   test("3x3: consecutive clues 1→5→9", () => {
-    const result = solveArukone({
+    const result = solveTrail({
       rows: 3,
       cols: 3,
       grid: grid({ "0-0": 1, "2-1": 5, "2-2": 9 }),
@@ -148,7 +148,7 @@ describe("solveArukone — basic correctness", () => {
   });
 
   test("path always starts at clue 1", () => {
-    const result = solveArukone({
+    const result = solveTrail({
       rows: 2,
       cols: 3,
       grid: grid({ "1-1": 1, "0-1": 6 }),
@@ -162,10 +162,10 @@ describe("solveArukone — basic correctness", () => {
 
 // ── last clue endpoint ────────────────────────────────────────────────────────
 
-describe("solveArukone — last clue must be endpoint", () => {
+describe("solveTrail — last clue must be endpoint", () => {
   test("6x6: last clue at specific cell must be final cell", () => {
     // clues: 1 at top-left, 9 at top-right — path must END at 9
-    const result = solveArukone({
+    const result = solveTrail({
       rows: 6,
       cols: 6,
       grid: grid({ "0-0": 1, "5-0": 9 }),
@@ -178,7 +178,7 @@ describe("solveArukone — last clue must be endpoint", () => {
   });
 
   test("non-consecutive clues: 1,2,3,4,5,9 — path must end at clue 9", () => {
-    const result = solveArukone({
+    const result = solveTrail({
       rows: 6,
       cols: 6,
       grid: grid({
@@ -198,7 +198,7 @@ describe("solveArukone — last clue must be endpoint", () => {
   });
 
   test("path ends at maxClue even when clues have gaps (1,3,7)", () => {
-    const result = solveArukone({
+    const result = solveTrail({
       rows: 3,
       cols: 3,
       grid: grid({ "0-0": 1, "2-0": 3, "2-2": 7 }),
@@ -213,9 +213,9 @@ describe("solveArukone — last clue must be endpoint", () => {
 
 // ── clue ordering ─────────────────────────────────────────────────────────────
 
-describe("solveArukone — clue ordering", () => {
+describe("solveTrail — clue ordering", () => {
   test("clues visited in ascending order", () => {
-    const result = solveArukone({
+    const result = solveTrail({
       rows: 3,
       cols: 3,
       grid: grid({ "0-0": 1, "1-1": 4, "2-2": 7, "0-2": 9 }),
@@ -233,7 +233,7 @@ describe("solveArukone — clue ordering", () => {
   });
 
   test("non-consecutive gaps skipped correctly (1,5,9)", () => {
-    const result = solveArukone({
+    const result = solveTrail({
       rows: 3,
       cols: 3,
       grid: grid({ "0-0": 1, "2-1": 5, "0-2": 9 }),
@@ -248,10 +248,10 @@ describe("solveArukone — clue ordering", () => {
 
 // ── walls ─────────────────────────────────────────────────────────────────────
 
-describe("solveArukone — walls", () => {
+describe("solveTrail — walls", () => {
   test("wall blocks direct path, solver finds alternate route", () => {
     // 2x2, wall between (0,0)-(1,0) forces snake path
-    const result = solveArukone({
+    const result = solveTrail({
       rows: 2,
       cols: 2,
       grid: grid({ "0-0": 1, "1-0": 4 }),
@@ -267,7 +267,7 @@ describe("solveArukone — walls", () => {
   test("returns null when walls make hamiltonian path impossible", () => {
     // 2x2 with walls isolating corner
     expectPath(
-      solveArukone({
+      solveTrail({
         rows: 2,
         cols: 2,
         grid: grid({ "0-0": 1, "1-1": 4 }),
@@ -281,7 +281,7 @@ describe("solveArukone — walls", () => {
 
   test("path respects walls throughout", () => {
     const walls = [{ r1: 0, c1: 1, r2: 1, c2: 1 }];
-    const result = solveArukone({
+    const result = solveTrail({
       rows: 3,
       cols: 3,
       grid: grid({ "0-0": 1, "2-2": 9 }),
@@ -303,9 +303,9 @@ describe("solveArukone — walls", () => {
 
 // ── single clue (only 1) ──────────────────────────────────────────────────────
 
-describe("solveArukone — single clue", () => {
+describe("solveTrail — single clue", () => {
   test("single clue=1 on 1x1 grid", () => {
-    const result = solveArukone({
+    const result = solveTrail({
       rows: 1,
       cols: 1,
       grid: grid({ "0-0": 1 }),
@@ -316,7 +316,7 @@ describe("solveArukone — single clue", () => {
   });
 
   test("single clue=1, path fills entire grid", () => {
-    const result = solveArukone({
+    const result = solveTrail({
       rows: 2,
       cols: 2,
       grid: grid({ "0-0": 1 }),

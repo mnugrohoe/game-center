@@ -98,6 +98,8 @@ export type DifficultyBadgeProps =
   | DifficultyBadgeDivProps
   | DifficultyBadgeButtonProps;
 
+import TierIcon from "./TierIcon";
+
 /**
  * Displays a difficulty tier badge.
  */
@@ -122,7 +124,7 @@ export function DifficultyBadge(props: DifficultyBadgeProps) {
 
   const content = (
     <>
-      <span className="text-base">{tier.icon}</span>
+      <TierIcon name={tier.icon} />
 
       <span
         className="font-bold uppercase"

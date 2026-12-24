@@ -16,7 +16,7 @@
  *   logoIcon    ReactNode       — small icon next to name (optional)
  *   accentColor string          — hex, drives tier badge + topbar highlight
  *   tierLabel   string          — e.g. "Expert"
- *   tierIcon    string          — e.g. "▦"
+ *   tierIcon    string          — a key of TIER_ICONS, e.g. "Crown"
  *   seed        number
  *   elapsed     number          — ms
  *   placedCount number
@@ -27,6 +27,7 @@
  *   rightPanel  ReactNode       — full contents of the right column
  */
 
+import TierIcon from "../ui/TierIcon";
 import { T, formatTime } from "../ui/tokens";
 import ProgressRing from "../ui/ProgressRing";
 import { ColorType, DiffTier } from "../../types";
@@ -149,7 +150,7 @@ export default function GameShell({
                   color: accentColor,
                 }}
               >
-                {tierIcon && <span>{tierIcon}</span>}
+                {tierIcon && <TierIcon name={tierIcon} size={14} />}
                 <span>{tierLabel}</span>
               </div>
 

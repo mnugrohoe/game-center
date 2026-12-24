@@ -32,7 +32,7 @@ function samples(files) {
     sets: () => board("sets", 6, 4, ({ put, block }) =>
       [[0, 0, "diamond-orange-solid", 1], [3, 0, "love-purple-striped", 2], [0, 2, "hourglass-green-outline", 3], [3, 2, "love-orange-solid", 3]].map(([x, y, name, count]) =>
         block("card", x, y, 3, 2) + Array.from({ length: count }, (_, i) => put(name, x + 1 + (i - (count - 1) / 2) * 0.85, y + 0.5, 0.9)).join("")).join("")),
-    arukone: () => board("arukone", 4, 4, ({ put, text, cells }) => {
+    trail: () => board("trail", 4, 4, ({ put, text, cells }) => {
       const line = ["e", "ew", "ew", "sw", "se", "ew", "ew", "nw", "ns", "", "", "", "n", "", "", ""];
       const beads = { "0,0": 1, "2,1": 2, "0,3": 3, "3,3": 4 };
       return cells((x, y) => put("open", x, y)) + cells((x, y) => (line[y * 4 + x] ? put(`path-${line[y * 4 + x]}`, x, y) : ""))

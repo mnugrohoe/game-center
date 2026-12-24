@@ -10,29 +10,29 @@ import React, {
 } from "react";
 import useTimer, { UseTimerReturn } from "@game-center/ui/hooks/useTimer";
 import useGenerator, { UseGeneratorReturn } from "@game-center/ui/hooks/useGenerator";
-import useArukoneBoard, { type UseArukoneBoardReturn } from "./useArukoneBoard";
+import useTrailBoard, { type UseTrailBoardReturn } from "./useTrailBoard";
 import {
-  ARUKONE_TIERS,
-  arukoneGenerator,
-  validateArukone,
-  type ArukonePuzzle,
+  TRAIL_TIERS,
+  trailGenerator,
+  validateTrail,
+  type TrailPuzzle,
 } from "../lib";
-import useArukoneSolver, { UseArukoneSolverReturn } from "./useArukoneSolver";
+import useTrailSolver, { UseTrailSolverReturn } from "./useTrailSolver";
 
 /**
- * Struktur data nilai konteks global yang disediakan oleh ArukoneProvider.
+ * Struktur data nilai konteks global yang disediakan oleh TrailProvider.
  */
-interface ArukoneContextValue {
+interface TrailContextValue {
   /** Manajemen state papan permainan utama. */
-  board: UseArukoneBoardReturn;
+  board: UseTrailBoardReturn;
   /** Mesin pembuat (generator) teka-teki berdasarkan level/kesulitan. */
   generator: UseGeneratorReturn;
   /** Pelacak durasi waktu permainan berjalan. */
   timer: UseTimerReturn;
   /** Solver Management */
-  solver: UseArukoneSolverReturn;
+  solver: UseTrailSolverReturn;
   /** Status bendera penanda apakah permainan saat ini telah selesai dipecahkan. */
-  validation: ReturnType<typeof validateArukone>;
+  validation: ReturnType<typeof validateTrail>;
   /** Mengembalikan seluruh state permainan, baris pilihan, dan waktu kembali ke awal. */
   resetGame: () => void;
   /** Memicu pembuatan instansiasi struktur teka-teki baru berdasarkan konfigurasi aktif. */
@@ -41,23 +41,23 @@ interface ArukoneContextValue {
   loadNextPuzzle: () => void;
   /** Menghitung solusi instan menggunakan pemecah algoritma pencarian bawaan. */
   autoSolve: () => void;
-  /** Membersihkan tumpukan kartu pilihan serta merearukone papan editor kustom. */
+  /** Membersihkan tumpukan kartu pilihan serta meretrail papan editor kustom. */
   clearBoard: () => void;
 }
 
-const ArukoneContext = createContext<ArukoneContextValue | null>(null);
+const TrailContext = createContext<TrailContextValue | null>(null);
 
 /**
  * Hook kustom untuk mengakses seluruh state dan metode operasional game SETS.
- * Harus digunakan di dalam lingkup komponen yang dibungkus oleh `ArukoneProvider`.
+ * Harus digunakan di dalam lingkup komponen yang dibungkus oleh `TrailProvider`.
  *
- * @throws {Error} Jika hook dipanggil di luar komponen `ArukoneProvider`.
+ * @throws {Error} Jika hook dipanggil di luar komponen `TrailProvider`.
  * @returns Seluruh nilai konteks operasional game SETS.
  */
-export function useArukone() {
-  const context = useContext(ArukoneContext);
+export function useTrail() {
+  const context = useContext(TrailContext);
   if (!context) {
-    throw new Error("useArukone must be used within a ArukoneProvider");
+    throw new Error("useTrail must be used within a TrailProvider");
   }
   return context;
 }
@@ -65,10 +65,10 @@ export function useArukone() {
 /**
  * Membuat instansiasi teka-teki SETS baru berdasarkan urutan indeks level numerik tertentu.
  */
-function levelGenerator(level: number): ArukonePuzzle {
-  const puzzle = arukoneGenerator.byLevel(level);
+function levelGenerator(level: number): TrailPuzzle {
+  const puzzle = trailGenerator.byLevel(level);
   if (!puzzle) {
-    throw new Error(`Failed to generate Arukone puzzle at level ${level}`);
+    throw new Error(`Failed to generate Trail puzzle at level ${level}`);
   }
   return puzzle;
 }
@@ -76,10 +76,10 @@ function levelGenerator(level: number): ArukonePuzzle {
 /**
  * Membuat instansiasi teka-teki SETS baru berdasarkan tier tingkat kesulitan dan nilai seed pengacak.
  */
-function tierGenerator(tierIdx: number, seed: number): ArukonePuzzle {
-  const puzzle = arukoneGenerator.byTier(tierIdx, seed);
+function tierGenerator(tierIdx: number, seed: number): TrailPuzzle {
+  const puzzle = trailGenerator.byTier(tierIdx, seed);
   if (!puzzle) {
-    throw new Error(`Failed to generate Arukone puzzle at tier ${tierIdx}`);
+    throw new Error(`Failed to generate Trail puzzle at tier ${tierIdx}`);
   }
   return puzzle;
 }
@@ -88,11 +88,11 @@ function tierGenerator(tierIdx: number, seed: number): ArukonePuzzle {
  * Komponen Provider utama yang mengisolasi, mengotomatisasi, dan menyebarkan
  * seluruh state manajemen game SETS ke seluruh rantai komponen anak di bawahnya.
  */
-export function ArukoneProvider({ children }: { children: React.ReactNode }) {
+export function TrailProvider({ children }: { children: React.ReactNode }) {
   const timer = useTimer();
   const generator = useGenerator();
-  const board = useArukoneBoard();
-  const solver = useArukoneSolver();
+  const board = useTrailBoard();
+  const solver = useTrailSolver();
 
   const [debouncedPlayState, setDebouncedPlayState] = useState(
     board.playState.value,
@@ -101,7 +101,7 @@ export function ArukoneProvider({ children }: { children: React.ReactNode }) {
   const { stopTimer, resetTimer } = timer;
 
   /**
-   * Evaluasi berkala untuk memastikan apakah jumlah kombinasi arukone yang ditemukan user
+   * Evaluasi berkala untuk memastikan apakah jumlah kombinasi trail yang ditemukan user
    * sudah menyamai target jumlah solusi asli yang disimpan oleh teka-teki aktif.
    */
 
@@ -136,7 +136,7 @@ export function ArukoneProvider({ children }: { children: React.ReactNode }) {
       };
     }
 
-    return validateArukone(
+    return validateTrail(
       debouncedPlayState,
       board.puzzle.value.grid,
       board.puzzle.value.walls,
@@ -156,7 +156,7 @@ export function ArukoneProvider({ children }: { children: React.ReactNode }) {
    * Mengatur pemasangan data teka-teki baru ke dalam papan sekaligus mengosongkan antrean seleksi lama.
    */
   const onPuzzle = useCallback(
-    (newPuzzle: ArukonePuzzle) => {
+    (newPuzzle: TrailPuzzle) => {
       board.puzzle.setValue(newPuzzle);
       board.playState.setValue([]);
     },
@@ -195,7 +195,7 @@ export function ArukoneProvider({ children }: { children: React.ReactNode }) {
     generator.loadNext({
       levelGenerator,
       tierGenerator,
-      diffTiers: ARUKONE_TIERS,
+      diffTiers: TRAIL_TIERS,
       onPuzzle,
       onReset: resetGame,
     });
@@ -250,7 +250,7 @@ export function ArukoneProvider({ children }: { children: React.ReactNode }) {
   /**
    * Memoisasi nilai konteks gabungan untuk menjamin tidak ada re-render komponen anak
    */
-  const contextValue = useMemo<ArukoneContextValue>(
+  const contextValue = useMemo<TrailContextValue>(
     () => ({
       board,
       generator,
@@ -278,8 +278,8 @@ export function ArukoneProvider({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <ArukoneContext.Provider value={contextValue}>
+    <TrailContext.Provider value={contextValue}>
       {children}
-    </ArukoneContext.Provider>
+    </TrailContext.Provider>
   );
 }

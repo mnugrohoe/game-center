@@ -12,6 +12,6 @@ export const meta: GameMetadata = {
   rules: [
     "Place one king in every row, column, and colored region.",
     "Kings never touch, not even at a corner.",
-    "Mark the cells where a king cannot be.",
+    "Only kings count. A cross is your own note.",
   ],
 };

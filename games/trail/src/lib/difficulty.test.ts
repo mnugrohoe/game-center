@@ -1,23 +1,23 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  ARUKONE_TIERS,
-  generateArukoneParams,
-  arukoneParamsGenerator,
+  TRAIL_TIERS,
+  generateTrailParams,
+  trailParamsGenerator,
 } from "./difficulty";
 
-describe("arukoneParamsGenerator", () => {
+describe("trailParamsGenerator", () => {
   it("is deterministic for identical tier and seed", () => {
-    const a = arukoneParamsGenerator.byTier(4, 12345);
-    const b = arukoneParamsGenerator.byTier(4, 12345);
+    const a = trailParamsGenerator.byTier(4, 12345);
+    const b = trailParamsGenerator.byTier(4, 12345);
 
     expect(a).toEqual(b);
   });
 
   it("always respects board size bounds defined by tier", () => {
-    ARUKONE_TIERS.forEach((tier, idx) => {
+    TRAIL_TIERS.forEach((tier, idx) => {
       [1, 10, 99, 999, 12345].forEach((seed) => {
-        const params = arukoneParamsGenerator.byTier(idx, seed);
+        const params = trailParamsGenerator.byTier(idx, seed);
 
         expect(params.rows).toBeGreaterThanOrEqual(tier.minSize);
         expect(params.rows).toBeLessThanOrEqual(tier.maxSize);
@@ -29,9 +29,9 @@ describe("arukoneParamsGenerator", () => {
   });
 
   it("always respects wall count bounds defined by tier", () => {
-    ARUKONE_TIERS.forEach((tier, idx) => {
+    TRAIL_TIERS.forEach((tier, idx) => {
       [1, 10, 99, 999, 12345].forEach((seed) => {
-        const params = arukoneParamsGenerator.byTier(idx, seed);
+        const params = trailParamsGenerator.byTier(idx, seed);
 
         expect(params.wallCount).toBeGreaterThanOrEqual(tier.minWalls);
         expect(params.wallCount).toBeLessThanOrEqual(tier.maxWalls);
@@ -45,7 +45,7 @@ describe("arukoneParamsGenerator", () => {
 
     for (let score = 1; score <= 9; score++) {
       for (let seed = 0; seed < 50; seed++) {
-        const params = generateArukoneParams(score, seed);
+        const params = generateTrailParams(score, seed);
 
         const area = params.rows * params.cols;
 
@@ -64,7 +64,7 @@ describe("arukoneParamsGenerator", () => {
   it("always keeps clue count below board area", () => {
     for (let score = 1; score <= 9; score++) {
       for (let seed = 0; seed < 50; seed++) {
-        const params = generateArukoneParams(score, seed);
+        const params = generateTrailParams(score, seed);
 
         const area = params.rows * params.cols;
 
@@ -75,34 +75,34 @@ describe("arukoneParamsGenerator", () => {
   });
 
   it("uses correct clue distribution by difficulty range", () => {
-    expect(generateArukoneParams(1, 1).clueDistribution).toBe("uniform");
+    expect(generateTrailParams(1, 1).clueDistribution).toBe("uniform");
 
-    expect(generateArukoneParams(2, 1).clueDistribution).toBe("uniform");
+    expect(generateTrailParams(2, 1).clueDistribution).toBe("uniform");
 
-    expect(generateArukoneParams(3, 1).clueDistribution).toBe("uniform");
+    expect(generateTrailParams(3, 1).clueDistribution).toBe("uniform");
 
-    expect(generateArukoneParams(4, 1).clueDistribution).toBe("balanced");
+    expect(generateTrailParams(4, 1).clueDistribution).toBe("balanced");
 
-    expect(generateArukoneParams(5, 1).clueDistribution).toBe("balanced");
+    expect(generateTrailParams(5, 1).clueDistribution).toBe("balanced");
 
-    expect(generateArukoneParams(6, 1).clueDistribution).toBe("balanced");
+    expect(generateTrailParams(6, 1).clueDistribution).toBe("balanced");
 
-    expect(generateArukoneParams(7, 1).clueDistribution).toBe("random");
+    expect(generateTrailParams(7, 1).clueDistribution).toBe("random");
 
-    expect(generateArukoneParams(8, 1).clueDistribution).toBe("random");
+    expect(generateTrailParams(8, 1).clueDistribution).toBe("random");
 
-    expect(generateArukoneParams(9, 1).clueDistribution).toBe("random");
+    expect(generateTrailParams(9, 1).clueDistribution).toBe("random");
   });
 
   it("enables timer only for Expert tier and above", () => {
     for (let score = 1; score <= 4; score++) {
-      const params = generateArukoneParams(score, 123);
+      const params = generateTrailParams(score, 123);
 
       expect(params.timer).toBeUndefined();
     }
 
     for (let score = 5; score <= 9; score++) {
-      const params = generateArukoneParams(score, 123);
+      const params = generateTrailParams(score, 123);
 
       expect(params.timer).toBeDefined();
       expect(params.timer).toBeGreaterThanOrEqual(90);
@@ -117,8 +117,8 @@ describe("arukoneParamsGenerator", () => {
     let nightmareWalls = 0;
 
     seeds.forEach((seed) => {
-      beginnerWalls += generateArukoneParams(1, seed).wallCount;
-      nightmareWalls += generateArukoneParams(9, seed).wallCount;
+      beginnerWalls += generateTrailParams(1, seed).wallCount;
+      nightmareWalls += generateTrailParams(9, seed).wallCount;
     });
 
     expect(nightmareWalls).toBeGreaterThan(beginnerWalls);
@@ -131,8 +131,8 @@ describe("arukoneParamsGenerator", () => {
     let nightmareArea = 0;
 
     seeds.forEach((seed) => {
-      const easy = generateArukoneParams(1, seed);
-      const hard = generateArukoneParams(9, seed);
+      const easy = generateTrailParams(1, seed);
+      const hard = generateTrailParams(9, seed);
 
       beginnerArea += easy.rows * easy.cols;
       nightmareArea += hard.rows * hard.cols;
@@ -148,8 +148,8 @@ describe("arukoneParamsGenerator", () => {
     let nightmarePenalty = 0;
 
     seeds.forEach((seed) => {
-      beginnerPenalty += generateArukoneParams(1, seed).hintPenalty;
-      nightmarePenalty += generateArukoneParams(9, seed).hintPenalty;
+      beginnerPenalty += generateTrailParams(1, seed).hintPenalty;
+      nightmarePenalty += generateTrailParams(9, seed).hintPenalty;
     });
 
     expect(nightmarePenalty).toBeGreaterThan(beginnerPenalty);

@@ -1,20 +1,20 @@
 import { mkRng, shuffle } from "@game-center/puzzle-core";
 import { createPuzzleGenerator } from "@game-center/puzzle-core/generator";
-import { arukoneParamsGenerator, type ArukoneParams } from "./difficulty";
+import { trailParamsGenerator, type TrailParams } from "./difficulty";
 import { CellKey } from "@game-center/puzzle-core/cell";
 import { Wall } from "@game-center/puzzle-core/cell";
 
-export interface ArukonePuzzle {
+export interface TrailPuzzle {
   rows: number;
   cols: number;
   grid: Record<CellKey, string>;
   walls: Wall[];
   solutionPath: CellKey[];
-  params: ArukoneParams;
+  params: TrailParams;
 }
 
 /**
- * Generates an Arukone puzzle whose solution path is a simple path that
+ * Generates an Trail puzzle whose solution path is a simple path that
  * covers every non-obstacle cell exactly once, with a well-defined start
  * and end.
  *
@@ -29,7 +29,7 @@ export interface ArukonePuzzle {
  *  3. Trim `obstacleCount` cells off the two ends to reach the target
  *     length. Trimming a path's ends always yields another valid path.
  */
-export function generateArukone(params: ArukoneParams): ArukonePuzzle {
+export function generateTrail(params: TrailParams): TrailPuzzle {
   const rng = mkRng(params.seed);
 
   // Path
@@ -79,7 +79,7 @@ export function generateArukone(params: ArukoneParams): ArukonePuzzle {
 function generateWalls(
   path: string[],
   posOf: Map<string, number>,
-  params: ArukoneParams,
+  params: TrailParams,
   rng: () => number,
 ): Wall[] {
   const candidates: Wall[] = [];
@@ -123,7 +123,7 @@ function generateWalls(
 function generateClueIndices(
   pathLength: number,
   clueCount: number,
-  distribution: ArukoneParams["clueDistribution"],
+  distribution: TrailParams["clueDistribution"],
   rng: () => number,
 ): number[] {
   if (clueCount <= 2) {
@@ -267,7 +267,7 @@ function getNeighbors(x: number, y: number, rows: number, cols: number) {
   return n;
 }
 
-export const arukoneGenerator = createPuzzleGenerator(
-  generateArukone,
-  arukoneParamsGenerator,
+export const trailGenerator = createPuzzleGenerator(
+  generateTrail,
+  trailParamsGenerator,
 );

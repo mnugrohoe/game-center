@@ -11,7 +11,8 @@ export const meta: GameMetadata = {
   icon: SetsLogo,
   rules: [
     "Pick three cards.",
-    "Compare number, shape, colour, and filling.",
+    "Compare number, shape, color, and filling.",
     "In each of the four, the cards must be all the same or all different.",
+    "Find as many Sets as the level asks.",
   ],
 };

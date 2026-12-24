@@ -11,8 +11,8 @@ export const meta: GameMetadata = {
   icon: TowerLogo,
   rules: [
     "Guess the order of the colors.",
-    "Valid Position: how many colors are in the right place.",
-    "Valid Color: how many colors are right but in the wrong place.",
+    "A full dot: one color is in the right place.",
+    "A ring: one color is right, but in the wrong place.",
     "Find the order before your guesses run out.",
   ],
 };

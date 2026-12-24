@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { meta } from "@game-center/arukone/meta";
+import { meta } from "@game-center/trail/meta";
 
 export const metadata: Metadata = {
   title: meta.name + " Puzzle",

@@ -1,7 +1,7 @@
 "use client";
 
 import { ChangeEvent, useCallback, useMemo } from "react";
-import { useArukone } from "../hooks/ArukoneContext";
+import { useTrail } from "../hooks/TrailContext";
 import {
   EmptyGrid,
   GridWrapper,
@@ -19,8 +19,8 @@ import { cellKey, coordToKey } from "@game-center/ui/hooks/useGrid";
 import { colorId } from "@game-center/ui/tokens";
 import { cn } from "@game-center/ui/cn";
 
-export default function ArukonesBoard() {
-  const { board, timer, solver, generator } = useArukone();
+export default function TrailsBoard() {
+  const { board, timer, solver, generator } = useTrail();
 
   const activePuzzle = generator.isSolver
     ? board.customPuzzle?.value

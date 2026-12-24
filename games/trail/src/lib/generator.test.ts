@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { generateArukone, arukoneGenerator } from "./generator";
+import { generateTrail, trailGenerator } from "./generator";
 
-import { ARUKONE_TIERS, type ArukoneParams } from "./difficulty";
+import { TRAIL_TIERS, type TrailParams } from "./difficulty";
 
 // ─────────────────────────────────────────────
 // Helpers
 // ─────────────────────────────────────────────
 
-function makeParams(partial: Partial<ArukoneParams> = {}): ArukoneParams {
+function makeParams(partial: Partial<TrailParams> = {}): TrailParams {
   return {
     rows: 5,
     cols: 5,
@@ -21,7 +21,7 @@ function makeParams(partial: Partial<ArukoneParams> = {}): ArukoneParams {
     timer: undefined,
     hintPenalty: 10,
 
-    tier: ARUKONE_TIERS[0],
+    tier: TRAIL_TIERS[0],
     seed: 123,
 
     ...partial,
@@ -32,9 +32,9 @@ function makeParams(partial: Partial<ArukoneParams> = {}): ArukoneParams {
 // Generator
 // ─────────────────────────────────────────────
 
-describe("generateArukone()", () => {
+describe("generateTrail()", () => {
   it("creates puzzle with correct dimensions", () => {
-    const puzzle = generateArukone(
+    const puzzle = generateTrail(
       makeParams({
         rows: 6,
         cols: 8,
@@ -48,13 +48,13 @@ describe("generateArukone()", () => {
   });
 
   it("is deterministic for identical seed", () => {
-    const a = generateArukone(
+    const a = generateTrail(
       makeParams({
         seed: 999,
       }),
     );
 
-    const b = generateArukone(
+    const b = generateTrail(
       makeParams({
         seed: 999,
       }),
@@ -69,7 +69,7 @@ describe("generateArukone()", () => {
       cols: 6,
     });
 
-    const puzzle = generateArukone(params);
+    const puzzle = generateTrail(params);
 
     expect(puzzle.solutionPath.length).toBe(params.rows * params.cols);
 
@@ -79,7 +79,7 @@ describe("generateArukone()", () => {
   });
 
   it("all path steps are orthogonally adjacent", () => {
-    const puzzle = generateArukone(
+    const puzzle = generateTrail(
       makeParams({
         rows: 8,
         cols: 8,
@@ -100,7 +100,7 @@ describe("generateArukone()", () => {
   it("places clue #1 and clue #N", () => {
     const clueCount = 10;
 
-    const puzzle = generateArukone(
+    const puzzle = generateTrail(
       makeParams({
         clueCount,
       }),
@@ -115,7 +115,7 @@ describe("generateArukone()", () => {
   it("places exactly clueCount numbered clues", () => {
     const clueCount = 12;
 
-    const puzzle = generateArukone(
+    const puzzle = generateTrail(
       makeParams({
         clueCount,
       }),
@@ -129,7 +129,7 @@ describe("generateArukone()", () => {
   it("numbers are sequential with no gaps", () => {
     const clueCount = 15;
 
-    const puzzle = generateArukone(
+    const puzzle = generateTrail(
       makeParams({
         clueCount,
       }),
@@ -145,7 +145,7 @@ describe("generateArukone()", () => {
   });
 
   it("never generates more walls than requested", () => {
-    const puzzle = generateArukone(
+    const puzzle = generateTrail(
       makeParams({
         wallCount: 20,
       }),
@@ -155,7 +155,7 @@ describe("generateArukone()", () => {
   });
 
   it("all walls connect adjacent cells", () => {
-    const puzzle = generateArukone(
+    const puzzle = generateTrail(
       makeParams({
         wallCount: 30,
       }),
@@ -173,10 +173,10 @@ describe("generateArukone()", () => {
 // Tier Profiles
 // ─────────────────────────────────────────────
 
-describe("arukoneGenerator.byTier()", () => {
+describe("trailGenerator.byTier()", () => {
   it("generates valid puzzle for every tier", () => {
-    ARUKONE_TIERS.forEach((tier, idx) => {
-      const puzzle = arukoneGenerator.byTier(idx, 42);
+    TRAIL_TIERS.forEach((tier, idx) => {
+      const puzzle = trailGenerator.byTier(idx, 42);
 
       expect(puzzle.rows).toBeGreaterThanOrEqual(tier.minSize);
 
@@ -189,17 +189,17 @@ describe("arukoneGenerator.byTier()", () => {
   });
 
   it("wall count increases with difficulty", () => {
-    const easy = arukoneGenerator.byTier(0, 777);
+    const easy = trailGenerator.byTier(0, 777);
 
-    const hard = arukoneGenerator.byTier(ARUKONE_TIERS.length - 1, 777);
+    const hard = trailGenerator.byTier(TRAIL_TIERS.length - 1, 777);
 
     expect(hard.params.wallCount).toBeGreaterThanOrEqual(easy.params.wallCount);
   });
 
   it("board area increases with difficulty", () => {
-    const easy = arukoneGenerator.byTier(0, 777);
+    const easy = trailGenerator.byTier(0, 777);
 
-    const hard = arukoneGenerator.byTier(ARUKONE_TIERS.length - 1, 777);
+    const hard = trailGenerator.byTier(TRAIL_TIERS.length - 1, 777);
 
     const easyArea = easy.rows * easy.cols;
 
@@ -215,10 +215,10 @@ describe("arukoneGenerator.byTier()", () => {
 
 describe("visual debug", () => {
   it("prints puzzle", () => {
-    const puzzle = generateArukone(makeParams());
+    const puzzle = generateTrail(makeParams());
 
     // console.log(JSON.stringify(puzzle, null, 2));
-    console.log("\n🧩 Arukone Grid");
+    console.log("\n🧩 Trail Grid");
 
     for (let r = 0; r < puzzle.rows; r++) {
       let row = "";

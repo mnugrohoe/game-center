@@ -27,7 +27,7 @@ const swapSegments: PathSegment[] = [
   },
 ];
 
-export default function ArukoneLogo({ size = "md" }: { size?: SizeType }) {
+export default function TrailLogo({ size = "md" }: { size?: SizeType }) {
   const CELL_SIZE = logoSize[size].baseSize * (4 / 7);
 
   return (

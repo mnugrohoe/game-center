@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useMemo, useState } from "react";
-import { arukoneGenerator } from "../lib/generator";
-import { ARUKONE_TIERS } from "../lib/difficulty";
+import { trailGenerator } from "../lib/generator";
+import { TRAIL_TIERS } from "../lib/difficulty";
 import { getRandomSeed } from "@game-center/puzzle-core";
 import {
   CellKey,
@@ -19,7 +19,7 @@ export default function GeneratorDebug() {
   const [seed, setSeed] = useState(99);
 
   const result = useMemo(
-    () => arukoneGenerator.byTier(tier, seed),
+    () => trailGenerator.byTier(tier, seed),
     [tier, seed],
   );
 
@@ -142,7 +142,7 @@ export default function GeneratorDebug() {
   return (
     <div className="p-8 bg-gray-950 min-h-screen text-gray-100">
       <h1 className="text-xl font-bold mb-6 text-blue-400">
-        Arukone Generator Debugger
+        Trail Generator Debugger
       </h1>
 
       {/* Kontrol UI */}
@@ -159,14 +159,14 @@ export default function GeneratorDebug() {
             </button>
 
             <div className="w-40 text-center">
-              <div className="font-bold">{ARUKONE_TIERS[tier].name}</div>
+              <div className="font-bold">{TRAIL_TIERS[tier].name}</div>
 
               <div className="text-xs text-gray-500">Tier {tier + 1}</div>
             </div>
 
             <button
               onClick={() =>
-                setTier((t) => Math.min(ARUKONE_TIERS.length - 1, t + 1))
+                setTier((t) => Math.min(TRAIL_TIERS.length - 1, t + 1))
               }
               className="px-3 py-2 bg-gray-800 rounded"
             >

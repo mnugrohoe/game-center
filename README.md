@@ -8,7 +8,7 @@ Logic puzzle games for the browser. A pnpm workspace: one Next.js app and one pa
 | Kings | Place one king in every row, column, and region | level map |
 | Shikaku | Divide the grid into rectangles that match their number | free play |
 | Sets | Find three cards that are all the same or all different in every feature | level map |
-| Arukone | Draw one line through every cell, passing the numbers in order | free play |
+| [Trail](games/trail/README.md) | Draw one line through every cell, passing the numbers in order | free play |
 | Tower | Find the hidden colors from the clues | level map |
 
 "Level map" games run on the shared engine; the others join one by one

@@ -291,7 +291,7 @@ function SetsGame() {
       tierLabel={
         isSolver ? "SOLVER MODE" : ctx.board.puzzle.value?.params.tier.name
       }
-      tierIcon={isSolver ? "⚙️" : ctx.board.puzzle.value?.params.tier.icon}
+      tierIcon={isSolver ? "Settings" : ctx.board.puzzle.value?.params.tier.icon}
       seed={isSolver ? 0 : ctx.board.puzzle.value?.params.seed}
       elapsed={isSolver ? 0 : ctx.timer.elapsedTime}
       placedCount={setCell || 0}

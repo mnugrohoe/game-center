@@ -101,3 +101,12 @@ export function sampleWave(
   }
   return result;
 }
+
+/** A game's tiers share its card color; name and icon tell them apart. Hex, so that screens can add an alpha. */
+export function tierShades(color: `#${string}`): { color: `#${string}`; dim: `#${string}`; bright: `#${string}` } {
+  const mix = (to: number, share: number): `#${string}` =>
+    `#${[1, 3, 5]
+      .map((at) => Math.round(parseInt(color.slice(at, at + 2), 16) * (1 - share) + to * share).toString(16).padStart(2, "0"))
+      .join("")}`;
+  return { color, dim: mix(0, 0.4), bright: mix(255, 0.5) };
+}

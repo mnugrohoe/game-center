@@ -19,15 +19,15 @@ import ParamsPanel from "@game-center/ui/components/ui/ParamsPanel";
 import { ColorType, GeneratorMode } from "@game-center/ui/types";
 import { Plus, RotateCcw, Settings } from "lucide-react";
 import {
-  ARUKONE_TIERS,
-  type ArukoneParams,
-  arukoneParamsGenerator,
-  useArukone,
-  ArukoneProvider,
+  TRAIL_TIERS,
+  type TrailParams,
+  trailParamsGenerator,
+  useTrail,
+  TrailProvider,
   meta,
-  ArukonePuzzle,
+  TrailPuzzle,
 } from "./index";
-import ArukonesBoard from "./components/ArukoneBoard";
+import TrailsBoard from "./components/TrailBoard";
 import { SolverStatusBar } from "@game-center/ui/components/ui/primitive";
 import ToolSelectionPanel from "@game-center/ui/components/ui/ToolSelectionPanel";
 import { CellKey } from "@game-center/ui/components/ui/Grid";
@@ -35,20 +35,20 @@ import { CellKey } from "@game-center/ui/components/ui/Grid";
 // ---------------------------------------------------------------------------
 // Main Component
 // ---------------------------------------------------------------------------
-function ArukoneGame() {
-  const ctx = useArukone();
+function TrailGame() {
+  const ctx = useTrail();
 
   // Pure deterministic game parameter values
-  const params: ArukoneParams | null = useMemo(() => {
+  const params: TrailParams | null = useMemo(() => {
     if (ctx.generator.mode.value === ("Difficulty" as GeneratorMode)) {
-      return arukoneParamsGenerator.byTier(
+      return trailParamsGenerator.byTier(
         ctx.generator.tierIdx.value,
         ctx.generator.seed.value,
       );
     }
 
     if (ctx.generator.mode.value === "Level") {
-      return arukoneParamsGenerator.byLevel(ctx.generator.level.value);
+      return trailParamsGenerator.byLevel(ctx.generator.level.value);
     }
 
     return null;
@@ -203,7 +203,7 @@ function ArukoneGame() {
     const rows = params.rows as number;
     const cols = params.cols as number;
 
-    const blankBoard: Partial<ArukonePuzzle> = {
+    const blankBoard: Partial<TrailPuzzle> = {
       rows,
       cols,
       grid: Array.from({ length: rows * cols }).reduce<Record<CellKey, string>>(
@@ -222,7 +222,7 @@ function ArukoneGame() {
     ctx.resetGame();
   };
 
-  const targetTotalArukone = ctx.board.puzzle.value?.solutionPath.length || 0;
+  const targetTotalTrail = ctx.board.puzzle.value?.solutionPath.length || 0;
   const themeAccentColor =
     ctx.board.puzzle.value?.params.tier.color || T.accent;
 
@@ -236,7 +236,7 @@ function ArukoneGame() {
       seed={ctx.board.puzzle.value?.params.seed}
       elapsed={ctx.timer.elapsedTime}
       placedCount={placedCell || 0}
-      totalCount={targetTotalArukone}
+      totalCount={targetTotalTrail}
       isSolved={ctx.validation.isComplete}
       onNext={ctx.loadNextPuzzle}
       inforPanel={
@@ -248,7 +248,7 @@ function ArukoneGame() {
       leftPanel={
         <ToolSelectionPanel
           generator={{
-            tiers: ARUKONE_TIERS,
+            tiers: TRAIL_TIERS,
             tier: ctx.generator.tierIdx,
             seed: ctx.generator.seed,
             onGenerate: handleGenerateBoard,
@@ -262,12 +262,12 @@ function ArukoneGame() {
           mode={ctx.generator.puzzleMode}
         />
       }
-      centerPanel={<ArukonesBoard />}
+      centerPanel={<TrailsBoard />}
       rightPanel={
         <SolverPanel
           panelLabel="Params & Stats"
           placedCount={placedCell}
-          totalCount={targetTotalArukone}
+          totalCount={targetTotalTrail}
           stats={stats}
           actions={gameplayActions}
         >
@@ -281,10 +281,10 @@ function ArukoneGame() {
 // ---------------------------------------------------------------------------
 // Page Wrapper Export
 // ---------------------------------------------------------------------------
-export default function ArukoneGamePage() {
+export default function TrailGamePage() {
   return (
-    <ArukoneProvider>
-      <ArukoneGame />
-    </ArukoneProvider>
+    <TrailProvider>
+      <TrailGame />
+    </TrailProvider>
   );
 }

@@ -1,5 +1,5 @@
 {
-  "name": "@game-center/arukone",
+  "name": "@game-center/trail",
   "version": "1.0.1",
   "private": true,
   "type": "module",
@@ -10,7 +10,7 @@
     "./components/*": "./src/components/*.tsx"
   },
   "scripts": {
-    "test": "vitest run --root ../.. games/arukone/"
+    "test": "vitest run --root ../.. games/trail/"
   },
   "dependencies": {
     "@game-center/puzzle-core": "workspace:*",

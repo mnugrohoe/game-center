@@ -1,20 +1,20 @@
 import { CellKey } from "@game-center/puzzle-core/cell";
 import { Wall } from "@game-center/puzzle-core/cell";
-import { ArukonePuzzle } from "./generator";
+import { TrailPuzzle } from "./generator";
 
-export interface SolveArukoneProps {
-  rows: ArukonePuzzle["rows"];
-  cols: ArukonePuzzle["cols"];
-  grid: ArukonePuzzle["grid"];
-  walls: ArukonePuzzle["walls"];
+export interface SolveTrailProps {
+  rows: TrailPuzzle["rows"];
+  cols: TrailPuzzle["cols"];
+  grid: TrailPuzzle["grid"];
+  walls: TrailPuzzle["walls"];
 }
 
-export function solveArukone({
+export function solveTrail({
   rows,
   cols,
   grid,
   walls,
-}: SolveArukoneProps): CellKey[] | null {
+}: SolveTrailProps): CellKey[] | null {
   const totalCells = rows * cols;
 
   const clues = Object.entries(grid)

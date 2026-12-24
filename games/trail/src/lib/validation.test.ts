@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { validateArukone } from "./validation";
-import type { ArukonePuzzle } from "./generator";
+import { validateTrail } from "./validation";
+import type { TrailPuzzle } from "./generator";
 
-describe("validateArukone()", () => {
+describe("validateTrail()", () => {
   it("returns empty state when path is empty", () => {
-    const result = validateArukone(
+    const result = validateTrail(
       [],
       {
         "0-0": "1",
@@ -20,7 +20,7 @@ describe("validateArukone()", () => {
   });
 
   it("accepts a valid completed puzzle", () => {
-    const result = validateArukone(
+    const result = validateTrail(
       ["0-0", "1-0", "2-0"],
       {
         "0-0": "1",
@@ -37,7 +37,7 @@ describe("validateArukone()", () => {
   });
 
   it("detects skipped clue numbers", () => {
-    const result = validateArukone(
+    const result = validateTrail(
       ["0-0", "1-0"],
       {
         "0-0": "1",
@@ -56,7 +56,7 @@ describe("validateArukone()", () => {
   });
 
   it("allows moving through empty cells between clues", () => {
-    const result = validateArukone(
+    const result = validateTrail(
       ["0-0", "1-0", "2-0"],
       {
         "0-0": "1",
@@ -71,7 +71,7 @@ describe("validateArukone()", () => {
   });
 
   it("detects non-adjacent moves", () => {
-    const result = validateArukone(
+    const result = validateTrail(
       ["0-0", "2-0"],
       {
         "0-0": "1",
@@ -85,7 +85,7 @@ describe("validateArukone()", () => {
   });
 
   it("detects revisiting a cell", () => {
-    const result = validateArukone(
+    const result = validateTrail(
       ["0-0", "1-0", "0-0"],
       {
         "0-0": "1",
@@ -99,7 +99,7 @@ describe("validateArukone()", () => {
   });
 
   it("detects crossing a wall", () => {
-    const walls: ArukonePuzzle["walls"] = [
+    const walls: TrailPuzzle["walls"] = [
       {
         r1: 0,
         c1: 0,
@@ -108,7 +108,7 @@ describe("validateArukone()", () => {
       },
     ];
 
-    const result = validateArukone(
+    const result = validateTrail(
       ["0-0", "1-0"],
       {
         "0-0": "1",
@@ -122,7 +122,7 @@ describe("validateArukone()", () => {
   });
 
   it("is not complete when board is not fully filled", () => {
-    const result = validateArukone(
+    const result = validateTrail(
       ["0-0", "1-0"],
       {
         "0-0": "1",
@@ -139,7 +139,7 @@ describe("validateArukone()", () => {
   });
 
   it("tracks progress correctly", () => {
-    const result = validateArukone(
+    const result = validateTrail(
       ["0-0", "1-0", "2-0"],
       {
         "0-0": "1",
@@ -167,14 +167,14 @@ describe("validateArukone()", () => {
       grid[key] = String(i);
     }
 
-    const result = validateArukone(path, grid, []);
+    const result = validateTrail(path, grid, []);
 
     expect(result.isComplete).toBe(true);
     expect(result.reachedClue).toBe(12);
   });
 
   it("ignores non-number cells", () => {
-    const result = validateArukone(
+    const result = validateTrail(
       ["0-0", "1-0", "2-0"],
       {
         "0-0": "1",

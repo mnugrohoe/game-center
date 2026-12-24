@@ -1,15 +1,15 @@
 "use client";
 
 import useSolver, { UseSolverReturn } from "@game-center/ui/hooks/useSolver";
-import { solveArukone, SolveArukoneProps } from "../lib/solver";
+import { solveTrail, SolveTrailProps } from "../lib/solver";
 import { CellKey, PathSegment } from "@game-center/ui/components/ui/Grid";
 import { useMemo } from "react";
 
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
-export type UseArukoneSolverReturn = UseSolverReturn<
-  SolveArukoneProps,
+export type UseTrailSolverReturn = UseSolverReturn<
+  SolveTrailProps,
   CellKey[]
 > & {
   swapSegments: PathSegment[];
@@ -26,11 +26,11 @@ export type UseArukoneSolverReturn = UseSolverReturn<
  *
  * @returns A typed game board controller for specific puzzles.
  */
-export default function useArukoneSolver(): UseArukoneSolverReturn {
-  const ArukoneSolver = ({ rows, cols, grid, walls }: SolveArukoneProps) =>
-    solveArukone({ rows, cols, grid, walls });
+export default function useTrailSolver(): UseTrailSolverReturn {
+  const TrailSolver = ({ rows, cols, grid, walls }: SolveTrailProps) =>
+    solveTrail({ rows, cols, grid, walls });
 
-  const base = useSolver(ArukoneSolver);
+  const base = useSolver(TrailSolver);
 
   const swapSegments: PathSegment[] = useMemo(() => {
     const solution = base.solution.value;

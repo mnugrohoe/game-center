@@ -14,6 +14,10 @@
 - A page per game with screenshots, rules, every level, the board, and the tools: `games/<id>/README.md`.
 
 ### Changed
+- Difficulty tiers in the sandbox and the old screens: names that fit each game, lucide icons, and the card color of
+  the game. The puzzles are the same.
+- Arukone is now called Trail, its original name belonging to a puzzle that connects pairs. The old address forwards.
+- The rules shown for Sets, Tower, Kings, and Trail match what the games do.
 - The card colors of Sets are a triad of orange, green, and purple, so that color-blind players can tell them apart.
 - Entries marked by Check stay marked until they are put right.
 - A rule broken by a final move counts as a mistake at once.

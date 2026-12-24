@@ -1,6 +1,6 @@
-import { ArukonePuzzle } from "./generator";
+import { TrailPuzzle } from "./generator";
 
-export interface ArukoneValidationResult {
+export interface TrailValidationResult {
   isComplete: boolean;
   isSequenceError: boolean;
   reachedClue: number;
@@ -14,8 +14,8 @@ export interface ArukoneValidationResult {
  * Helper untuk menstandarisasi output agar selalu konsisten
  */
 const createResult = (
-  overrides: Partial<ArukoneValidationResult> & { requiredCellCount: number },
-): ArukoneValidationResult => ({
+  overrides: Partial<TrailValidationResult> & { requiredCellCount: number },
+): TrailValidationResult => ({
   isComplete: false,
   isSequenceError: false,
   reachedClue: 0,
@@ -34,11 +34,11 @@ function parseCoord(key: string) {
   return { x, y };
 }
 
-export function validateArukone(
-  userPath: ArukonePuzzle["solutionPath"],
-  grid: ArukonePuzzle["grid"],
-  walls: ArukonePuzzle["walls"],
-): ArukoneValidationResult {
+export function validateTrail(
+  userPath: TrailPuzzle["solutionPath"],
+  grid: TrailPuzzle["grid"],
+  walls: TrailPuzzle["walls"],
+): TrailValidationResult {
   const requiredCellCount = Object.keys(grid).length;
   const filledCellCount = userPath.length;
 

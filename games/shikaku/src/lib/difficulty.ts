@@ -1,3 +1,4 @@
+import { tierShades } from "@game-center/puzzle-core/difficulty";
 /**
  * games/shikaku/src/lib/difficulty.ts
  *
@@ -47,102 +48,84 @@ interface ShikakuDiffTier extends DiffTier {
 
 export const SHIKAKU_TIERS: ShikakuDiffTier[] = [
   {
-    name: "Beginner",
-    icon: "□",
+    name: "Tile",
+    ...tierShades("#8fe0c2"),
+    icon: "Square",
     diffScore: 1,
     minBoard: 5,
     maxBoard: 6,
-    color: "#4FC3F7", // Sky Blue
-    dim: "#29B6F6",
-    bright: "#B3E5FC",
   },
 
   {
-    name: "Easy",
-    icon: "▣",
+    name: "Plot",
+    ...tierShades("#8fe0c2"),
+    icon: "SquareDashed",
     diffScore: 2,
     minBoard: 7,
     maxBoard: 10,
-    color: "#66BB6A", // Green
-    dim: "#4CAF50",
-    bright: "#C8E6C9",
   },
 
   {
-    name: "Skilled",
-    icon: "▤",
+    name: "Yard",
+    ...tierShades("#8fe0c2"),
+    icon: "Fence",
     diffScore: 3,
     minBoard: 8,
     maxBoard: 12,
-    color: "#26C6DA", // Cyan
-    dim: "#00BCD4",
-    bright: "#B2EBF2",
   },
 
   {
-    name: "Advanced",
-    icon: "▥",
+    name: "Garden",
+    ...tierShades("#8fe0c2"),
+    icon: "Flower2",
     diffScore: 4,
     minBoard: 9,
     maxBoard: 14,
-    color: "#D4E157", // Lime
-    dim: "#C0CA33",
-    bright: "#F0F4C3",
   },
 
   {
-    name: "Expert",
-    icon: "▦",
+    name: "Field",
+    ...tierShades("#8fe0c2"),
+    icon: "Wheat",
     diffScore: 5,
     minBoard: 10,
     maxBoard: 16,
-    color: "#FFCA28", // Amber
-    dim: "#FFB300",
-    bright: "#FFECB3",
   },
 
   {
-    name: "Master",
-    icon: "▧",
+    name: "Block",
+    ...tierShades("#8fe0c2"),
+    icon: "LayoutGrid",
     diffScore: 6,
     minBoard: 12,
     maxBoard: 18,
-    color: "#BA68C8", // Purple
-    dim: "#AB47BC",
-    bright: "#E1BEE7",
   },
 
   {
-    name: "Grandmaster",
-    icon: "▨",
+    name: "District",
+    ...tierShades("#8fe0c2"),
+    icon: "Map",
     diffScore: 7,
     minBoard: 14,
     maxBoard: 20,
-    color: "#FF8A65", // Orange
-    dim: "#FF7043",
-    bright: "#FFCCBC",
   },
 
   {
-    name: "Legend",
-    icon: "◈",
+    name: "City",
+    ...tierShades("#8fe0c2"),
+    icon: "Building2",
     diffScore: 8,
     minBoard: 16,
     maxBoard: 22,
-    color: "#EF5350", // Red
-    dim: "#E53935",
-    bright: "#FFCDD2",
   },
 
   {
-    name: "Nightmare",
-    icon: "⬢",
+    name: "Country",
+    ...tierShades("#8fe0c2"),
+    icon: "Globe",
     diffScore: 9,
     minBoard: 18,
     maxBoard: 23,
-    color: "#EC407A", // Magenta
-    dim: "#D81B60",
-    bright: "#F8BBD0",
   },
 ];
 
