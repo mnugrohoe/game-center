@@ -19,7 +19,7 @@ const vmin = (n: number): string => `${n.toFixed(1)}vmin`;
 /** How one piece of a game gets to its place. Each game moves in its own way. */
 export function flightOf(flight: Flight, i: number, count: number): Path {
   const { x, y, turn } = restOf(i, count);
-  const delay = 0.7 + (i % 6) * 0.04;
+  const delay = 0.5 + (i % 6) * 0.04;
   const end = { x: vmin(x), y: vmin(y), rotate: turn, rotateY: 0, scale: 1, opacity: 0.9 };
   const start = { x: vmin(0), y: vmin(0), rotate: 0, rotateY: 0, scale: 0.3, opacity: 0 };
   const spring: Transition = { type: "spring", stiffness: 90, damping: 14, delay };
@@ -46,7 +46,7 @@ export function flightOf(flight: Flight, i: number, count: number): Path {
       return { initial: { ...start, rotateY: 540, transformPerspective: 400 }, animate: { ...end, transformPerspective: 400 }, transition: { duration: 1.2, ease: "easeOut", delay } };
     // Pegs rise from below, one after another.
     case "rise":
-      return { initial: { ...start, x: end.x, y: vmin(90), scale: 1 }, animate: end, transition: { ...spring, delay: 0.7 + i * 0.03 } };
+      return { initial: { ...start, x: end.x, y: vmin(90), scale: 1 }, animate: end, transition: { ...spring, delay: 0.5 + i * 0.02 } };
     default:
       return { initial: start, animate: end, transition: spring };
   }

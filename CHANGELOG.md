@@ -17,6 +17,8 @@
 - The old screens of Orbit, Kings, Shikaku, Trio, and Tower, and the shared parts only they used.
 
 ### Changed
+- A new level slides in, the win screen follows the board without an empty screen, and the device's back button leaves
+  a level for its map.
 - Animations use Motion: every game's pieces move their own way on a win, Shikaku blocks spring in and shrink away,
   and the cards on home are dealt in.
 - Home shows cover cards with the 3D art, progress, and stars. Trail says "Coming soon" there.
@@ -52,6 +54,8 @@
 - antislop skills in `.agents/skills` and the first audit in `anti-slop/`.
 
 ### Changed
+- A new level slides in, the win screen follows the board without an empty screen, and the device's back button leaves
+  a level for its map.
 - Animations use Motion: every game's pieces move their own way on a win, Shikaku blocks spring in and shrink away,
   and the cards on home are dealt in.
 - `/games` leads to the home page. Game descriptions and rules are in short English.
@@ -71,6 +75,8 @@
 - `/sandbox` with the generators and solvers, opened with a cheat code on the home page.
 
 ### Changed
+- A new level slides in, the win screen follows the board without an empty screen, and the device's back button leaves
+  a level for its map.
 - Animations use Motion: every game's pieces move their own way on a win, Shikaku blocks spring in and shrink away,
   and the cards on home are dealt in.
 - `/games/mambo` is now the level map. The old screen is at `/sandbox/mambo`.
@@ -83,6 +89,8 @@
 ## 0.3.0 · 2026-12-23
 
 ### Changed
+- A new level slides in, the win screen follows the board without an empty screen, and the device's back button leaves
+  a level for its map.
 - Animations use Motion: every game's pieces move their own way on a win, Shikaku blocks spring in and shrink away,
   and the cards on home are dealt in.
 - Dependencies updated: Next.js 16.5, React 19.3, Vitest 5, jsdom 31, TypeScript 7.
@@ -100,6 +108,8 @@
 ## 0.2.0 · 2026-12-23
 
 ### Changed
+- A new level slides in, the win screen follows the board without an empty screen, and the device's back button leaves
+  a level for its map.
 - Animations use Motion: every game's pieces move their own way on a win, Shikaku blocks spring in and shrink away,
   and the cards on home are dealt in.
 - The repository is a pnpm workspace: `apps/hub`, one package per game in `games/`,

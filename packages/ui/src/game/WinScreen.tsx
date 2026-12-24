@@ -12,7 +12,7 @@ import { flightOf } from "./flight";
 /** How many pieces fly, by stars: a win with Auto-solve gets one star and stays small. */
 const PIECES = [0, 10, 18, 30];
 const COUNT_MS = 900;
-const COUNT_FROM_MS = 900;
+const COUNT_FROM_MS = 600;
 
 const stillness = (): boolean => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -75,7 +75,7 @@ export function WinScreen({
       aria-label={title}
       onCancel={(event) => event.preventDefault()}
       onPointerDown={skip}
-      className="play-screen m-0 h-dvh max-h-none w-full max-w-none animate-win overflow-x-hidden overflow-y-auto bg-theme-deep p-0 text-center backdrop:bg-night"
+      className="play-screen m-0 h-dvh max-h-none w-full max-w-none animate-win overflow-x-hidden overflow-y-auto bg-theme-deep p-0 text-center backdrop:bg-transparent"
     >
       <div className="relative flex min-h-full flex-col items-center justify-center overflow-hidden px-4 py-6">
         <span aria-hidden className={cn("win-rays pointer-events-none absolute top-1/4 left-1/2 size-[60rem] -translate-1/2 rounded-full", stars === 3 && "animate-rays")} />
@@ -107,7 +107,7 @@ export function WinScreen({
               className={cn(n === 2 ? "w-32" : "mt-8 w-24")}
               initial={rest ? false : { opacity: 0, scale: 2.6, rotate: 0 }}
               animate={{ opacity: 1, scale: 1, rotate: (n - 2) * 12 }}
-              transition={{ type: "spring", stiffness: 260, damping: 15, delay: 0.8 + n * 0.22 }}
+              transition={{ type: "spring", stiffness: 260, damping: 15, delay: 0.45 + n * 0.15 }}
             />
           ))}
         </div>

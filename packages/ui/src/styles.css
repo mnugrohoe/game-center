@@ -119,9 +119,9 @@
   /* A game's own colours, set per game below; the night for the others. */
   --color-theme-sky:  var(--theme-sky, #3a2c63);
   --color-theme-deep: var(--theme-deep, #14122b);
-  --animate-win:    appear 350ms ease-out 700ms backwards;
+  --animate-win:    appear 250ms ease-out 450ms backwards;
   --animate-rays:   rays 2400ms ease-out backwards;
-  --animate-ribbon: pop 350ms ease-out 1600ms backwards;
+  --animate-ribbon: pop 300ms ease-out 900ms backwards;
   --shadow-block:      inset 0 -4px 0 rgb(0 0 0 / 0.22), inset 0 1px 0 rgb(255 255 255 / 0.45);
 
   --animate-pop:    pop 220ms ease-out;

@@ -1,7 +1,9 @@
 "use client";
 
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import * as m from "motion/react-m";
 import { ChevronLeft, CircleQuestionMark, Coins, Pause, Redo2, RotateCcw, Undo2 } from "lucide-react";
 import {
   buyTool, canUse, elapsedAt, isOpen, remainingAt, resultOf, rulesOf, TOOL_PRICE, walletOf, type Level, type Tool,
@@ -126,7 +128,7 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
         : text.goalNormal;
 
   return (
-    <div data-game={game.theme && game.id} className="play-screen flex min-h-dvh flex-col bg-linear-to-t from-theme-deep to-theme-sky">
+    <div data-game={game.theme && game.id} className="play-screen flex min-h-dvh flex-col overflow-x-clip bg-linear-to-t from-theme-deep to-theme-sky">
       <SaveWarning />
       <header className="mx-auto flex w-full max-w-md items-center gap-1 px-2 pt-2">
         {free ? (
@@ -134,7 +136,7 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
             <ChevronLeft className="size-6" aria-hidden />
           </IconButton>
         ) : (
-          <Link href={mapHref} aria-label={text.map} title={text.map} className="play-icon-button">
+          <Link replace href={mapHref} aria-label={text.map} title={text.map} className="play-icon-button">
             <ChevronLeft className="size-6" aria-hidden />
           </Link>
         )}
@@ -153,7 +155,13 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
         </IconButton>
       </header>
 
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-4 p-4">
+      {/* A new level slides in; this screen is new for every level. */}
+      <m.main
+        className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-4 p-4"
+        initial={{ x: 64, opacity: 0 }}
+        animate={{ x: 0, opacity: 1 }}
+        transition={{ type: "spring", stiffness: 260, damping: 26 }}
+      >
         <dl className="flex justify-between text-sm text-haze">
           <div>
             <dt>{remaining === null ? text.time : text.timeLeft}</dt>
@@ -191,7 +199,7 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
         <p role="status" className="min-h-12 text-center text-haze">
           {message || texts.answer?.(level.puzzle, board) || (phase === "ready" && `${texts.goal?.(level.rules) ?? ""} ${goal}`)}
         </p>
-      </main>
+      </m.main>
 
       <footer className="mx-auto w-full max-w-md px-4 pb-6">
         <div className="mb-3 flex justify-center gap-4">
@@ -278,7 +286,7 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
           <button type="button" className="play-button-quiet" onClick={() => step("restart")}>
             {text.restart}
           </button>
-          <Link href={mapHref} className="play-button-quiet">
+          <Link replace href={mapHref} className="play-button-quiet">
             {text.map}
           </Link>
         </Modal>
@@ -317,14 +325,14 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
             </p>
           )}
           {reward.tool && <p className="font-semibold">{text.gotTool(toolText(reward.tool).name)}</p>}
-          <Link href={last ? mapHref : `${mapHref}/${level.n + 1}`} className="play-button">
+          <Link replace href={last ? mapHref : `${mapHref}/${level.n + 1}`} className="play-button">
             {last ? text.map : text.next}
           </Link>
           <button type="button" className="play-button-quiet text-dusk" onClick={() => step("restart")}>
             {text.replay}
           </button>
           {!last && (
-            <Link href={mapHref} className="play-button-quiet text-dusk">
+            <Link replace href={mapHref} className="play-button-quiet text-dusk">
               {text.map}
             </Link>
           )}
@@ -346,7 +354,7 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
               {text.showAnswer}
             </button>
           )}
-          <Link href={mapHref} className="play-button-quiet">
+          <Link replace href={mapHref} className="play-button-quiet">
             {text.map}
           </Link>
         </Modal>
@@ -356,7 +364,27 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
 }
 
 /** One level, or a notice when it is still locked. `n` counts from 1. */
+/**
+ * The device's back button leaves a level for its map, wherever the level was opened from. The Navigation API tells
+ * about going back before Next takes this screen away; a browser without it keeps its own back.
+ */
+function useBackToMap(map: string) {
+  const router = useRouter();
+  useEffect(() => {
+    if (!("navigation" in window)) return;
+    const leave = (event: NavigateEvent) => {
+      if (event.navigationType !== "traverse" || new URL(event.destination.url).pathname === map) return;
+      // Once Next has gone back itself; this stays even though the screen is gone by then.
+      window.addEventListener("popstate", () => setTimeout(() => router.push(map), 0), { once: true });
+    };
+    const { navigation } = window;
+    navigation.addEventListener("navigate", leave);
+    return () => navigation.removeEventListener("navigate", leave);
+  }, [router, map]);
+}
+
 export function PlayScreen<P, B, M>({ game, n }: { game: PlayableGame<P, B, M>; n: number }) {
+  useBackToMap(`/games/${game.id}`);
   const save = useSave();
   const level = game.levels[n - 1];
   if (!save || !level) return <div className="play-screen min-h-dvh bg-night" aria-busy={!save} />;

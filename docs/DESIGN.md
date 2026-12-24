@@ -102,12 +102,13 @@ Sentence case everywhere, no wide letter spacing. Numbers that change use `tabul
 | fixed cell tapped | `shake` | 300 ms |
 | dialog opens | `appear` | 350 ms |
 | win: the board | `hop` | 450 ms, from one corner to the other |
-| win: the screen | `win` | 350 ms, after 700 ms |
-| win: pieces move | spring or ease (Motion) | from 0.7 s; 10, 18, or 30 pieces for 1, 2, or 3 stars |
+| win: the screen | `win` | 250 ms, after 450 ms; the board stays in view until then |
+| win: pieces move | spring or ease (Motion) | from 0.5 s; 10, 18, or 30 pieces for 1, 2, or 3 stars |
 | win: rays turn once | `rays` | 2400 ms, three stars only |
-| win: each star | spring (Motion) | from 1.02 s, 0.22 s apart |
-| win: the praise | `ribbon` | 350 ms, at 1600 ms |
-| win: the score counts up | | 900 ms, from 900 ms |
+| win: each star | spring (Motion) | from 0.6 s, 0.15 s apart |
+| a level opens | spring (Motion) | the board slides in from the right |
+| win: the praise | `ribbon` | 350 ms, at 900 ms |
+| win: the score counts up | | 900 ms, from 600 ms |
 
 Motion answers the player, and the cards on home are dealt in once; nothing loops, and nothing blocks the next tap. When the device asks for less
 motion, everything appears at once.
@@ -128,6 +129,9 @@ Each game moves its pieces its own way when a level is won:
 CSS does the one-off effects that need no state (`pop`, `hop`, `shake`, `rays`). Motion (`motion/react`) does what CSS
 cannot: springs, per-game paths, and leaving animations. Also with Motion: a removed Shikaku block shrinks away, and the
 cards on home are dealt in one after another. Their covers lean when pressed (CSS).
+
+Back from a level, by the button or the device, leads to its map, also when the level was opened from home. The next level
+takes the place of the last one in the history.
 
 ## Home and themes
 
