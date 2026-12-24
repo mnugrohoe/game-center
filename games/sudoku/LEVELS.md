@@ -14,11 +14,10 @@ the builder makes the puzzle. Nothing here is copied from another site: every pu
 2. `BUILD_LEVELS=1 pnpm exec vitest run games/sudoku/src/lib/levels.build.test.ts` appends the chapter to
    `levels.json`. It never rewrites a level.
 3. Add the chapter's name in `src/play.tsx` (`chapters`).
-4. In `src/lib/levels.test.ts`, add the hash of the new chapter to `released`: run the test, and copy the new
-   hash from the failure.
-5. Take the used plan out of `PLANS`, run the checks, and play the first and the boss level.
+4. Take the used plan out of `PLANS`, run the checks, and play the first and the boss level.
 
-A chapter can be made again while it is not on `master`: delete it from `levels.json`. On `master` it is frozen.
+A chapter can be made again at any time: delete it from `levels.json` and build it. Level ids follow the position,
+so players keep what they have opened.
 
 ## Variants
 

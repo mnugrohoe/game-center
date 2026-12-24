@@ -258,12 +258,14 @@ Rules for pieces:
 - Winning a level opens the next one. Old levels can be replayed. There are no lives.
 - Levels are a fixed catalogue in the repository, not generated while playing.
   First goal: about 100 levels per game; the number can grow.
-- **A released level never changes.** Difficulty corrections apply to new levels only.
+- **A released level may be made again**, for example when a better way of making levels comes. Its id stays, which is
+  its place in the game, so what a player has opened stays open. Stars and best times already earned stay too, though
+  they were won on the older puzzle. A try left unfinished on the old puzzle starts over.
 
 ### Grades
 
 Every level has a grade, shown before it is opened. It comes from the bot's effort, with three fixed numbers per game
-(`grades` in `play.tsx`): fixed, so a released level keeps its grade when levels are added.
+(`grades` in `play.tsx`): fixed, so a level keeps its grade when levels are added.
 
 | Grade | Shape on the map | Colour (Tailwind) | Sky of the map and the play screen |
 |---|---|---|---|

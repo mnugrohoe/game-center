@@ -57,7 +57,7 @@ The bot always takes the easiest step. Fewer places to go on make the search lon
 | 19 | 8×8 | 8 | 5 | 6 | 2 | 220 s |
 | 20, boss | 8×8 | 8 | 2 | 3 | 2 | 149 s, limit 270 s |
 
-These numbers come from the frozen `src/lib/levels.json`; the times are estimates of the bot, not of players. The middle
+These numbers come from `src/lib/levels.json`; the times are estimates of the bot, not of players. The middle
 columns count the steps of the bot. The boss gives 1.75 times the estimated time. At most 8×8 in chapter 1, so that a cell
 is about 40 px on a phone.
 

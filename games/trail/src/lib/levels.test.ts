@@ -1,11 +1,9 @@
 // @vitest-environment node
-import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { mkRng } from "@game-center/puzzle-core";
 import { reduce, startSession, type Session } from "@game-center/puzzle-core/game";
 import { makeBoard } from "./boards";
 import { trailLevels } from "./levels";
-import data from "./levels.json";
 import { cellsOf, linkOf, neighbours, piecesOf, rateTrail, type TrailLevelPuzzle } from "./reason";
 import { brokenOf, trailRules, type TrailBoard } from "./rules";
 import { validateTrail } from "./validation";
@@ -63,23 +61,6 @@ function isRight(puzzle: TrailLevelPuzzle, board: TrailBoard): boolean {
 }
 
 describe("Trail levels", () => {
-  it("never change once released", () => {
-    // One hash per chapter. Once a chapter is on master its line never changes.
-    const released = [
-      "66fe484cb8d0bc44",
-      "e248ba8b46be1a52",
-      "f4a97831878806e4",
-      "3589c630fe0c3008",
-      "65b5ef979f652678",
-      "564e6618fc02219b",
-    ];
-    const hashes = released.map((_, i) =>
-      createHash("sha256").update(JSON.stringify(data[i])).digest("hex").slice(0, 16),
-    );
-    expect(hashes).toEqual(released);
-    expect(data).toHaveLength(released.length);
-  });
-
   it("have unique ids, and every chapter of any length ends with its only boss", () => {
     expect(new Set(trailLevels.map((l) => l.id)).size).toBe(trailLevels.length);
     for (const level of trailLevels) {

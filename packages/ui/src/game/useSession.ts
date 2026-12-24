@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  keepStreak, payPlayOn, recordLoss, recordPlay, recordWin, reduce, spendTool, startSession, toSaved, usedTool, withSession,
+  isTryOf, keepStreak, payPlayOn, recordLoss, recordPlay, recordWin, reduce, spendTool, startSession, toSaved, usedTool, withSession,
   type Action, type Level, type Reward, type SaveData, type Session,
 } from "@game-center/puzzle-core/game";
 import type { PlayableGame } from "./definition";
@@ -16,7 +16,7 @@ type WithoutNow<T> = T extends unknown ? Omit<T, "now"> : never;
 
 function resume<P, B, M>(game: PlayableGame<P, B, M>, level: Level<P>): Session<B> {
   const saved = saveStore.get()?.sessions[game.id]?.session as Session<B> | null | undefined;
-  if (saved?.levelId === level.id) {
+  if (saved && isTryOf(saved, level)) {
     try {
       game.rules.status(level.puzzle, saved.board, level.rules);
       return saved;

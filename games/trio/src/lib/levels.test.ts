@@ -1,31 +1,12 @@
 // @vitest-environment node
-import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { reduce, startSession, type Session } from "@game-center/puzzle-core/game";
 import { decodeCard, trioLevels } from "./levels";
-import data from "./levels.json";
 import { allTrios, mismatchOf, rateTrios, triosLeft } from "./reason";
 import { trioRules, type TrioBoard, type TrioMove } from "./rules";
 import { findAllTrios } from "./solver";
 
 describe("Trio levels", () => {
-  it("never change once released", () => {
-    // One hash per chapter. Once a chapter is on master its line never changes.
-    const released = [
-      "6c8f2dfb8126159a",
-      "c1ec760fcecb8a09",
-      "e7ea8ea675392844",
-      "b3b4d21f7da8f11a",
-      "3dbb7953c746aafa",
-      "6394e9003941d241",
-    ];
-    const hashes = released.map((_, i) =>
-      createHash("sha256").update(JSON.stringify(data[i])).digest("hex").slice(0, 16),
-    );
-    expect(hashes).toEqual(released);
-    expect(data).toHaveLength(released.length);
-  });
-
   it("have unique ids and cards, at most 12 cards, and every chapter ends with its only boss", () => {
     expect(new Set(trioLevels.map((l) => l.id)).size).toBe(trioLevels.length);
     for (const level of trioLevels) {

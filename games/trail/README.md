@@ -68,7 +68,7 @@ board that the sandbox makes does.
 | 19 | 8×8 | 8 | 9 | 170 s |
 | 20, boss | 8×8 | 12 | 6 | 185 s, limit 330 s |
 
-These numbers come from the frozen `src/lib/levels.json`; the times are estimates of the bot, not of players. At most
+These numbers come from `src/lib/levels.json`; the times are estimates of the bot, not of players. At most
 8×8, so that a cell is about 41 px on a phone.
 
 `src/lib/boards.ts` makes the boards: a random line through every cell, then numbers and walls until the bot finishes

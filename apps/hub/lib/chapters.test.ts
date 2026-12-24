@@ -49,6 +49,11 @@ describe.each([orbit, kings, shikaku, trio, trail, tower, sudoku])("$name chapte
     for (const levels of chapters) expect(new Set(levels.map(grade)).size).toBeGreaterThanOrEqual(2);
   });
 
+  // Progress is kept by id: a level made again keeps its id, so what a player has opened stays open.
+  it("number their ids by position", () => {
+    game.levels.forEach((level, i) => expect(level.id.endsWith(`-${String(i + 1).padStart(3, "0")}`), level.id).toBe(true));
+  });
+
   it("never hold the same board twice", () => {
     expect(new Set(game.levels.map((level) => JSON.stringify(level.puzzle))).size).toBe(game.levels.length);
   });

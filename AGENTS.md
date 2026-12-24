@@ -30,6 +30,6 @@
 - Stack: pnpm workspace, Next.js 16, React 19, TypeScript 7, Tailwind CSS 4, Vitest, lucide icons.
 - Working / production branch: `claude` / `master`.
 - Check commands: `pnpm lint && pnpm typecheck && pnpm test && pnpm build`.
-- Data that must not break: released levels (`games/*/src/lib/levels.json`: id, order, puzzle) and the save format
-  in the browser.
+- Data that must not break: level ids, which follow the position (`<game>-001`, ...), and the save format in the
+  browser. Levels themselves (`games/*/src/lib/levels.json`) are not frozen: they may be made again.
 - Chapters differ in length: never assume a fixed number of levels per chapter.

@@ -58,7 +58,7 @@ The bot solves a level with the lightest one that works. It gives each step an e
 | 19 | 6×6 | 30 | 10 | 19 | 6 | 5 | 143 s |
 | 20, boss | 6×6 | 30 | 10 | 23 | 4 | 3 | 125 s, limit 220 s |
 
-These numbers come from the frozen `src/lib/levels.json`; the times are estimates of the bot, not of players. The middle columns count the steps of each kind. The boss gives 1.75 times the estimated time.
+These numbers come from `src/lib/levels.json`; the times are estimates of the bot, not of players. The middle columns count the steps of each kind. The boss gives 1.75 times the estimated time.
 
 ## Chapters 2 to 6
 

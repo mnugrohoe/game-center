@@ -69,7 +69,7 @@ Two features are shape and color, the third is number, the fourth is filling.
 | 19 | 12 | 4 | 4 of 4 | 1 | 1 | 0 | 2 | 230 s |
 | 20, boss | 12 | 4 | 4 of 4 | 0 | 2 | 2 | 0 | 185 s, limit 330 s |
 
-These numbers come from the frozen `src/lib/levels.json`; the times are estimates of the bot, not of players. The middle columns count the trios the bot takes. The boss gives 1.75 times the estimated time.
+These numbers come from `src/lib/levels.json`; the times are estimates of the bot, not of players. The middle columns count the trios the bot takes. The boss gives 1.75 times the estimated time.
 At most 12 cards on any board, so that three columns fit a phone.
 
 ## Chapters 2 to 6

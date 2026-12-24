@@ -1,6 +1,6 @@
 /**
- * The released levels, one list per chapter; chapters differ in length. levels.json is made by levels.build.test.ts
- * and never changes afterwards: players' progress is stored under these ids.
+ * The levels, one list per chapter; chapters differ in length. levels.json is made by levels.build.test.ts
+ * and may be made again: players' progress is stored under these ids.
  */
 import type { Level, LevelKind } from "@game-center/puzzle-core/game";
 import data from "./levels.json";

@@ -9,6 +9,8 @@ export type Phase = "ready" | "playing" | "paused" | "won" | "lost";
 
 export interface Session<B> {
   levelId: string;
+  /** A mark of the puzzle this try is on, so that it is not resumed on another. Missing in older saves. */
+  of?: string;
   board: B;
   past: B[];
   future: B[];
@@ -38,9 +40,21 @@ export type Action<M> =
 
 const MAX_PAST = 100;
 
+/** A short hash (djb2) of a puzzle. */
+const markOf = (puzzle: unknown): string => {
+  let hash = 5381;
+  for (const char of JSON.stringify(puzzle)) hash = ((hash * 33) ^ char.charCodeAt(0)) >>> 0;
+  return hash.toString(36);
+};
+
+/** Whether a saved try belongs to this level as it is now: a level may be given another puzzle. */
+export const isTryOf = (s: Session<unknown>, level: Level<unknown>): boolean =>
+  s.levelId === level.id && (s.of === undefined || s.of === markOf(level.puzzle));
+
 export function startSession<P, B, M>(rules: GameRules<P, B, M>, level: Level<P>, seed = 0): Session<B> {
   return {
     levelId: level.id,
+    of: markOf(level.puzzle),
     board: rules.createBoard(level.puzzle, level.rules, seed),
     past: [],
     future: [],

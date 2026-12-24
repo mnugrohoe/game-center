@@ -1,30 +1,11 @@
 // @vitest-environment node
-import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { reduce, startSession, type Session } from "@game-center/puzzle-core/game";
 import { towerLevels } from "./levels";
-import data from "./levels.json";
 import { answersLeft, rateTower } from "./reason";
 import { guessesOf, towerRules, type TowerBoard, type TowerMove } from "./rules";
 
 describe("Tower levels", () => {
-  it("never change once released", () => {
-    // One hash per chapter. Once a chapter is on master its line never changes.
-    const released = [
-      "bfa3eff038927a1f",
-      "c666401722a3b780",
-      "4f766accefa6242d",
-      "97a45dfc1327c8b1",
-      "0923e1d5d257574a",
-      "b4a878da5a9db735",
-    ];
-    const hashes = released.map((_, i) =>
-      createHash("sha256").update(JSON.stringify(data[i])).digest("hex").slice(0, 16),
-    );
-    expect(hashes).toEqual(released);
-    expect(data).toHaveLength(released.length);
-  });
-
   it("never look the same at the start as another level", () => {
     const startOf = ({ puzzle: { slots, colors, repeats, given }, rules }: (typeof towerLevels)[number]) =>
       JSON.stringify([slots, colors, repeats, rules.attempts, given]);

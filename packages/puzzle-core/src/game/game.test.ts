@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { inTier } from "./grade";
 import {
-  ADD_TIME_MS, buyTool, canPlayOn, canUse, elapsedAt, emptySave, hasTool, isOpen, keepStreak, mergeSaves, noTools, parseSave,
+  ADD_TIME_MS, buyTool, canPlayOn, canUse, elapsedAt, emptySave, hasTool, isTryOf, isOpen, keepStreak, mergeSaves, noTools, parseSave,
   payPlayOn, recordLoss, recordWin, reduce,
   remainingAt, resultOf, rollTool, scoreOf, spendTool, starsOf, startSession, TOOL_DROP, toSaved, usedTool, walletOf,
   type Action, type GameRules, type Level, type LevelRules, type SaveData, type Session,
@@ -285,5 +285,17 @@ describe("tiers", () => {
     const cuts = [40, 80, 130] as const;
     expect([inTier(null, cuts, 0), inTier(null, cuts, 1), inTier(39, cuts, 1), inTier(40, cuts, 1), inTier(40, cuts, 2), inTier(130, cuts, 4)])
       .toEqual([true, false, true, false, true, true]);
+  });
+});
+
+describe("a saved try", () => {
+  const level = (puzzle: unknown) => ({ id: "x-001", n: 1, chapter: 1, kind: "normal" as const, rules: {}, par: 0, effort: 0, puzzle });
+  const rules = { createBoard: () => null } as unknown as Parameters<typeof startSession>[0];
+
+  it("is resumed on its own puzzle only, and older saves without a mark still are", () => {
+    const tried = startSession(rules, level([1, 2]));
+    expect(isTryOf(tried, level([1, 2]))).toBe(true);
+    expect(isTryOf(tried, level([2, 1]))).toBe(false);
+    expect(isTryOf({ ...tried, of: undefined }, level([2, 1]))).toBe(true);
   });
 });

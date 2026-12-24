@@ -48,7 +48,7 @@ The bot always takes the easiest step. Fewer numbers that are ready make the sea
 | 17–19 | 8×10, 9×11 | 16–19 | No room in 17 and 19; 18 is a long run of the earlier ways | 186–275 s |
 | 20, boss | 10×12 | 24 | all four | 354 s, limit 620 s |
 
-These numbers come from the frozen `src/lib/levels.json`; the times are estimates of the bot, not of players. The boss
+These numbers come from `src/lib/levels.json`; the times are estimates of the bot, not of players. The boss
 gives 1.75 times the estimated time. A board is at most 10×12, so that a cell is about 32 px on a phone.
 
 ## Chapters 2 to 6

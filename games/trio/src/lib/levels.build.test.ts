@@ -2,7 +2,7 @@
 /**
  * Adds one chapter to levels.json. Skipped in a normal test run:
  *   BUILD_LEVELS=1 pnpm exec vitest run games/trio/src/lib/levels.build.test.ts
- * It only appends; released levels are never rewritten.
+ * It only appends; to make levels again, take them out of levels.json first.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

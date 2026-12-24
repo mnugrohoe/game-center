@@ -1,10 +1,8 @@
 // @vitest-environment node
-import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { mkRng } from "@game-center/puzzle-core";
 import { reduce, startSession, type Session } from "@game-center/puzzle-core/game";
 import { shikakuLevels } from "./levels";
-import data from "./levels.json";
 import { boxKey, findSolutions, overlaps, rateShikaku, type Box, type ShikakuLevelPuzzle } from "./reason";
 import { faultOf, shikakuRules } from "./rules";
 import { makePuzzle, maxArea } from "./tiles";
@@ -22,23 +20,6 @@ const isRight = ({ width, height, clues }: ShikakuLevelPuzzle, board: Box[]): bo
 };
 
 describe("Shikaku levels", () => {
-  it("never change once released", () => {
-    // One hash per chapter. Once a chapter is on master its line never changes.
-    const released = [
-      "fc479c43c8e9efd0",
-      "6db8899c7867f94d",
-      "b68543f15663ef34",
-      "f7681f0ef3ea1be9",
-      "55812a3d6bbd939d",
-      "dac3d0ce0fa23f95",
-    ];
-    const hashes = released.map((_, i) =>
-      createHash("sha256").update(JSON.stringify(data[i])).digest("hex").slice(0, 16),
-    );
-    expect(hashes).toEqual(released);
-    expect(data).toHaveLength(released.length);
-  });
-
   it("have unique ids, and every chapter of any length ends with its only boss", () => {
     expect(new Set(shikakuLevels.map((l) => l.id)).size).toBe(shikakuLevels.length);
     for (const level of shikakuLevels) {

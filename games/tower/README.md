@@ -60,7 +60,7 @@ earlier clue to keep in mind, for every guess. A level is harder with more open 
 | 19 | 4 | 5 | yes | 0 | 625 | 5 | 7 | 66 s |
 | 20, boss | 4 | 5 | yes | 0 | 625 | 5 | 6 | 66 s |
 
-These numbers come from the frozen `src/lib/levels.json`; the times are estimates of the bot, not of players. "Bot needs" is
+These numbers come from `src/lib/levels.json`; the times are estimates of the bot, not of players. "Bot needs" is
 the average, rounded up; the bot won every game within the guesses. Because the colors are mixed, two levels that differ only
 in color names would be the same level, so nearly every level has its own given guesses. In levels 12 and 18 colors can
 repeat but do not. Five slots come from chapter 2 on.

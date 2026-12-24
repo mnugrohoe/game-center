@@ -35,15 +35,15 @@ apps/hub  ->  games/*  ->  packages/ui  ->  packages/puzzle-core
 How games play is decided in [DESIGN.md](DESIGN.md). A game joins the engine with:
 
 - `src/lib/rules.ts`: a `GameRules` object (`@game-center/puzzle-core/game`), pure and tested.
-- `src/lib/levels.json`: the released levels, one list per chapter of any length. Frozen by a hash in a test.
+- `src/lib/levels.json`: the levels, one list per chapter of any length. They may be made again; ids follow the position.
 - `src/play.tsx`: a `PlayableGame` (`@game-center/ui/game`) with the board component and texts.
 - `src/lib/sandbox.ts`: params, presets (the tiers), the generator that builds the levels, and the bot report, pure and
   tested. `src/sandbox.tsx` hands them to the shared `Sandbox` screen (`@game-center/ui/sandbox`), at `/sandbox/<id>`.
 
 Every game has joined. To add a chapter: add a plan in `levels.build.test.ts` (`planChapter`), run it with
-`BUILD_LEVELS=1`, then add the hash of the new chapter to `levels.test.ts`, and its name to `play.tsx`.
-A chapter is frozen once it is on `master`: from then on its levels never change. Before that it may be built again
-and its hash replaced. `apps/hub/lib/chapters.test.ts` checks what all games' chapters share.
+`BUILD_LEVELS=1`, then add its name to `play.tsx`.
+No chapter is frozen: take it out of `levels.json` and build it again. A saved try keeps a mark of its puzzle and is
+not resumed on another one (tries saved before the mark existed are resumed). `apps/hub/lib/chapters.test.ts` checks what all games' chapters share.
 
 Each `SandboxDef` gives `effort`, the same number its levels store; the shared screen turns it into the tier with the
 game's `grades`, so a game writes no tier code of its own.

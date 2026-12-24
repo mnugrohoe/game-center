@@ -1,10 +1,8 @@
 // @vitest-environment node
-import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { getRegionCells, isConnected, mkRng } from "@game-center/puzzle-core";
 import { reduce, startSession, type Session } from "@game-center/puzzle-core/game";
 import { kingsLevels } from "./levels";
-import data from "./levels.json";
 import { emptyMarks, findSolutions, kingsOn, place, rateKings, type Cell, type KingsLevelPuzzle, type Marks } from "./reason";
 import { makeRegions } from "./regions";
 import { conflictsOf, kingsRules } from "./rules";
@@ -24,23 +22,6 @@ const isRight = ({ size, regions }: KingsLevelPuzzle, marks: Marks): boolean =>
   );
 
 describe("Kings levels", () => {
-  it("never change once released", () => {
-    // One hash per chapter. Once a chapter is on master its line never changes.
-    const released = [
-      "ec7d9bfdb4f96375",
-      "0b00da226384d92e",
-      "370267b31375175f",
-      "5cb839126b1f6584",
-      "be8a6d865c363f3b",
-      "5f863697aa022dd9",
-    ];
-    const hashes = released.map((_, i) =>
-      createHash("sha256").update(JSON.stringify(data[i])).digest("hex").slice(0, 16),
-    );
-    expect(hashes).toEqual(released);
-    expect(data).toHaveLength(released.length);
-  });
-
   it("have unique ids, and every chapter of any length ends with its only boss", () => {
     expect(new Set(kingsLevels.map((l) => l.id)).size).toBe(kingsLevels.length);
     for (const level of kingsLevels) {
