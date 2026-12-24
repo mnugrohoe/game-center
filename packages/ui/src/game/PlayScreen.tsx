@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type MouseEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import * as m from "motion/react-m";
@@ -30,6 +30,16 @@ function IconButton({ label, onClick, disabled, children }: { label: string; onC
       {children}
     </button>
   );
+}
+
+/** A link to the map goes back to it when it is right behind, so it is not in the history twice. */
+function backIfBehind(event: MouseEvent<HTMLAnchorElement>, map: string) {
+  if (!("navigation" in window) || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const { navigation } = window;
+  const url = navigation.entries()[(navigation.currentEntry?.index ?? 0) - 1]?.url;
+  if (!url || new URL(url).pathname !== map) return;
+  event.preventDefault();
+  window.history.back();
 }
 
 /** A try outside the levels: every tool is free and endless, and nothing is saved. */
@@ -136,7 +146,7 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
             <ChevronLeft className="size-6" aria-hidden />
           </IconButton>
         ) : (
-          <Link replace href={mapHref} aria-label={text.map} title={text.map} className="play-icon-button">
+          <Link replace href={mapHref} onClick={(event) => backIfBehind(event, mapHref)} aria-label={text.map} title={text.map} className="play-icon-button">
             <ChevronLeft className="size-6" aria-hidden />
           </Link>
         )}
@@ -286,7 +296,7 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
           <button type="button" className="play-button-quiet" onClick={() => step("restart")}>
             {text.restart}
           </button>
-          <Link replace href={mapHref} className="play-button-quiet">
+          <Link replace href={mapHref} onClick={(event) => backIfBehind(event, mapHref)} className="play-button-quiet">
             {text.map}
           </Link>
         </Modal>
@@ -325,14 +335,14 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
             </p>
           )}
           {reward.tool && <p className="font-semibold">{text.gotTool(toolText(reward.tool).name)}</p>}
-          <Link replace href={last ? mapHref : `${mapHref}/${level.n + 1}`} className="play-button">
+          <Link replace href={last ? mapHref : `${mapHref}/${level.n + 1}`} onClick={last ? (event) => backIfBehind(event, mapHref) : undefined} className="play-button">
             {last ? text.map : text.next}
           </Link>
           <button type="button" className="play-button-quiet text-dusk" onClick={() => step("restart")}>
             {text.replay}
           </button>
           {!last && (
-            <Link replace href={mapHref} className="play-button-quiet text-dusk">
+            <Link replace href={mapHref} onClick={(event) => backIfBehind(event, mapHref)} className="play-button-quiet text-dusk">
               {text.map}
             </Link>
           )}
@@ -354,7 +364,7 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
               {text.showAnswer}
             </button>
           )}
-          <Link replace href={mapHref} className="play-button-quiet">
+          <Link replace href={mapHref} onClick={(event) => backIfBehind(event, mapHref)} className="play-button-quiet">
             {text.map}
           </Link>
         </Modal>
