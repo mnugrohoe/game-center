@@ -7,7 +7,7 @@ import { beat, localize, type BoardProps } from "@game-center/ui/game";
 import { digitsOf, shapeOf, type Shape } from "../lib/grid";
 import type { SudokuLevelPuzzle } from "../lib/reason";
 import { conflictsOf, placeKey, type Mode, type SudokuBoard, type SudokuMove } from "../lib/rules";
-import { sumsOf } from "../lib/sums";
+import { leftoverOf, sumsOf } from "../lib/sums";
 
 const text = localize({
   en: {
@@ -38,6 +38,8 @@ const text = localize({
       `${sums.length > 4 ? `${sums.length} cages` : `${sums.length > 1 ? "Cages " : "Cage "}${sums.join(" + ")}`}${sums.length > 1 ? ` = ${total}` : ""}, ${cells} cells`,
     filled: (total: number, count: number) => (count > 1 ? `your ${count} numbers = ${total}` : `your number = ${total}`),
     broken: (sum: number, has: number) => `cage ${sum} has ${has}`,
+    leftover: (cells: number, side: "out" | "in", sum: number, sets: string[]) =>
+      `${cells > 1 ? `${cells} outlined cells` : "Outlined cell"} ${side === "out" ? "outside" : "left"} = ${sum}${sets.length > 0 && sets.length <= 4 ? `: ${sets.join(", ")}` : ""}`,
   },
 });
 
@@ -271,6 +273,8 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hinted, because, won, 
   // With cells picked on a cage board, the line of the rule adds them up.
   const sums = puzzle.cages && !won && !none ? sumsOf(puzzle.cages, board.digits, picked) : null;
 
+  const rest = sums && leftoverOf(shapeOf(puzzle), sums.cages);
+
   const pick = (cell: number, dragging: boolean) =>
     setPicked((old) => {
       if (dragging || many) {
@@ -342,8 +346,14 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hinted, because, won, 
       {/* The rule of a variant stays in sight, so that nobody needs a hint to learn it. */}
       {sums ? (
         <p aria-live="polite" className="truncate text-center text-xs font-bold text-mist tabular-nums">
-          {text.cages(sums.cages.map((cage) => cage.sum), sums.total, sums.cells)}
-          {sums.count > 0 && ` · ${text.filled(sums.filled, sums.count)}`}
+          {rest ? (
+            text.leftover(rest.cells.length, rest.side, rest.sum, rest.sets.map((set) => set.join("+")))
+          ) : (
+            <>
+              {text.cages(sums.cages.map((cage) => cage.sum), sums.total, sums.cells)}
+              {sums.count > 0 && ` · ${text.filled(sums.filled, sums.count)}`}
+            </>
+          )}
           {sums.broken.map((cage) => (
             <span key={`${cage.sum}-${cage.has}`} className="ml-1 rounded bg-red-700 px-1">{text.broken(cage.sum, cage.has)}</span>
           ))}
@@ -353,7 +363,7 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hinted, because, won, 
       )}
       {/* The board gives up the height that the rule takes, so that the pad and the tools stay on the screen. */}
       <div className={cn(variant.length > 0 && "px-3")}>
-        <Grid puzzle={puzzle} board={board} picked={won ? [] : picked} onPick={pick} onKey={onKey} wrong={wrong} hinted={hinted} because={because} won={won} />
+        <Grid puzzle={puzzle} board={board} picked={won ? [] : picked} onPick={pick} onKey={onKey} wrong={wrong} hinted={hinted} because={rest ? new Set([...because, ...rest.cells.map(placeKey)]) : because} won={won} />
       </div>
       <div role="group" aria-label={text.pad} className="grid grid-cols-5 gap-1.5">
         {side(text.undo, Undo2, () => history?.undo(), !history?.canUndo)}

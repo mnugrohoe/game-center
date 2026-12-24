@@ -28,7 +28,11 @@ rule above the board. The guide to picking levels is [LEVELS.md](LEVELS.md). The
 
 Pick cells on a cage board and the line above it adds them up: the sums of the cages they touch (and how many cells
 those cover), the numbers already in the picked cells, and any touched cage that is over or wrong. The touched cages
-are drawn solid. With "pick several cells" this answers the usual question of the rule of 45.
+are drawn solid. Pick one cell of each cage you want to add.
+
+When those cages cover whole rows, columns, or boxes, the line shows the **rule of 45** instead: the cells sticking out
+(their sum minus 45 for each), or the cells left open inside (45 for each minus their sum), with the digit sets when the
+cells cannot repeat. Those cells get the dashed outline. It shows for at most 6 cells.
 
 ## Ways of thinking
 
