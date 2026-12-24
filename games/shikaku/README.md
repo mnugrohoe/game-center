@@ -51,6 +51,19 @@ The bot always takes the easiest step. Fewer numbers that are ready make the sea
 These numbers come from the frozen `src/lib/levels.json`; the times are estimates of the bot, not of players. The boss
 gives 1.75 times the estimated time. A board is at most 10×12, so that a cell is about 32 px on a phone.
 
+## Chapters 2 to 6
+
+| Chapter | Levels | Boards | Estimated time of a level | Boss |
+|---|---|---|---|---|
+| 2. Orchard | 14 | 5×5 to 9×11 | 29 to 307 s | 307 s, limit 540 s |
+| 3. River Fields | 24 | 6×6 to 10×12 | 55 to 389 s | 389 s, limit 690 s |
+| 4. Terraces | 12 | 7×7 to 10×12 | 73 to 470 s | 470 s, limit 830 s |
+| 5. Old Town | 18 | 6×6 to 10×12 | 55 to 522 s | 522 s, limit 920 s |
+| 6. Harvest | 12 | 7×7 to 10×12 | 69 to 570 s | 570 s, limit 1000 s |
+
+100 levels in all. Every chapter has one bonus before its last stretch and ends with its boss. The plans are in
+`src/lib/levels.build.test.ts`; the times are estimates of the bot, not of players.
+
 ## The board answers
 
 | The player | The board |

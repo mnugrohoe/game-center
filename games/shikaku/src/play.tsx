@@ -29,7 +29,7 @@ export const shikaku: PlayableGame<ShikakuLevelPuzzle, Box[], ShikakuMove> = {
   Board: PlayBoard,
   texts: {
     en: {
-      chapters: ["First Plots"],
+      chapters: ["First Plots", "Orchard", "River Fields", "Terraces", "Old Town", "Harvest"],
       answer(puzzle, board) {
         const fault = board.map((box) => faultOf(puzzle, box)).findLast((one) => one !== null);
         return fault && FAULTS[fault];

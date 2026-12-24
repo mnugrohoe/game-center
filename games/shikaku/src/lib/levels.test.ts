@@ -23,8 +23,15 @@ const isRight = ({ width, height, clues }: ShikakuLevelPuzzle, board: Box[]): bo
 
 describe("Shikaku levels", () => {
   it("never change once released", () => {
-    // One hash per released chapter. Add a line for a new chapter; never edit an old one.
-    const released = ["fc479c43c8e9efd0"];
+    // One hash per chapter. Once a chapter is on master its line never changes.
+    const released = [
+      "fc479c43c8e9efd0",
+      "6db8899c7867f94d",
+      "b68543f15663ef34",
+      "f7681f0ef3ea1be9",
+      "55812a3d6bbd939d",
+      "dac3d0ce0fa23f95",
+    ];
     const hashes = released.map((_, i) =>
       createHash("sha256").update(JSON.stringify(data[i])).digest("hex").slice(0, 16),
     );
