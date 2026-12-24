@@ -143,7 +143,7 @@ takes the place of the last one in the history.
 
 A lost try uses the same frame: the balance on top; what ran out; Play on with its price as the big button (greyed, with
 the missing gems, when they are not enough); Retry under it, with a note when that ends the win streak; the close
-button to the map. It is seen at once and takes taps and keys after 500 ms, so a tap meant for the board spends nothing. The win streak track sits under the panel, on wins and losses. Nothing flies on a loss, and nothing
+button to the map. It is seen at once and takes taps and keys after 500 ms, so a tap meant for the board spends nothing. The win streak track sits under the panel, on wins and losses. It is a chain: a numbered step, linked to the next, lit as far as the streak has come, with its gift hanging under it. Nothing flies on a loss, and nothing
 claims the player was close.
 
 ## Home and themes
