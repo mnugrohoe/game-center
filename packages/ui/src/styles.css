@@ -201,12 +201,30 @@
 }
 
 /* The colours of one game. Text in mist has 4.5:1 or more on the sky. */
-[data-game="orbit"]   { --theme-sky: #343891; --theme-deep: #141747; }
-[data-game="shikaku"] { --theme-sky: #14503b; --theme-deep: #0f352a; }
-[data-game="kings"]   { --theme-sky: #7d2b59; --theme-deep: #3d122f; }
-[data-game="trio"]    { --theme-sky: #523896; --theme-deep: #261850; }
-[data-game="tower"]   { --theme-sky: #1b4d7b; --theme-deep: #102c4c; }
-[data-game="trail"]   { --theme-sky: #763521; --theme-deep: #451b10; }
+[data-game="orbit"]   { --base-sky: #343891; --base-deep: #141747; }
+[data-game="shikaku"] { --base-sky: #14503b; --base-deep: #0f352a; }
+[data-game="kings"]   { --base-sky: #7d2b59; --base-deep: #3d122f; }
+[data-game="trio"]    { --base-sky: #523896; --base-deep: #261850; }
+[data-game="tower"]   { --base-sky: #1b4d7b; --base-deep: #102c4c; }
+[data-game="trail"]   { --base-sky: #763521; --base-deep: #451b10; }
+[data-game] { --theme-sky: var(--base-sky); --theme-deep: var(--base-deep); }
+/* A harder level changes the place: each game's colors lean to the grade's. */
+[data-game][data-grade="normal"] { --theme-sky: color-mix(in srgb, var(--base-sky) 40%, #0a4a47); --theme-deep: color-mix(in srgb, var(--base-deep) 40%, #06302e); }
+[data-game][data-grade="hard"] { --theme-sky: color-mix(in srgb, var(--base-sky) 30%, #633305); --theme-deep: color-mix(in srgb, var(--base-deep) 30%, #3a1d04); }
+[data-game][data-grade="super"] { --theme-sky: color-mix(in srgb, var(--base-sky) 25%, #6b0f3c); --theme-deep: color-mix(in srgb, var(--base-deep) 25%, #2a0318); }
+
+/* The roof on top of Tower's map. */
+@utility shape-roof {
+  clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+}
+
+/* The shapes of the hard grades on the map. */
+@utility shape-hex {
+  clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0% 50%);
+}
+@utility shape-burst {
+  clip-path: polygon(50% 0%, 65% 14%, 85% 15%, 86% 35%, 100% 50%, 86% 65%, 85% 85%, 65% 86%, 50% 100%, 35% 86%, 15% 85%, 14% 65%, 0% 50%, 14% 35%, 15% 15%, 35% 14%);
+}
 
 /* A striped frame in the game's colour. */
 @utility win-frame {

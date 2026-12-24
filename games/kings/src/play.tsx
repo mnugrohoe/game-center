@@ -22,13 +22,14 @@ export const kings: PlayableGame<KingsLevelPuzzle, Marks, KingsMove> = {
   // Castle towers beside the path, and each level a shield.
   theme: {
     plots: ["h-20 w-14 rounded-t-4xl rounded-b-md bg-game-kings/30", "h-20 w-12 rounded-t-4xl rounded-b-md bg-mist/20", "h-16 w-14 rounded-t-4xl rounded-b-md bg-sunlight/30", "h-20 w-12 rounded-t-4xl rounded-b-md bg-game-trio/30"],
-    shape: "rounded-t-lg rounded-b-4xl",
-    won: "bg-game-kings",
+    layout: "stairs",
   },
   id: "kings",
   name: "Kings",
   rules: kingsRules,
   levels: kingsLevels,
+  // From these efforts a level is normal, hard, and super hard.
+  grades: [42, 67, 92],
   Board: PlayBoard,
   texts: {
     en: {

@@ -1,5 +1,7 @@
 import type { ComponentType, ReactNode } from "react";
 import type { GameRules, Level, LevelRules } from "@game-center/puzzle-core/game";
+import type { GradeCuts } from "@game-center/puzzle-core/game/grade";
+import type { MapLayout } from "./layout";
 import type { GameArt } from "../types";
 import type { Localized } from "./i18n";
 
@@ -38,15 +40,16 @@ export interface PlayableGame<P, B, M> {
   name: string;
   rules: GameRules<P, B, M>;
   levels: readonly Level<P>[];
+  /** The efforts from which a level is shown as normal, hard, and super hard. */
+  grades: GradeCuts;
   Board: ComponentType<BoardProps<P, B, M>>;
   art?: GameArt;
   /** A place of its own for the map and the play screen. Without it they keep the night. */
   theme?: {
     /** Background classes of the shapes beside the path of the map. */
     plots: readonly string[];
-    /** The shape of every level on the map, and the colour of one that is won. */
-    shape: string;
-    won: string;
+    /** Where the levels stand on the map. */
+    layout: MapLayout;
   };
   /** What the player was looking for, shown after a loss. Only for a game with a hidden answer. */
   Answer?: ComponentType<{ puzzle: P; board: B }>;

@@ -4,36 +4,16 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { ChevronLeft, Crown, Gift, Lock, Star, Sun } from "lucide-react";
 import { isOpen, isWon, resultOf, walletOf, type Level, type SaveData } from "@game-center/puzzle-core/game";
+import { gradeOf, type Grade } from "@game-center/puzzle-core/game/grade";
 import { cn } from "../cn";
+import { GRADE_LOOK, gradeNames } from "./grades";
+import { layoutOf, pathOf } from "./layout";
 import { localize, text } from "./i18n";
 import type { PlayableGame } from "./definition";
 import { Balance } from "./Balance";
 import { SaveWarning } from "./SaveWarning";
 import { useSave } from "./store";
 import { TOOL_ICONS, ToolCount } from "./tools";
-
-const ROW = 92; // px between two levels
-const TOP = 170; // room for the sunrise above the last level
-const BOTTOM = 100;
-const CHAPTER_GAP = 56; // extra room for the name of the next chapter
-/** The color behind a chapter's name, one after the other. All light: the text on them is dark. */
-const CHAPTER_TINTS = ["bg-sunlight", "bg-green-300", "bg-sky-300", "bg-pink-300", "bg-violet-300", "bg-orange-300"];
-
-/** Percent from the left: a path that swings from side to side. */
-const xOf = (n: number): number => 50 + 32 * Math.sin((n - 1) * 0.85);
-
-/** Distance of a level from the bottom of the map. Chapters may have any length. */
-const upOf = ({ n, chapter }: Level<unknown>): number => BOTTOM + (n - 1) * ROW + (chapter - 1) * CHAPTER_GAP;
-
-/** A smooth line through every level, drawn from the bottom up. */
-function pathOf(levels: readonly Level<unknown>[], height: number): string {
-  const y = (n: number): number => height - upOf(levels[n - 1]);
-  let d = `M ${xOf(1)} ${y(1)}`;
-  for (let n = 2; n <= levels.length; n++) {
-    d += ` C ${xOf(n - 1)} ${y(n - 1) - ROW / 2}, ${xOf(n)} ${y(n) + ROW / 2}, ${xOf(n)} ${y(n)}`;
-  }
-  return d;
-}
 
 /** Small stars in the night half of the map: always the same places, never moving. */
 function skyOf(height: number): string {
@@ -61,49 +41,38 @@ export function Stars({ count, className, animated = false }: { count: number; c
 }
 
 function LevelNode({
-  level, save, href, current, theme,
-}: { level: Level<unknown>; save: SaveData; href: string; current: boolean; theme?: { shape: string; won: string } }) {
+  level, save, href, current, grade, beside,
+}: { level: Level<unknown>; save: SaveData; href: string; current: boolean; grade: Grade; beside: boolean }) {
   const won = isWon(save, level.id);
   const open = won || current;
   const { stars } = resultOf(save, level.id);
   const special = level.kind !== "normal";
   const kind = level.kind === "boss" ? text.boss : level.kind === "bonus" ? text.bonus : null;
-  const label = [text.level(level.n), kind, open ? (won ? text.stars(stars) : null) : text.locked].filter(Boolean).join(", ");
+  const label = [text.level(level.n), kind, gradeNames[grade], open ? (won ? text.stars(stars) : null) : text.locked].filter(Boolean).join(", ");
+  const { shape, fill, edge } = GRADE_LOOK[grade];
+  const Icon = level.kind === "boss" ? Crown : level.kind === "bonus" ? Gift : null;
 
-  const circle = (
-    <span
-      className={cn(
-        "flex items-center justify-center border-2 font-title text-xl font-semibold",
-        theme?.shape ?? "rounded-full",
-        special ? "size-16" : "size-13",
-        won && "shadow-press-dark",
-        won && (theme ? cn("border-mist/40 text-night", theme.won) : "border-sunlight bg-dusk text-mist"),
-        current && "border-mist bg-sunlight text-night shadow-press",
-        !open && "border-haze/50 bg-night text-haze",
-      )}
-    >
-      {level.kind === "boss" ? (
-        <Crown className="size-7" aria-hidden />
-      ) : level.kind === "bonus" ? (
-        <Gift className="size-7" aria-hidden />
-      ) : open ? (
-        level.n
-      ) : (
-        <Lock className="size-4" aria-hidden />
-      )}
+  // Two layers instead of a border, which a clipped shape would cut off.
+  const node = (
+    <span className={cn("relative flex items-center justify-center", special ? "size-16" : "size-13", open && "drop-shadow-md", !open && "opacity-75")}>
+      {current && <span className={cn("absolute -inset-1.5 bg-sunlight", shape)} />}
+      <span className={cn("absolute inset-0", shape, won ? "bg-mist/60" : current ? "bg-mist" : edge)} />
+      <span className={cn("absolute inset-1", shape, open ? fill : "bg-night")} />
+      <span className={cn("relative font-title text-xl font-semibold", open ? "text-night" : "text-haze")}>
+        {Icon ? <Icon className="size-7" aria-hidden /> : open ? level.n : <Lock className="size-4" aria-hidden />}
+      </span>
     </span>
+  );
+  const under = (won || special || !open) && (
+    <span className="rounded-full bg-night px-2 py-0.5 text-xs text-haze">{won ? <Stars count={stars} /> : level.n}</span>
   );
   const body = (
     <>
-      {circle}
-      {(won || special || !open) && (
-        <span className="rounded-full bg-night px-2 py-0.5 text-xs text-haze">
-          {won ? <Stars count={stars} /> : level.n}
-        </span>
-      )}
+      {node}
+      {under && (beside ? <span className="absolute left-full ml-2 flex whitespace-nowrap">{under}</span> : under)}
     </>
   );
-  const shared = "flex flex-col items-center gap-1 rounded-2xl p-1";
+  const shared = "relative flex flex-col items-center gap-1 rounded-2xl p-1";
   return open ? (
     <Link href={href} aria-label={label} aria-current={current ? "step" : undefined} className={cn(shared, "play-focus transition-transform hover:scale-105 active:scale-95")}>
       {body}
@@ -125,13 +94,19 @@ export function LevelMap<P, B, M>({ game }: { game: PlayableGame<P, B, M> }) {
 
   const { levels } = game;
   const { chapters } = localize(game.texts);
-  const height = TOP + upOf(levels[levels.length - 1]);
+  const layout = game.theme?.layout ?? "winding";
+  const { points, path, height } = layoutOf(layout, levels);
+  const tower = layout === "tower";
+  /** Plots lie beside a path that leaves them room. */
+  const roomy = layout === "winding" || layout === "stairs" || layout === "arcs";
   const current = save && levels.find((level) => isOpen(save, levels, level.n) && !isWon(save, level.id))?.n;
+  // The place takes on the grade of the level the player is at.
+  const grade = gradeOf(levels[(current ?? levels.length) - 1].effort, game.grades);
   const starCount = save ? levels.reduce((sum, level) => sum + resultOf(save, level.id).stars, 0) : 0;
   const wallet = save && walletOf(save);
 
   return (
-    <div data-game={game.theme && game.id} className="play-screen min-h-dvh bg-theme-deep">
+    <div data-game={game.theme && game.id} data-grade={grade} className="play-screen min-h-dvh bg-theme-deep">
       <SaveWarning />
       <header className="sticky top-0 z-20 border-b border-haze/15 bg-night">
         <div className="mx-auto flex max-w-md items-center gap-2 px-2 py-2">
@@ -179,19 +154,45 @@ export function LevelMap<P, B, M>({ game }: { game: PlayableGame<P, B, M> }) {
           </p>
           {/* Plots lie on the side the path is not. */}
           {game.theme &&
+            roomy &&
             levels.map(({ n }, i) => (
               <span
                 key={n}
                 aria-hidden
                 className={cn(
                   "pointer-events-none absolute rounded-2xl shadow-block",
-                  xOf(n) > 50 ? "left-5" : "right-5",
+                  points[i].x > 50 ? "left-5" : "right-5",
                   ["h-16 w-20", "h-20 w-16", "h-14 w-24"][n % 3],
                   game.theme!.plots[i % game.theme!.plots.length],
                   // Near the middle of the path there is no room beside it.
-                  Math.abs(xOf(n) - 50) < 14 && "hidden",
+                  Math.abs(points[i].x - 50) < 14 && "hidden",
                 )}
-                style={{ bottom: upOf(levels[i]) - 32 }}
+                style={{ bottom: points[i].up - 32 }}
+              />
+            ))}
+          {/* A ring around every turn of eight levels. */}
+          {layout === "arcs" &&
+            points.map(({ up }, i) =>
+              i % 8 === 4 ? (
+                <span key={i} aria-hidden className="pointer-events-none absolute left-1/2 size-72 -translate-x-1/2 translate-y-1/2 rounded-full border-4 border-mist/15" style={{ bottom: up }} />
+              ) : null,
+            )}
+          {tower && (
+            <span aria-hidden className="shape-roof absolute left-1/2 h-16 w-60 -translate-x-1/2 bg-game-trio/50" style={{ bottom: points[points.length - 1].up + 46 }} />
+          )}
+          {/* A tower is built floor on floor: each level stands on a block of its own. */}
+          {tower &&
+            levels.map(({ n, kind }, i) => (
+              <span
+                key={n}
+                aria-hidden
+                className={cn(
+                  // The game's colors, but a floor's own size.
+                  game.theme!.plots[i % game.theme!.plots.length],
+                  "pointer-events-none absolute left-1/2 h-22 -translate-x-1/2 translate-y-1/2 rounded-md shadow-block",
+                  kind === "boss" ? "w-64" : n % 2 ? "w-44" : "w-48",
+                )}
+                style={{ bottom: points[i].up }}
               />
             ))}
           <svg className="absolute inset-0 size-full" viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" aria-hidden>
@@ -203,7 +204,7 @@ export function LevelMap<P, B, M>({ game }: { game: PlayableGame<P, B, M> }) {
               vectorEffect="non-scaling-stroke"
             />
             <path
-              d={pathOf(levels, height)}
+              d={pathOf(points, height, path)}
               className="fill-none stroke-mist/35"
               strokeWidth={6}
               strokeLinecap="round"
@@ -219,10 +220,10 @@ export function LevelMap<P, B, M>({ game }: { game: PlayableGame<P, B, M> }) {
                 className={cn(
                   "absolute text-center font-title text-lg font-medium",
                   game.theme
-                    ? cn("left-1/2 -translate-x-1/2 rounded-xl px-4 py-1 whitespace-nowrap text-night shadow-press-dark", CHAPTER_TINTS[(first.chapter - 1) % CHAPTER_TINTS.length])
+                    ? "left-1/2 -translate-x-1/2 rounded-xl bg-mist px-4 py-1 whitespace-nowrap text-night shadow-press-dark"
                     : "inset-x-0 text-mist",
                 )}
-                style={{ bottom: upOf(first) - 80 }}
+                style={{ bottom: points[first.n - 1].up - 96 }}
               >
                 {text.chapter(first.chapter, chapters[first.chapter - 1])}
               </h2>
@@ -234,9 +235,9 @@ export function LevelMap<P, B, M>({ game }: { game: PlayableGame<P, B, M> }) {
                   key={level.id}
                   ref={level.n === (current ?? levels.length) ? here : undefined}
                   className="absolute -translate-x-1/2 translate-y-1/2"
-                  style={{ left: `${xOf(level.n)}%`, bottom: upOf(level) }}
+                  style={{ left: `${points[level.n - 1].x}%`, bottom: points[level.n - 1].up }}
                 >
-                  <LevelNode level={level} save={save} href={`/games/${game.id}/${level.n}`} current={level.n === current} theme={game.theme} />
+                  <LevelNode level={level} save={save} href={`/games/${game.id}/${level.n}`} current={level.n === current} grade={gradeOf(level.effort, game.grades)} beside={tower} />
                 </li>
               ))}
             </ol>

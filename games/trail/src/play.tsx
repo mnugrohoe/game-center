@@ -22,13 +22,14 @@ export const trail: PlayableGame<TrailLevelPuzzle, TrailBoard, TrailMove> = {
   // Hills and stepping stones beside the path, and each level a marker on the way.
   theme: {
     plots: ["h-14 w-20 rounded-t-4xl rounded-b-md bg-game-trail/30", "h-8 w-16 rounded-full bg-mist/20", "h-12 w-16 rounded-t-4xl rounded-b-md bg-sunlight/30", "h-6 w-12 rounded-full bg-game-shikaku/30"],
-    shape: "rounded-4xl rounded-br-md",
-    won: "bg-game-trail",
+    layout: "winding",
   },
   id: "trail",
   name: "Trail",
   rules: trailRules,
   levels: trailLevels,
+  // From these efforts a level is normal, hard, and super hard.
+  grades: [50, 79, 113],
   Board: PlayBoard,
   texts: {
     en: {

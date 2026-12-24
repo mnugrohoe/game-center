@@ -21,11 +21,13 @@ const BOTTOM = { x: 0, y: 1, w: 3, h: 1 };
 
 export const shikaku: PlayableGame<ShikakuLevelPuzzle, Box[], ShikakuMove> = {
   art,
-  theme: { plots: ["bg-game-shikaku/40", "bg-sunlight/40", "bg-moonlight/40", "bg-dawn/40"], shape: "rounded-2xl", won: "bg-game-shikaku" },
+  theme: { plots: ["bg-game-shikaku/40", "bg-sunlight/40", "bg-moonlight/40", "bg-dawn/40"], layout: "rows" },
   id: "shikaku",
   name: "Shikaku",
   rules: shikakuRules,
   levels: shikakuLevels,
+  // From these efforts a level is normal, hard, and super hard.
+  grades: [46, 103, 155],
   Board: PlayBoard,
   texts: {
     en: {

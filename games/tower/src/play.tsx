@@ -25,13 +25,14 @@ export const tower: PlayableGame<TowerLevelPuzzle, TowerBoard, TowerMove> = {
   // Loose building blocks beside the path, and each level a block.
   theme: {
     plots: ["h-10 w-20 rounded-md bg-moonlight/30", "h-24 w-12 rounded-md bg-mist/20", "h-14 w-14 rounded-md bg-sunlight/30", "h-20 w-12 rounded-md bg-game-trio/30"],
-    shape: "rounded-md",
-    won: "bg-game-tower",
+    layout: "tower",
   },
   id: "tower",
   name: "Tower",
   rules: towerRules,
   levels: towerLevels,
+  // From these efforts a level is normal, hard, and super hard.
+  grades: [51, 61, 73],
   Board: PlayBoard,
   Answer,
   triesLeft: (puzzle, board, { attempts = 0 }) => attempts - guessesOf(puzzle, board),

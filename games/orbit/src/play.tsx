@@ -13,13 +13,14 @@ export const orbit: PlayableGame<OrbitLevelPuzzle, Grid, OrbitMove> = {
   // Planets beside the path, and each level won a small moon.
   theme: {
     plots: ["size-16 rounded-full bg-sunlight/40", "size-20 rounded-full bg-moonlight/30", "size-12 rounded-full bg-dawn/50", "size-14 rounded-full border-4 border-mist/30 bg-tile"],
-    shape: "rounded-full",
-    won: "bg-moonlight",
+    layout: "arcs",
   },
   id: "orbit",
   name: "Orbit",
   rules: orbitRules,
   levels: orbitLevels,
+  // From these efforts a level is normal, hard, and super hard.
+  grades: [52, 72, 91],
   Board: PlayBoard,
   texts: {
     en: {

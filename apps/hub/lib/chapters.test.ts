@@ -1,6 +1,7 @@
 // @vitest-environment node
 /** The rules every game's chapters follow (docs/DESIGN.md, "Difficulty"). */
 import { describe, expect, it } from "vitest";
+import { gradeOf, GRADES } from "@game-center/puzzle-core/game/grade";
 import { kings } from "@game-center/kings/play";
 import { orbit } from "@game-center/orbit/play";
 import { shikaku } from "@game-center/shikaku/play";
@@ -37,6 +38,13 @@ describe.each([orbit, kings, shikaku, trio, trail, tower])("$name chapters", (ga
       const lighter = levels.filter((level) => level.effort < boss.effort).length;
       expect(lighter / (levels.length - 1)).toBeGreaterThanOrEqual(0.8);
     }
+  });
+
+  it("show every grade, at least two of them in each chapter, and start a game easy", () => {
+    const grade = (level: (typeof game.levels)[number]) => gradeOf(level.effort, game.grades);
+    expect(grade(game.levels[0])).toBe("easy");
+    expect(new Set(game.levels.map(grade)).size).toBe(GRADES.length);
+    for (const levels of chapters) expect(new Set(levels.map(grade)).size).toBeGreaterThanOrEqual(2);
   });
 
   it("never hold the same board twice", () => {

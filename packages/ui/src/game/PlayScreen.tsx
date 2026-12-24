@@ -8,10 +8,12 @@ import { ChevronLeft, CircleQuestionMark, Pause, Redo2, RotateCcw, Undo2, X } fr
 import {
   buyTool, canPlayOn, canUse, elapsedAt, isOpen, remainingAt, resultOf, rulesOf, PLAY_ON_GEMS, TOOL_PRICE, walletOf, type Level, type Tool,
 } from "@game-center/puzzle-core/game";
+import { gradeOf } from "@game-center/puzzle-core/game/grade";
 import { cn } from "../cn";
 import { formatTime } from "../components/ui/tokens";
 import type { PlayableGame } from "./definition";
 import { Balance } from "./Balance";
+import { GRADE_LOOK, gradeNames } from "./grades";
 import { HowTo } from "./HowTo";
 import { useIdle } from "./idle";
 import { LoseScreen } from "./LoseScreen";
@@ -65,6 +67,7 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
   const save = useSave();
   const texts = localize(game.texts);
   const mapHref = `/games/${game.id}`;
+  const grade = gradeOf(level.effort, game.grades);
 
   const [open, setOpen] = useState<Open>(() =>
     !free && level.n === 1 && save && resultOf(save, level.id).plays === 0 ? { kind: "help" } : null,
@@ -160,7 +163,7 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
         : text.goalNormal;
 
   return (
-    <div data-game={game.theme && game.id} className="play-screen flex min-h-dvh flex-col overflow-x-clip bg-linear-to-t from-theme-deep to-theme-sky">
+    <div data-game={game.theme && game.id} data-grade={free ? undefined : grade} className="play-screen flex min-h-dvh flex-col overflow-x-clip bg-linear-to-t from-theme-deep to-theme-sky">
       <SaveWarning />
       <header className="mx-auto flex w-full max-w-md items-center gap-1 px-2 pt-2">
         {free ? (
@@ -172,7 +175,10 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
             <ChevronLeft className="size-6" aria-hidden />
           </Link>
         )}
-        <h1 className="flex-1 font-title text-xl font-semibold">{free?.title ?? text.level(level.n)}</h1>
+        <h1 className="flex flex-1 flex-col items-start font-title text-xl font-semibold">
+          {free?.title ?? text.level(level.n)}
+          {!free && <span className={cn("rounded-full px-2 text-xs font-bold text-night", GRADE_LOOK[grade].fill)}>{gradeNames[grade]}</span>}
+        </h1>
           {!free && <Balance coins={wallet.coins} gems={wallet.gems} className="gap-2 px-1 text-sm" />}
         <IconButton label={text.help} onClick={() => show({ kind: "help" })}>
           <CircleQuestionMark className="size-5" aria-hidden />

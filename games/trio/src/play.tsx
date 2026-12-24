@@ -15,13 +15,14 @@ export const trios: PlayableGame<TrioPuzzle, TrioBoard, TrioMove> = {
   // Loose cards beside the path, and each level a card.
   theme: {
     plots: ["h-20 w-14 -rotate-12 rounded-lg bg-mist/30", "h-20 w-14 rotate-6 rounded-lg bg-game-trio/40", "h-20 w-14 -rotate-3 rounded-lg bg-sunlight/30", "h-20 w-14 rotate-12 rounded-lg bg-dawn/40"],
-    shape: "rounded-lg",
-    won: "bg-game-trio",
+    layout: "cards",
   },
   id: "trio",
   name: "Trio",
   rules: trioRules,
   levels: trioLevels,
+  // From these efforts a level is normal, hard, and super hard.
+  grades: [46, 139, 211],
   Board: PlayBoard,
   texts: {
     en: {

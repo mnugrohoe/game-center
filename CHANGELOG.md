@@ -3,7 +3,12 @@
 ## Unreleased
 
 ### Added
-- About 100 levels in every game: five more chapters each, of 10 to 24 levels, with their own names and colours on the map.
+- About 100 levels in every game: five more chapters each, of 10 to 24 levels, with their own names.
+- Every level shows how hard it is before it is opened: easy, normal, hard, or super hard, each with its own color and
+  shape, and the map and play screen take on its mood.
+- A map layout of its own for every game.
+- Tower: the pegs, slots, and Guess button on one middle line, small clue pins, and a copy sign on every floor.
+- Orbit: a flat sun and moon on the board.
 
 ## 0.6.0 · 2026-12-24
 

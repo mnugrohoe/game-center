@@ -163,7 +163,7 @@ board, and not at all with reduced motion.
 
 - Home: the game played last as a wide cover with Play or Continue and its progress, then a card per game with its cover,
   level, and stars. Only numbers from the save; no ratings or player counts.
-- A themed game sets the shapes beside the path of its map, the shape of a level, and the colour of a won one; layout,
+- A themed game sets the shapes beside the path of its map and where its levels stand; layout,
   buttons, and dialogs stay shared. Ornaments never lie on a board or a touch target.
 
   | Themed | Beside the path | Levels |
@@ -217,7 +217,8 @@ They are chosen when the game joins the engine. The files there now are drafts, 
   the other pieces, so that their colours match the CSS: a shine turns the dark green grey, and the colour is a rule.
 - Tower: round pegs with their sign (red plus, yellow star, green triangle, blue line, purple diamond), an empty slot
   with a rim, a full yellow pin and a white ring as clue. The floors are `dusk` blocks on a tray. The slots, the pegs of
-  every floor, and the Guess button share one middle line; the pins are small (12 px), in two rows beside their floor.
+  every floor, and the Guess button share one middle line; the pins are small (12 px), in two rows beside their floor. Left of every floor stands a copy sign: a tap on the floor
+  fills the slots with its colors.
 - Kings: the crown and the cross on the board are flat `lucide` icons, which read better than 3D pieces on a small cell
   (decided by the owner on 2026-12-24). The regions stay flat CSS colours with thick `night`
   borders, not blocks: a block in every cell would blur where a region ends. The lower edge of a region shows.
@@ -251,12 +252,42 @@ Rules for pieces:
 ## Levels
 
 - A winding level map per game, in chapters. Chapters differ in length; no code may assume a
-  fixed number. Each chapter has its own name and colour (the colour of its name on the map, in this
-  order: `sunlight`, then Tailwind's `green-300`, `sky-300`, `pink-300`, `violet-300`, `orange-300`; `night` text). Own design and artwork.
+  fixed number. Each chapter has its own name and colour (its name stands on the map, on `mist` with `night` text). Own design and artwork.
 - Winning a level opens the next one. Old levels can be replayed. There are no lives.
 - Levels are a fixed catalogue in the repository, not generated while playing.
   First goal: about 100 levels per game; the number can grow.
 - **A released level never changes.** Difficulty corrections apply to new levels only.
+
+### Grades
+
+Every level has a grade, shown before it is opened. It comes from the bot's effort, with three fixed numbers per game
+(`grades` in `play.tsx`): fixed, so a released level keeps its grade when levels are added.
+
+| Grade | Shape on the map | Colour (Tailwind) | Sky of the map and the play screen |
+|---|---|---|---|
+| Easy | circle | `green-300` | the game's own |
+| Normal | rounded square | `sky-300` | leans to teal `#0a4a47` |
+| Hard | hexagon | `orange-300` | leans to brown `#633305` |
+| Super hard | burst | `fuchsia-300` | leans to plum `#6b0f3c` |
+
+- A locked level keeps its grade's shape and colour as an edge, with a lock and its number. The current one has a
+  `sunlight` ring around it. Boss and bonus signs stand on top of the grade.
+- The map takes the sky of the level the player is at; the play screen that of its level, and says the grade under the
+  level number.
+- Text on every sky keeps 4.5:1.
+
+### Map layouts
+
+| Game | Layout |
+|---|---|
+| Orbit | wide arcs, a ring around every turn of eight |
+| Trio | hands of three cards, the middle one higher; no path |
+| Tower | floor on floor straight up, a roof on top; stars beside the floor; no path |
+| Kings | castle stairs, up to one side and back |
+| Shikaku | plots in rows of three, snaking |
+| Trail | a winding trail |
+
+A chapter starts a layout anew. `packages/ui/src/game/layout.test.ts` checks that no two levels overlap on a 360 px screen.
 
 ### Difficulty
 
