@@ -24,6 +24,17 @@ colors are the player's own and never count. A placed number takes its mark from
 Classic, Jigsaw, Diagonal, Thermo, Killer, Jigsaw thermo, and Diagonal killer, on 4×4, 6×6, or 9×9. A variant shows its
 rule above the board. The guide to picking levels is [LEVELS.md](LEVELS.md). The released levels are all classic.
 
+The sandbox also plays Anti-knight, Anti-king, Kropki, XV, Odd and even, Arrow, German whisper, Renban, Palindrome,
+Sandwich, Little killer, and Skyscraper. Their dots, lines, and clues are `marks` on the puzzle (`src/lib/marks.ts`),
+and each rule is defined once in `src/lib/clues.ts`, which the hints, the solver, the generator, and the red cells all
+read. Not every dot or sign is drawn, so a missing one means nothing. X is always 10 and V is 5.
+
+## Sandbox: tier and seed
+
+Choosing a tier picks the share of given digits from the level recipes and keeps only a puzzle of that tier; the digits
+slider then has no effect. The same settings and seed give the same puzzle, until the generator changes: a level must
+store its puzzle, not only its seed. Out of reach, at any seed or nearly so: 4×4 above Easy, and often Super hard on 6×6.
+
 ## Killer helper
 
 Pick cells on a cage board and the line above it adds them up: the sums of the cages they touch (and how many cells
@@ -45,17 +56,18 @@ point of effort.
 | 1 | Full house | 1 |
 | 2 | Hidden single | 2 |
 | 3 | Naked single | 3 |
-| 4–7 | Variants only: cage single, thermometer order, cage sums, rule of 45 | 3–5 |
-| 8–9 | Pointing, claiming | 6, 7 |
-| 10–15 | Naked and hidden pair, triple, quad | 8–20 |
-| 16–19 | X-Wing, Skyscraper, 2-String Kite, Empty rectangle | 22–26 |
-| 20–22 | Swordfish, Unique rectangle (types 1, 2, 4), BUG+1 | 28–29 |
-| 23–26 | XY-Wing, XYZ-Wing, W-Wing, Simple coloring | 30–33 |
-| 27–30 | Finned X-Wing, Jellyfish, finned Swordfish, finned Jellyfish | 34–44 |
-| 31–33 | XY-Chain, alternating chain, ALS-XZ | 46–60 |
+| 4–17 | Variants only: cage single, thermometer order, odd or even, dots, X and V, the three lines, arrow, cage sums, rule of 45, and the three outside clues | 3–5 |
+| 18–19 | Pointing, claiming | 6, 7 |
+| 20–25 | Naked and hidden pair, triple, quad | 8–20 |
+| 26–29 | X-Wing, Skyscraper, 2-String Kite, Empty rectangle | 22–26 |
+| 30–32 | Swordfish, Unique rectangle (types 1, 2, 4), BUG+1 | 28–29 |
+| 33–36 | XY-Wing, XYZ-Wing, W-Wing, Simple coloring | 30–33 |
+| 37–40 | Finned X-Wing, Jellyfish, finned Swordfish, finned Jellyfish | 34–44 |
+| 41–43 | XY-Chain, alternating chain, ALS-XZ | 46–60 |
 
 Not included: forcing chains and other trial and error, and rare patterns such as Sue de Coq and Exocet. Unique
-rectangles and BUG+1 rely on the puzzle having one answer, and are left out on diagonal, thermometer, and cage boards.
+rectangles and BUG+1 rely on the puzzle having one answer, and are left out on every board with a rule that tells two
+places of a number apart: all variants but jigsaw.
 
 ## Chapter 1
 

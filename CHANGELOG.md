@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The Sudoku sandbox plays twelve more variants: Anti-knight, Anti-king, Kropki, XV, Odd and even, Arrow, German
+  whisper, Renban, Palindrome, Sandwich, Little killer, and Skyscraper (43 ways of thinking in all). It can ask for a
+  tier, and a seed gives the same puzzle again.
 - Sudoku can make Jigsaw, Diagonal, Thermo, and Killer puzzles, and two mixes of them, with four more ways of thinking
   (33 in all). A guide for picking levels by variant, size, and grade is in `games/sudoku/LEVELS.md`.
 - New game: Sudoku, with a first chapter of 20 levels from 4×4 to 9×9, a tool pad with corner marks, center marks, colors, and picking several cells, and hints that name the way of

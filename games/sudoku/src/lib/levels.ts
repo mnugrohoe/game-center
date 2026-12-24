@@ -20,23 +20,32 @@ export interface StoredLevel {
   diagonal?: boolean;
   cages?: number[][];
   thermos?: number[][];
+  antiKnight?: boolean;
+  antiKing?: boolean;
+  marks?: SudokuLevelPuzzle["marks"];
 }
 
-export const puzzleOf = ({ cells, regions, diagonal, cages, thermos }: StoredLevel): SudokuLevelPuzzle => ({
+export const puzzleOf = ({ cells, regions, diagonal, cages, thermos, antiKnight, antiKing, marks }: StoredLevel): SudokuLevelPuzzle => ({
   size: Math.sqrt(cells.length) as Size,
   givens: [...cells].map(Number),
   ...(regions && { regions: [...regions].map(Number) }),
   ...(diagonal && { diagonal }),
   ...(cages && { cages: cages.map(([sum, ...inside]): Cage => ({ sum, cells: inside })) }),
   ...(thermos && { thermos }),
+  ...(antiKnight && { antiKnight }),
+  ...(antiKing && { antiKing }),
+  ...(marks && { marks }),
 });
 
-export const storedOf = ({ givens, regions, diagonal, cages, thermos }: SudokuLevelPuzzle) => ({
+export const storedOf = ({ givens, regions, diagonal, cages, thermos, antiKnight, antiKing, marks }: SudokuLevelPuzzle) => ({
   cells: givens.join(""),
   ...(regions && { regions: regions.join("") }),
   ...(diagonal && { diagonal }),
   ...(cages && { cages: cages.map((cage) => [cage.sum, ...cage.cells]) }),
   ...(thermos && { thermos }),
+  ...(antiKnight && { antiKnight }),
+  ...(antiKing && { antiKing }),
+  ...(marks && { marks }),
 });
 
 export const sudokuLevels: Level<SudokuLevelPuzzle>[] = (data as StoredLevel[][])

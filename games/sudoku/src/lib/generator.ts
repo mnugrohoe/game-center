@@ -1,8 +1,10 @@
 /** Makes puzzles: a full board first, then the extra rules, then digits are taken away while one answer stays. */
 import { shuffle } from "@game-center/puzzle-core";
 import type { RngFn } from "@game-center/puzzle-core/types";
+import { support } from "./clues";
 import { bit, candidatesOf, count, digitsOf, shapeOf, sumSets, type Cage, type Shape, type Spec } from "./grid";
-import type { SudokuLevelPuzzle } from "./reason";
+import { marksFrom, type MarkKind } from "./marks";
+import { rateSudoku, type SudokuLevelPuzzle } from "./reason";
 
 /** The digits an extra rule still allows in an empty cell. */
 function allowedBy(shape: Shape, board: readonly number[]): (cell: number) => number {
@@ -49,6 +51,7 @@ function allowedBy(shape: Shape, board: readonly number[]): (cell: number) => nu
  */
 export function search(spec: Spec, values: readonly number[], limit: number, rng?: RngFn, budget = Infinity): number[][] | null {
   const shape = shapeOf(spec);
+  if (shape.clues.length > 0) return searchClues(shape, values, limit, rng, budget);
   const board = [...values];
   // Digits that already break a rule have no answer.
   if (board.some((v, i) => v && shape.peers[i].some((peer) => board[peer] === v))) return [];
@@ -81,6 +84,62 @@ export function search(spec: Spec, values: readonly number[], limit: number, rng
     }
   };
   walk();
+  return steps > budget && answers.length < limit ? null : answers;
+}
+
+/**
+ * The same for a board with clues. Before every guess, each clue and each peer strikes what it can, which keeps the
+ * search short.
+ */
+function searchClues(shape: Shape, values: readonly number[], limit: number, rng: RngFn | undefined, budget: number): number[][] | null {
+  const full = (1 << shape.size) - 1;
+  const answers: number[][] = [];
+  let steps = 0;
+  /** Narrows the masks until nothing changes; false when a cell or a clue has nothing left. */
+  const settle = (masks: number[], fresh: number[]): boolean => {
+    const touched = new Set(shape.clues);
+    const spread = [...fresh];
+    for (;;) {
+      for (let cell = spread.pop(); cell !== undefined; cell = spread.pop()) {
+        for (const peer of shape.peers[cell]) {
+          if (!(masks[peer] & masks[cell])) continue;
+          masks[peer] &= ~masks[cell];
+          if (!masks[peer]) return false;
+          if (count(masks[peer]) === 1) spread.push(peer);
+          for (const clue of shape.clues) if (clue.cells.includes(peer)) touched.add(clue);
+        }
+      }
+      const [clue] = touched;
+      if (!clue) return true;
+      touched.delete(clue);
+      const kept = support(clue, clue.cells.map((cell) => masks[cell]));
+      for (let i = 0; i < kept.length; i++) {
+        const cell = clue.cells[i];
+        if ((masks[cell] & kept[i]) === masks[cell]) continue;
+        masks[cell] &= kept[i];
+        if (!masks[cell]) return false;
+        if (count(masks[cell]) === 1) spread.push(cell);
+        for (const other of shape.clues) if (other.cells.includes(cell)) touched.add(other);
+      }
+    }
+  };
+  const walk = (masks: number[]): void => {
+    if (++steps > budget) return;
+    let best = -1;
+    for (let i = 0; i < masks.length; i++) {
+      if (count(masks[i]) > 1 && (best < 0 || count(masks[i]) < count(masks[best]))) best = i;
+    }
+    if (best < 0) return void answers.push(masks.map((mask) => digitsOf(mask)[0]));
+    const digits = rng ? shuffle(digitsOf(masks[best]), rng) : digitsOf(masks[best]);
+    for (const digit of digits) {
+      const next = [...masks];
+      next[best] = bit(digit);
+      if (settle(next, [best])) walk(next);
+      if (answers.length >= limit || steps > budget) return;
+    }
+  };
+  const start = values.map((v) => (v ? bit(v) : full));
+  if (settle(start, values.flatMap((v, i) => (v ? [i] : [])))) walk(start);
   return steps > budget && answers.length < limit ? null : answers;
 }
 
@@ -212,6 +271,10 @@ export interface Wanted {
   diagonal?: boolean;
   thermo?: boolean;
   killer?: boolean;
+  antiKnight?: boolean;
+  antiKing?: boolean;
+  /** A drawn variant. */
+  clue?: MarkKind;
   /** At least this many digits stay. */
   givens: number;
 }
@@ -224,10 +287,20 @@ const BUDGET = 4000;
  * printed puzzle. Null when this try found no full board or the rules alone do not give one answer.
  */
 export function makeSudoku(wanted: Wanted, rng: RngFn): SudokuLevelPuzzle | null {
-  const { size, jigsaw, diagonal, thermo, killer, givens } = wanted;
-  const spec: Spec = { size, ...(jigsaw && { regions: makeRegions(size, rng) }), ...(diagonal && { diagonal }) };
+  const { size, jigsaw, diagonal, thermo, killer, antiKnight, antiKing, clue, givens } = wanted;
+  const spec: Spec = {
+    size,
+    ...(jigsaw && { regions: makeRegions(size, rng) }),
+    ...(diagonal && { diagonal }),
+    ...(antiKnight && { antiKnight }),
+    ...(antiKing && { antiKing }),
+  };
   const full = search(spec, Array(size * size).fill(0), 1, rng, BUDGET)?.[0];
   if (!full) return null;
+  if (clue) {
+    spec.marks = marksFrom(clue, full, rng);
+    if (!spec.marks.edges?.length && !spec.marks.parity?.length && !spec.marks.lines?.length && !spec.marks.arrows?.length && !spec.marks.outside?.length) return null;
+  }
   if (thermo) spec.thermos = makeThermos(size, full, size === 9 ? 7 : size === 6 ? 4 : 2, rng);
   if (killer) {
     const cages = makeCages(size, full, size === 9 ? 4 : 3, rng);
@@ -244,8 +317,11 @@ export function makeSudoku(wanted: Wanted, rng: RngFn): SudokuLevelPuzzle | null
     if (left - pair.length < givens) continue;
     const kept = pair.map((i) => values[i]);
     for (const i of pair) values[i] = 0;
-    if (search(puzzle, values, 2, undefined, BUDGET)?.length === 1) left -= pair.length;
+    // With clues, a digit leaves only while the ways of thinking still solve the board, which also proves one answer.
+    const one = clue ? rateSudoku({ ...puzzle, givens: values }) !== null : search(puzzle, values, 2, undefined, BUDGET)?.length === 1;
+    if (one) left -= pair.length;
     else pair.forEach((i, k) => (values[i] = kept[k]));
   }
-  return { ...puzzle, givens: values };
+  // The clue boards were never searched: a full board with no digit taken still has to be solvable.
+  return clue && !rateSudoku({ ...puzzle, givens: values }) ? null : { ...puzzle, givens: values };
 }

@@ -9,7 +9,7 @@ import { TECHNIQUES } from "./techniques";
 
 const SINGLES = ["fullHouse", "hiddenSingle", "nakedSingle"];
 /** The rules of a variant have their own tests, in variants.test.ts. */
-const VARIANT = ["cageSingle", "thermoOrder", "cageSums", "fortyFive"];
+const VARIANT = ["cageSingle", "thermoOrder", "cageSums", "fortyFive", "parity", "dot", "sign", "whisper", "renban", "palindrome", "arrow", "sandwich", "skyscraperClue", "littleKiller"];
 type Fixture = { givens: string; values: string; cand: number[] };
 
 const sound = (answer: number[], step: NonNullable<ReturnType<(typeof TECHNIQUES)[number]["find"]>>) =>

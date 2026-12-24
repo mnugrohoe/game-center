@@ -2,6 +2,10 @@
 
 export type Size = 4 | 6 | 9;
 
+import { bit, count, digitsOf } from "./bits";
+import { cluesOf, type Clue } from "./clues";
+import type { Marks } from "./marks";
+
 /** A cage: its cells hold different digits that add up to the sum. */
 export interface Cage {
   sum: number;
@@ -18,6 +22,11 @@ export interface Spec {
   cages?: Cage[];
   /** Digits grow along each line, from its bulb (the first cell). */
   thermos?: number[][];
+  /** Cells a chess knight's step, or a king's step, apart never hold the same digit. */
+  antiKnight?: boolean;
+  antiKing?: boolean;
+  /** Dots, signs, lines, arrows, and outside clues. */
+  marks?: Marks;
 }
 
 export interface Shape {
@@ -37,13 +46,19 @@ export interface Shape {
   boxOf: number[];
   cages: Cage[];
   thermos: number[][];
+  clues: Clue[];
+  antiKnight: boolean;
+  antiKing: boolean;
 }
 
 const BOXES: Record<Size, [rows: number, cols: number]> = { 4: [2, 2], 6: [2, 3], 9: [3, 3] };
 const plain = new Map<Size, Shape>();
 const made = new WeakMap<Spec, Shape>();
 
-function build({ size, regions, diagonal, cages = [], thermos = [] }: Spec): Shape {
+const KNIGHT = [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]];
+const KING = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
+
+function build({ size, regions, diagonal, cages = [], thermos = [], antiKnight = false, antiKing = false, marks }: Spec): Shape {
   const [boxRows, boxCols] = BOXES[size];
   const range = Array.from({ length: size }, (_, i) => i);
   const rows = range.map((r) => range.map((c) => r * size + c));
@@ -57,10 +72,18 @@ function build({ size, regions, diagonal, cages = [], thermos = [] }: Spec): Sha
   const diagonals = diagonal ? [range.map((i) => i * size + i), range.map((i) => i * size + size - 1 - i)] : [];
   const units = [...rows, ...cols, ...boxes, ...diagonals];
   const together = [...units, ...cages.map((cage) => cage.cells)];
+  const jumps = [...(antiKnight ? KNIGHT : []), ...(antiKing ? KING : [])];
+  const apart = (cell: number) =>
+    jumps.flatMap(([dr, dc]) => {
+      const r = Math.floor(cell / size) + dr;
+      const c = (cell % size) + dc;
+      return r >= 0 && r < size && c >= 0 && c < size ? [r * size + c] : [];
+    });
   const peers = boxOf.map((_, cell) =>
-    [...new Set(together.filter((group) => group.includes(cell)).flat())].filter((other) => other !== cell),
+    [...new Set([...together.filter((group) => group.includes(cell)).flat(), ...apart(cell)])].filter((other) => other !== cell),
   );
-  return { size, boxRows, boxCols, rows, cols, boxes, diagonals, units, peers, boxOf, cages, thermos };
+  const clues = cluesOf(size, marks);
+  return { size, boxRows, boxCols, rows, cols, boxes, diagonals, units, peers, boxOf, cages, thermos, clues, antiKnight, antiKing };
 }
 
 /** The shape of a plain board by its size, or of a puzzle with its extra rules. */
@@ -75,19 +98,7 @@ export function shapeOf(spec: Size | Spec): Shape {
   return known;
 }
 
-export const bit = (digit: number): number => 1 << (digit - 1);
-
-export const count = (mask: number): number => {
-  let n = 0;
-  for (let m = mask; m; m &= m - 1) n++;
-  return n;
-};
-
-export const digitsOf = (mask: number): number[] => {
-  const digits: number[] = [];
-  for (let d = 1; mask >> (d - 1); d++) if (mask & bit(d)) digits.push(d);
-  return digits;
-};
+export { bit, count, digitsOf };
 
 /** What each empty cell can still hold, from the placed digits alone. A filled cell has none. */
 export const candidatesOf = (shape: Shape, values: readonly number[]): number[] =>

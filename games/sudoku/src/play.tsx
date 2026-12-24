@@ -48,6 +48,16 @@ const REASONS: Record<string, string> = {
   cageSingle: "The other numbers of this cage leave one number for the last cell.",
   thermoOrder: "Numbers rise from the bulb, so some are too low or too high here.",
   cageSums: "Only some sets of numbers reach the sum of this cage.",
+  parity: "A grey circle takes odd numbers only, a grey square even ones.",
+  dot: "The dot leaves only some numbers for these two cells.",
+  sign: "The sign leaves only some pairs for these two cells.",
+  whisper: "Neighbours on this line must be far apart.",
+  renban: "This line holds numbers that follow each other.",
+  palindrome: "This line reads the same from both ends.",
+  arrow: "The arrow must add up to the number in its circle.",
+  sandwich: "Only some places of 1 and the highest number give this sum.",
+  skyscraperClue: "Only some orders show this many from the side.",
+  littleKiller: "Only some numbers let this diagonal reach its sum.",
   fortyFive: "A row, column, or box always adds up to the same total, so its cages settle the last cell.",
 };
 
@@ -69,8 +79,8 @@ export const sudoku: PlayableGame<SudokuLevelPuzzle, SudokuBoard, SudokuMove> = 
     en: {
       chapters: ["First Grid"],
       answer: (puzzle, board) => {
-        const { repeat, sum, order } = conflictsOf(puzzle, board.digits);
-        return repeat ? "The same number twice." : sum ? "A cage does not add up." : order ? "A thermometer does not rise." : null;
+        const { repeat, sum, order, clue } = conflictsOf(puzzle, board.digits);
+        return repeat ? "The same number twice." : sum ? "A cage does not add up." : order ? "A thermometer does not rise." : clue ? "A clue is broken." : null;
       },
       howTo: [
         {

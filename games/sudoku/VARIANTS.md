@@ -70,11 +70,11 @@ setter's own inventions.
 Left out on purpose: snake, loop, shading, and chaos construction. They ask the player to draw or deduce shapes, which
 needs other input, other checks, and another generator.
 
-## Drawn already
+## Built in the sandbox
 
-Kropki, XV, odd and even, arrow, German whisper, renban, palindrome, sandwich, little killer, and skyscraper can be
-drawn, and are shown at `/sandbox/sudoku/boards`. They have no rules, hints, or generator yet. The drawing types are in
-`src/lib/marks.ts`; when a rule is built, its field moves into `Spec`.
+Since this survey, these play in the sandbox, with hints and tier: Anti-knight, Anti-king, Kropki, XV, odd and even,
+arrow, German whisper, renban, palindrome, sandwich, little killer, and skyscraper. The "Fit" column above is from
+before. Their drawings are also shown at `/sandbox/sudoku/boards`. None is in a released level.
 
 ## Adding one
 

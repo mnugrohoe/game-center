@@ -1,7 +1,6 @@
 /**
- * The drawings of variants that have no rules yet: dots, signs, lines, arrows, and clues outside the board. Only the
- * board draws them; the rules, hints, and generator do not know them. `marksFrom` reads them off a solved board, so
- * every example shown is true.
+ * The drawings of variants: dots, signs, lines, arrows, and clues outside the board. Their rules are in clues.ts.
+ * `marksFrom` reads them off a solved board, so every mark is true. Not every possible one is drawn.
  */
 import { shuffle } from "@game-center/puzzle-core";
 import type { RngFn } from "@game-center/puzzle-core/types";
@@ -18,6 +17,8 @@ export interface Marks {
   parity?: { cell: number; odd: boolean }[];
   /** A number beside a row or a column, outside the board. A little killer clue also points along its diagonal. */
   outside?: { side: "top" | "left" | "right"; at: number; value: number; points?: "down-left" | "down-right" }[];
+  /** What the clues without a direction count. */
+  outsideKind?: "sandwich" | "skyscraper";
 }
 
 export type MarkKind = "kropki" | "xv" | "parity" | "arrow" | LineKind | "sandwich" | "littleKiller" | "skyscraper";
@@ -86,7 +87,7 @@ export function marksFrom(kind: MarkKind, answer: readonly number[], rng: RngFn)
       const [low, high] = [at(a), at(b)].sort((x, y) => x - y);
       const found: EdgeKind | null =
         kind === "xv"
-          ? low + high === size + 1 ? "x" : low + high === (size + 1) / 2 ? "v" : null
+          ? low + high === 10 ? "x" : low + high === 5 ? "v" : null
           : high === low * 2 ? "black" : high - low === 1 ? "white" : null;
       return found ? [{ a, b, kind: found }] : [];
     });
@@ -118,6 +119,7 @@ export function marksFrom(kind: MarkKind, answer: readonly number[], rng: RngFn)
   ]);
   if (kind === "sandwich") {
     return {
+      outsideKind: kind,
       outside: lineNumbers.map(({ side, at: index, line }) => {
         const [from, to] = [line.indexOf(1), line.indexOf(size)].sort((x, y) => x - y);
         return { side, at: index, value: line.slice(from + 1, to).reduce((a, b) => a + b, 0) };
@@ -126,7 +128,7 @@ export function marksFrom(kind: MarkKind, answer: readonly number[], rng: RngFn)
   }
   if (kind === "skyscraper") {
     const seen = (line: number[]) => line.filter((height, i) => line.slice(0, i).every((other) => other < height)).length;
-    return { outside: lineNumbers.map(({ side, at: index, line }) => ({ side, at: index, value: seen(line) })) };
+    return { outsideKind: kind, outside: lineNumbers.map(({ side, at: index, line }) => ({ side, at: index, value: seen(line) })) };
   }
   // Little killer: from the top edge down a diagonal, to the right or to the left.
   const clues = some(range.slice(1, size - 1), 4).map((start, i) => {

@@ -1,5 +1,6 @@
 /** Sudoku for the shared engine: packages/puzzle-core/src/game/contract.ts. */
 import type { GameRules } from "@game-center/puzzle-core/game";
+import { support } from "./clues";
 import { findAnswers } from "./generator";
 import { bit, shapeOf } from "./grid";
 import { nextDigit, type SudokuLevelPuzzle } from "./reason";
@@ -46,11 +47,12 @@ export interface Conflicts {
   repeat: boolean;
   sum: boolean;
   order: boolean;
+  clue: boolean;
 }
 
-/** Equal digits that see each other, full cages with another sum, and thermometers that do not rise. */
+/** Equal digits that see each other, full cages with another sum, thermometers that do not rise, and broken clues. */
 export function conflictsOf(puzzle: SudokuLevelPuzzle, digits: readonly number[]): Conflicts {
-  const { peers, cages, thermos } = shapeOf(puzzle);
+  const { peers, cages, thermos, clues, size } = shapeOf(puzzle);
   const cells = new Set<number>();
   let pairs = 0;
   let sum = false;
@@ -86,7 +88,17 @@ export function conflictsOf(puzzle: SudokuLevelPuzzle, digits: readonly number[]
       }
     });
   }
-  return { cells, pairs, repeat, sum, order };
+  let clue = false;
+  for (const one of clues) {
+    const filled = one.cells.filter((cell) => digits[cell]);
+    // Broken when no digits in the open cells could keep it.
+    const masks = one.cells.map((cell) => (digits[cell] ? bit(digits[cell]) : (1 << size) - 1));
+    if (filled.length === 0 || support(one, masks).some((mask) => mask > 0)) continue;
+    for (const cell of filled) cells.add(cell);
+    clue = true;
+    pairs++;
+  }
+  return { cells, pairs, repeat, sum, order, clue };
 }
 
 const wrongCells = (puzzle: SudokuLevelPuzzle, { digits }: SudokuBoard): number[] => {

@@ -10,7 +10,10 @@ import { rateSudoku, type Rating, type SudokuLevelPuzzle } from "./reason";
 /** From these efforts a level is normal, hard, and super hard. */
 export const GRADE_CUTS: GradeCuts = [40, 80, 130];
 
-export type Variant = "classic" | "jigsaw" | "diagonal" | "thermo" | "killer" | "jigsawThermo" | "diagonalKiller";
+export type Variant =
+  | "classic" | "jigsaw" | "diagonal" | "thermo" | "killer" | "jigsawThermo" | "diagonalKiller"
+  | "antiKnight" | "antiKing" | "kropki" | "xv" | "parity" | "arrow" | "whisper" | "renban" | "palindrome"
+  | "sandwich" | "littleKiller" | "skyscraper";
 
 export const VARIANTS: Record<Variant, { name: string; rules: Omit<Wanted, "size" | "givens"> }> = {
   classic: { name: "Classic", rules: {} },
@@ -20,10 +23,22 @@ export const VARIANTS: Record<Variant, { name: string; rules: Omit<Wanted, "size
   killer: { name: "Killer", rules: { killer: true } },
   jigsawThermo: { name: "Jigsaw thermo", rules: { jigsaw: true, thermo: true } },
   diagonalKiller: { name: "Diagonal killer", rules: { diagonal: true, killer: true } },
+  antiKnight: { name: "Anti-knight", rules: { antiKnight: true } },
+  antiKing: { name: "Anti-king", rules: { antiKing: true } },
+  kropki: { name: "Kropki", rules: { clue: "kropki" } },
+  xv: { name: "XV", rules: { clue: "xv" } },
+  parity: { name: "Odd and even", rules: { clue: "parity" } },
+  arrow: { name: "Arrow", rules: { clue: "arrow" } },
+  whisper: { name: "German whisper", rules: { clue: "whisper" } },
+  renban: { name: "Renban", rules: { clue: "renban" } },
+  palindrome: { name: "Palindrome", rules: { clue: "palindrome" } },
+  sandwich: { name: "Sandwich", rules: { clue: "sandwich" } },
+  littleKiller: { name: "Little killer", rules: { clue: "littleKiller" } },
+  skyscraper: { name: "Skyscraper", rules: { clue: "skyscraper" } },
 };
 
 /** The share of cells given at the start, from a lot to as few as possible. */
-const GIVEN: Record<Grade, [most: number, fewest: number]> = {
+export const GIVEN: Record<Grade, [most: number, fewest: number]> = {
   easy: [0.7, 0.4],
   normal: [0.55, 0.3],
   hard: [0.4, 0],

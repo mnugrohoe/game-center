@@ -97,3 +97,40 @@ describe("Sudoku variants", () => {
     expect(rateSudoku(picked.puzzle)).toEqual(picked.rating);
   });
 });
+
+describe("Sudoku sandbox tiers", () => {
+  const values = { ...presets[0].values, shape: 3, upTo: 99, atLeast: 1 };
+  const first = (tier: number, variant: Variant) => {
+    const kind = Object.keys(VARIANTS).indexOf(variant) + 1;
+    for (let seed = 1; seed <= 200; seed++) {
+      const made = make({ ...values, variant: kind, tier }, mkRng(seed));
+      if (made) return { seed, puzzle: made.puzzle };
+    }
+    return null;
+  };
+
+  it.each(["classic", "kropki", "sandwich"] as Variant[])("%s: the same tier and seed give the same puzzle", { timeout: 120_000 }, (variant) => {
+    const found = first(2, variant);
+    expect(found).not.toBeNull();
+    const again = make({ ...values, variant: Object.keys(VARIANTS).indexOf(variant) + 1, tier: 2 }, mkRng(found!.seed));
+    expect(again?.puzzle).toEqual(found!.puzzle);
+  });
+});
+
+describe("Sudoku clue rules", () => {
+  const board = (marks: NonNullable<Spec["marks"]>, digits: Record<number, number>) =>
+    conflictsOf(empty({ size: 9, marks }), Array.from({ length: 81 }, (_, i) => digits[i] ?? 0)).clue;
+
+  it("marks a broken clue, and leaves one that can still be kept", () => {
+    const xv: Spec["marks"] = { edges: [{ a: 0, b: 1, kind: "x" }] };
+    expect(board(xv, { 0: 3, 1: 6 })).toBe(true);
+    expect(board(xv, { 0: 3, 1: 7 })).toBe(false);
+    expect(board(xv, { 0: 3 })).toBe(false);
+    const arrow: Spec["marks"] = { arrows: [[0, 1, 2]] };
+    expect(board(arrow, { 0: 2, 1: 5 })).toBe(true);
+    expect(board(arrow, { 0: 9, 1: 5 })).toBe(false);
+    const sandwich: Spec["marks"] = { outsideKind: "sandwich", outside: [{ side: "left", at: 0, value: 5 }] };
+    expect(board(sandwich, { 0: 1, 1: 6, 2: 9 })).toBe(true);
+    expect(board(sandwich, { 0: 1, 1: 5, 2: 9 })).toBe(false);
+  });
+});

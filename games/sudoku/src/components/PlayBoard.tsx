@@ -6,7 +6,6 @@ import { cn } from "@game-center/ui/cn";
 import { beat, localize, type BoardProps } from "@game-center/ui/game";
 import { digitsOf, shapeOf, type Shape } from "../lib/grid";
 import type { SudokuLevelPuzzle } from "../lib/reason";
-import type { Marks } from "../lib/marks";
 import { CellMarks, EdgeMarks, OutsideMarks } from "./Marks";
 import { conflictsOf, placeKey, type Mode, type SudokuBoard, type SudokuMove } from "../lib/rules";
 import { leftoverOf, sumsOf } from "../lib/sums";
@@ -33,6 +32,20 @@ const text = localize({
     diagonal: "Diagonals count too.",
     thermo: "Thermometers rise from the bulb.",
     killer: "Cages add up, no repeats.",
+    antiKnight: "A knight's step never repeats.",
+    antiKing: "A king's step never repeats.",
+    white: "White dot: 1 apart.",
+    black: "Black: double.",
+    signs: "X adds to 10, V to 5.",
+    missing: "Not all are shown.",
+    parity: "Circle odd, square even.",
+    whisper: (gap: number) => `Line neighbours differ by ${gap}+.`,
+    renban: "Purple lines: numbers in a run.",
+    palindrome: "Grey lines read both ways.",
+    arrow: "Arrows add up to their circle.",
+    sandwich: (high: number) => `Outside: sum between 1 and ${high}.`,
+    skyscraper: "Outside: heights seen from there.",
+    littleKiller: "Outside: sum of the diagonal.",
     sum: (n: number) => `cage sum ${n}`,
     onThermo: (n: number) => `thermometer, step ${n}`,
     onDiagonal: "diagonal",
@@ -114,15 +127,13 @@ interface GridProps {
   won?: boolean;
   /** The board of the guide, with smaller digits. */
   small?: boolean;
-  /** Drawings of variants that have no rules yet. */
-  marks?: Marks;
 }
 
 const NONE: ReadonlySet<string> = new Set();
 
 /** The board alone, also used by the guide. */
-export function Grid({ puzzle, board, picked = [], onPick, onKey, wrong = NONE, hinted = null, because = NONE, won, small, marks }: GridProps) {
-  const { size, givens } = puzzle;
+export function Grid({ puzzle, board, picked = [], onPick, onKey, wrong = NONE, hinted = null, because = NONE, won, small }: GridProps) {
+  const { size, givens, marks } = puzzle;
   const shape = shapeOf(puzzle);
   const { peers, boxOf, cages, thermos, diagonals } = shape;
   const conflicts = conflictsOf(puzzle, board.digits).cells;
@@ -140,7 +151,7 @@ export function Grid({ puzzle, board, picked = [], onPick, onKey, wrong = NONE, 
     return cell === undefined ? null : Number(cell);
   };
   // Room for outside clues makes the cells small, and a tall digit would stretch its row.
-  const digitSize = small || marks?.outside ? "text-lg leading-none" : size === 9 ? "text-2xl" : size === 6 ? "text-3xl" : "text-4xl";
+  const digitSize = small || marks?.outside ? "text-lg leading-none" : size === 9 ? "text-2xl leading-none" : size === 6 ? "text-3xl leading-none" : "text-4xl leading-none";
 
   return (
     <div className="rounded-2xl border-2 border-dusk bg-night p-1 shadow-press-dark">
@@ -278,7 +289,28 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hinted, because, won, 
   const [mode, setMode] = useState<Mode>("digit");
   const [many, setMany] = useState(false);
   const none = picked.length === 0;
-  const variant = [puzzle.regions && text.jigsaw, puzzle.diagonal && text.diagonal, puzzle.thermos && text.thermo, puzzle.cages && text.killer].filter(Boolean);
+  const { marks } = puzzle;
+  const kinds = new Set([...(marks?.edges ?? []).map((edge) => edge.kind), ...(marks?.lines ?? []).map((line) => line.kind)]);
+  const variant = [
+    puzzle.regions && text.jigsaw,
+    puzzle.diagonal && text.diagonal,
+    puzzle.thermos && text.thermo,
+    puzzle.cages && text.killer,
+    puzzle.antiKnight && text.antiKnight,
+    puzzle.antiKing && text.antiKing,
+    kinds.has("white") && text.white,
+    kinds.has("black") && text.black,
+    (kinds.has("x") || kinds.has("v")) && text.signs,
+    marks?.edges && text.missing,
+    marks?.parity && text.parity,
+    kinds.has("whisper") && text.whisper(Math.floor((size + 1) / 2)),
+    kinds.has("renban") && text.renban,
+    kinds.has("palindrome") && text.palindrome,
+    marks?.arrows && text.arrow,
+    marks?.outsideKind === "sandwich" && text.sandwich(size),
+    marks?.outsideKind === "skyscraper" && text.skyscraper,
+    marks?.outside?.some((clue) => clue.points) && text.littleKiller,
+  ].filter(Boolean);
 
   // With cells picked on a cage board, the line of the rule adds them up.
   const sums = puzzle.cages && !won && !none ? sumsOf(puzzle.cages, board.digits, picked) : null;
@@ -372,7 +404,7 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hinted, because, won, 
         variant.length > 0 && <p className="text-center text-xs font-bold text-mist">{variant.join(" ")}</p>
       )}
       {/* The board gives up the height that the rule takes, so that the pad and the tools stay on the screen. */}
-      <div className={cn(variant.length > 0 && "px-3")}>
+      <div className={cn(variant.length > 0 && "px-3", marks?.outside && "px-6 pt-6")}>
         <Grid puzzle={puzzle} board={board} picked={won ? [] : picked} onPick={pick} onKey={onKey} wrong={wrong} hinted={hinted} because={rest ? new Set([...because, ...rest.cells.map(placeKey)]) : because} won={won} />
       </div>
       <div role="group" aria-label={text.pad} className="grid grid-cols-5 gap-1.5">

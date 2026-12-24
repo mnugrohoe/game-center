@@ -32,7 +32,7 @@ export default function SudokuBoards() {
             Sandbox
           </a>
           <h1 className="font-title text-2xl font-semibold">Sudoku boards</h1>
-          <p className="text-sm text-haze">Drawings of variants to come. They cannot be played yet.</p>
+          <p className="text-sm text-haze">How each variant looks. Play them in the Sudoku sandbox.</p>
         </header>
         {BOARDS.map(([kind, name, rule], i) => {
           const marks = marksFrom(kind, ANSWER, mkRng(i + 1));
@@ -42,7 +42,7 @@ export default function SudokuBoards() {
               <p className="text-sm text-haze">{rule}</p>
               {/* Room for the clues outside the board. */}
               <div className={marks.outside ? "px-6 pt-6" : undefined}>
-                <Grid puzzle={PUZZLE} board={BOARD} marks={marks} />
+                <Grid puzzle={{ ...PUZZLE, marks }} board={BOARD} />
               </div>
             </section>
           );

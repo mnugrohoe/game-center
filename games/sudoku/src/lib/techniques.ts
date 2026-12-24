@@ -3,6 +3,7 @@
  * and the sandbox all read this list. None of them guesses: each step is a proof from the candidates.
  */
 import { bit, choose, count, digitsOf, sumSets, type Shape } from "./grid";
+import { support } from "./clues";
 
 export interface State {
   shape: Shape;
@@ -130,6 +131,21 @@ function thermoOrder(state: State): Step | null {
   }
   return null;
 }
+
+/** A dot, sign, line, arrow, or outside clue: only the digits that can still keep it stay. */
+const clue = (id: string) => (state: State): Step | null => {
+  for (const one of state.shape.clues) {
+    if (one.id !== id) continue;
+    const masks = one.cells.map((cell) => (state.values[cell] ? bit(state.values[cell]) : state.cand[cell]));
+    const kept = support(one, masks);
+    const remove = one.cells.flatMap((cell, i) =>
+      state.values[cell] ? [] : digitsOf(state.cand[cell] & ~kept[i]).map((d): Removal => [cell, d]),
+    );
+    const step = removing(state, remove, one.cells);
+    if (step) return step;
+  }
+  return null;
+};
 
 /** A row, column, or box always adds up to the same: its cages leave the last cell no choice. */
 function fortyFive(state: State): Step | null {
@@ -405,7 +421,8 @@ function wWing(state: State): Step | null {
 }
 
 /** The uniqueness patterns hold only where no rule tells two places of a digit apart. */
-const swappable = ({ shape }: State): boolean => shape.diagonals.length + shape.cages.length + shape.thermos.length === 0;
+const swappable = ({ shape }: State): boolean =>
+  !shape.antiKnight && !shape.antiKing && shape.diagonals.length + shape.cages.length + shape.thermos.length + shape.clues.length === 0;
 
 /* Uniqueness: a real puzzle has one answer, so four cells may never be left free to swap two digits. */
 
@@ -577,8 +594,18 @@ export const TECHNIQUES: readonly Technique[] = [
   technique("nakedSingle", "Naked single", 3, nakedSingle),
   technique("cageSingle", "Cage single", 3, cageSingle),
   technique("thermoOrder", "Thermometer order", 4, thermoOrder),
+  technique("parity", "Odd or even", 4, clue("parity")),
+  technique("dot", "Dots", 4, clue("dot")),
+  technique("sign", "X and V", 4, clue("sign")),
+  technique("whisper", "Whisper line", 4, clue("whisper")),
+  technique("renban", "Renban line", 4, clue("renban")),
+  technique("palindrome", "Palindrome", 4, clue("palindrome")),
+  technique("arrow", "Arrow sum", 4, clue("arrow")),
   technique("cageSums", "Cage sums", 4, cageSums),
   technique("fortyFive", "Rule of 45", 5, fortyFive),
+  technique("sandwich", "Sandwich clue", 5, clue("sandwich")),
+  technique("skyscraperClue", "Skyscraper clue", 5, clue("skyscraper")),
+  technique("littleKiller", "Little killer", 5, clue("littleKiller")),
   technique("pointing", "Pointing", 6, pointing),
   technique("claiming", "Claiming", 7, claiming),
   technique("nakedPair", "Naked pair", 8, nakedSet(2)),
