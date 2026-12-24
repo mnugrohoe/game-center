@@ -64,6 +64,19 @@ is about 40 px on a phone.
 `src/lib/regions.ts` makes the boards: it places the kings, grows a region around each, then moves borders until one
 solution is left. The random boards of the sandbox nearly always have many solutions.
 
+## Chapters 2 to 6
+
+| Chapter | Levels | Boards | Estimated time of a level | Boss |
+|---|---|---|---|---|
+| 2. Rose Garden | 16 | 5×5 to 8×8 | 38 to 166 s | 166 s, limit 300 s |
+| 3. Great Hall | 10 | 6×6 to 8×8 | 70 to 174 s | 174 s, limit 310 s |
+| 4. Winter Keep | 24 | 6×6 to 8×8 | 75 to 225 s | 220 s, limit 390 s |
+| 5. War Room | 12 | 6×6 to 8×8 | 70 to 303 s | 303 s, limit 540 s |
+| 6. Coronation | 18 | 5×5 to 8×8 | 50 to 358 s | 358 s, limit 630 s |
+
+100 levels in all. Every chapter has one bonus before its last stretch and ends with its boss. The plans are in
+`src/lib/levels.build.test.ts`; the times are estimates of the bot, not of players.
+
 ## The board answers
 
 A king is a crown that drops onto its cell. The map lies among castle towers.

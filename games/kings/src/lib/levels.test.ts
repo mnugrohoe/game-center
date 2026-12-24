@@ -25,8 +25,15 @@ const isRight = ({ size, regions }: KingsLevelPuzzle, marks: Marks): boolean =>
 
 describe("Kings levels", () => {
   it("never change once released", () => {
-    // One hash per released chapter. Add a line for a new chapter; never edit an old one.
-    const released = ["ec7d9bfdb4f96375"];
+    // One hash per chapter. Once a chapter is on master its line never changes.
+    const released = [
+      "ec7d9bfdb4f96375",
+      "0b00da226384d92e",
+      "370267b31375175f",
+      "5cb839126b1f6584",
+      "be8a6d865c363f3b",
+      "5f863697aa022dd9",
+    ];
     const hashes = released.map((_, i) =>
       createHash("sha256").update(JSON.stringify(data[i])).digest("hex").slice(0, 16),
     );

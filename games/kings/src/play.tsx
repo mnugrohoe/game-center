@@ -32,7 +32,7 @@ export const kings: PlayableGame<KingsLevelPuzzle, Marks, KingsMove> = {
   Board: PlayBoard,
   texts: {
     en: {
-      chapters: ["First Court"],
+      chapters: ["First Court", "Rose Garden", "Great Hall", "Winter Keep", "War Room", "Coronation"],
       answer(puzzle, board) {
         const { kind } = conflictsOf(puzzle, board);
         return kind && CONFLICTS[kind];
