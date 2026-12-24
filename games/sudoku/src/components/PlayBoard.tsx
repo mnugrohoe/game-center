@@ -271,8 +271,8 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hinted, because, won, 
       <Grid puzzle={puzzle} board={board} picked={won ? [] : picked} onPick={pick} onKey={onKey} wrong={wrong} hinted={hinted} because={because} won={won} />
       <div role="group" aria-label={text.pad} className="grid grid-cols-5 gap-1.5">
         {side(text.undo, Undo2, () => history?.undo(), !history?.canUndo)}
-        {/* 2×2 for a 4×4 board, 3×2 for 6×6, 3×3 for 9×9. */}
-        <div className={cn("col-span-3 row-span-3 grid auto-rows-fr gap-1.5", size === 4 ? "grid-cols-2" : "grid-cols-3")}>
+        {/* Across × down: 2×2 for a 4×4 board, 2×3 for 6×6, 3×3 for 9×9. */}
+        <div className={cn("col-span-3 row-span-3 grid auto-rows-fr gap-1.5", size === 9 ? "grid-cols-3" : "grid-cols-2")}>
           {Array.from({ length: size }, (_, i) => digit(i + 1))}
         </div>
         {modeButton("digit")}
