@@ -109,7 +109,7 @@ describe("generateTrio()", () => {
     console.log(`Seed:      ${result.params.seed}`);
     console.log(`Cards:     ${result.cards.length} kartu aktif di board`);
     console.log(
-      `Found:     ${result.trios.length} total valid SET (Targeted: ${result.params.targetTrios})`,
+      `Found:     ${result.trios.length} total valid trios (Targeted: ${result.params.targetTrios})`,
     );
     console.log(
       `Overlaps:  Avg ${result.metrics.overlapAverage.toFixed(2)} | Max ${result.metrics.overlapMax}`,

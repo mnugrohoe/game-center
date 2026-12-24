@@ -45,7 +45,7 @@ Dials (antislop): ENERGY 2, RHYTHM 2, MOTION 2. Playful, never loud: nothing bli
 | `amber-edge` | `#b9741a` | lower edge of the main button |
 | red 400 (Tailwind) | | a wrong entry, always with a border or a word |
 
-Game cards: Orbit `#ffc54a`, Kings `#f7a8c4`, Shikaku `#8fe0c2`, trios `#c9a7ff`, Trail `#ffa78a`, Tower `#9ccbff`.
+Game cards: Orbit `#ffc54a`, Kings `#f7a8c4`, Shikaku `#8fe0c2`, Trio `#c9a7ff`, Trail `#ffa78a`, Tower `#9ccbff`.
 Text has a contrast of at least 4.5:1, also on a gradient at its lightest point.
 
 ### Type
@@ -134,7 +134,7 @@ Names: `icon`, `tray`, `open`, `fixed`, then what it is and which one, with hyph
 
 To make the art of a game:
 
-1. trio the colours and sizes in `settings`; add shapes to `parts.js` only when a second game needs them.
+1. Set the colours and sizes in `settings`; add shapes to `parts.js` only when a second game needs them.
 2. Run `pnpm art` and look at the sample board in the preview, on a phone width as well.
 3. Run `pnpm art <id>`, commit the images, and write the final choices of the game in this section.
 

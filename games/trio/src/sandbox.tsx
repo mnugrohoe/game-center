@@ -93,7 +93,7 @@ function TrioGame() {
           color: `hsl(${colorId(2).bg})` as ColorType,
         },
         {
-          label: "Available trios Loop",
+          label: "Available Trios Loop",
           display: `${currentTriosCount} trios detected`,
           pct: Math.min(currentTriosCount / 10, 1),
           color: `hsl(${colorId(3).bg})` as ColorType,
@@ -212,7 +212,7 @@ function TrioGame() {
           : "—",
       },
       {
-        label: "trios",
+        label: "Trios",
         value: ctx.board.puzzle.value
           ? `${ctx.board.puzzle.value.metrics.totalTrios}`
           : "—",
