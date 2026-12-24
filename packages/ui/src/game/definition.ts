@@ -20,8 +20,8 @@ export interface BoardProps<P, B, M> {
   /** The places that explain the last hint. */
   because: ReadonlySet<string>;
   won: boolean;
-  /** Undo, redo, and restart, for a game whose own pad holds them (`ownPad`). */
-  history?: { undo: () => void; redo: () => void; restart: () => void; canUndo: boolean; canRedo: boolean; canRestart: boolean };
+  /** Undo and redo, for a game whose own pad holds them (`ownPad`). */
+  history?: { undo: () => void; redo: () => void; canUndo: boolean; canRedo: boolean };
 }
 
 /** One page of the guide: one rule, one short sentence. */
@@ -45,7 +45,7 @@ export interface PlayableGame<P, B, M> {
   /** The efforts from which a level is shown as normal, hard, and super hard. */
   grades: GradeCuts;
   Board: ComponentType<BoardProps<P, B, M>>;
-  /** The board comes with a tall pad that has undo, redo, and restart, so the play screen around it is compact. */
+  /** The board comes with a tall pad that has undo and redo, so the play screen around it is compact. */
   ownPad?: boolean;
   art?: GameArt;
   /** A place of its own for the map and the play screen. Without it they keep the night. */

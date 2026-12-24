@@ -6,7 +6,6 @@ import { PlayBoard } from "./components/PlayBoard";
 import { sudokuLevels } from "./lib/levels";
 import type { SudokuLevelPuzzle } from "./lib/reason";
 import { conflictsOf, sudokuRules, type SudokuBoard, type SudokuMove } from "./lib/rules";
-import { TECHNIQUES } from "./lib/techniques";
 import { art } from "./art";
 
 /** Why the hint's digit is right, by the heaviest technique on the way to it. */
@@ -93,6 +92,3 @@ export const sudoku: PlayableGame<SudokuLevelPuzzle, SudokuBoard, SudokuMove> = 
 
 export const SudokuMap = () => <LevelMap game={sudoku} />;
 export const SudokuPlay = ({ n }: { n: number }) => <PlayScreen game={sudoku} n={n} />;
-
-/** Every technique has a sentence of its own. */
-export const UNEXPLAINED = TECHNIQUES.filter(({ id }) => !REASONS[id]).map(({ id }) => id);

@@ -14,7 +14,8 @@ colors are the player's own and never count. A placed number takes its mark from
 - A drag picks several cells; the button for several cells does the same with taps. One entry, one undo.
 - A mark comes off only when every picked cell has it. A given can be colored but not changed.
 - Erase takes the numbers first, then the marks, then the colors.
-- The pad is 3×3 numbers, the four modes on the right, and undo, redo, restart, several cells, and erase around them.
+- The pad is 3×3 numbers, the four modes on the right, and undo, redo, several cells, and erase around them. Restart is in the pause window, not on the pad, so that a
+  slip cannot wipe a board.
 - Keys: arrows (with Shift to pick more), 1–9, Backspace, and Z, X, C, V for the four modes.
 
 ## Ways of thinking

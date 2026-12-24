@@ -294,7 +294,7 @@ A chapter starts a layout anew. `packages/ui/src/game/layout.test.ts` checks tha
 
 ### A game's own pad
 
-A game whose board comes with a tall pad sets `ownPad` (Sudoku). The pad holds undo, redo, and restart, and the play
+A game whose board comes with a tall pad sets `ownPad` (Sudoku). The pad holds undo and redo (restart stays in the pause window), and the play
 screen around it is compact: time and mistakes on one line each, smaller tools. A 9×9 board with its pad and the tools
 fits 360×740.
 
@@ -307,7 +307,7 @@ Measured like the industry does it:
 
 Difficulty goes up and down, never in a straight line. Each chapter has its own plan with its own
 length: 10 to 24 levels, never the same as the chapter before it, so the boss does not come at a steady beat.
-A game has about 100 levels, in six chapters. The usual order:
+A game has about 100 levels, in six chapters; once it has all six, it shows all four grades. The usual order:
 
 | Part | Role |
 |---|---|

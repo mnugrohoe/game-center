@@ -20,6 +20,8 @@ export interface SandboxParam {
   step?: number;
   /** Shown as a switch; 0 is off and 1 is on. */
   toggle?: boolean;
+  /** What a value is called, shown in place of the number. */
+  show?: (value: number) => string;
 }
 
 export type SandboxValues = Record<string, number>;
@@ -136,7 +138,7 @@ export function Sandbox<P, B, M>({ def }: { def: SandboxDef<P, B, M> }) {
         </section>
 
         <section aria-label="Params" className="flex flex-col gap-3">
-          {def.params.map(({ key, label, min, max, step = 1, toggle }) =>
+          {def.params.map(({ key, label, min, max, step = 1, toggle, show }) =>
             toggle ? (
               <label key={key} className="flex min-h-11 items-center justify-between gap-3 font-semibold">
                 {label}
@@ -151,7 +153,7 @@ export function Sandbox<P, B, M>({ def }: { def: SandboxDef<P, B, M> }) {
               <label key={key} className="flex flex-col gap-1">
                 <span className="flex justify-between font-semibold">
                   {label}
-                  <span className="tabular-nums">{values[key]}</span>
+                  <span className="tabular-nums">{show?.(values[key]) ?? values[key]}</span>
                 </span>
                 <input
                   type="range"

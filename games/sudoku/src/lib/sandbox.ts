@@ -9,11 +9,13 @@ type Def = Omit<SandboxDef<SudokuLevelPuzzle, unknown, unknown>, "game">;
 
 const SIZES: Size[] = [4, 6, 9];
 
+const nameOf = (n: number): string => `${n}. ${TECHNIQUES[n - 1].name}`;
+
 export const params: Def["params"] = [
-  { key: "shape", label: "Board: 4×4, 6×6, 9×9", value: 3, min: 1, max: SIZES.length },
+  { key: "shape", label: "Board", value: 3, min: 1, max: SIZES.length, show: (n) => `${SIZES[n - 1]}×${SIZES[n - 1]}` },
   { key: "givens", label: "Digits given, percent", value: 40, min: 25, max: 70 },
-  { key: "upTo", label: "Heaviest technique, by number", value: TECHNIQUES.length, min: 2, max: TECHNIQUES.length },
-  { key: "atLeast", label: "It must need at least number", value: 1, min: 1, max: TECHNIQUES.length },
+  { key: "upTo", label: "Heaviest technique", value: TECHNIQUES.length, min: 2, max: TECHNIQUES.length, show: nameOf },
+  { key: "atLeast", label: "Needs at least", value: 1, min: 1, max: TECHNIQUES.length, show: nameOf },
 ];
 
 export const make: Def["make"] = ({ shape, givens, upTo, atLeast }, rng) => {

@@ -230,10 +230,8 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
             history={{
               undo: () => step("undo"),
               redo: () => step("redo"),
-              restart: () => step("restart"),
               canUndo: session.past.length > 0,
               canRedo: session.future.length > 0,
-              canRestart: phase !== "ready",
             }}
           />
         </div>
