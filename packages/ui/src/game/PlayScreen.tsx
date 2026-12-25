@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import * as m from "motion/react-m";
 import { ChevronLeft, CircleQuestionMark, Pause, Redo2, RotateCcw, Undo2, X } from "lucide-react";
 import {
-  buyTool, canPlayOn, canUse, elapsedAt, hasTool, isOpen, remainingAt, resultOf, rulesOf, PLAY_ON_GEMS, TOOL_PRICE, walletOf, type Level, type Tool,
+  buyTool, canPlayOn, canUse, elapsedAt, hasTool, isFresh, isOpen, remainingAt, resultOf, rulesOf, PLAY_ON_GEMS, TOOL_PRICE, walletOf, type Level, type Tool,
 } from "@game-center/puzzle-core/game";
 import { gradeOf } from "@game-center/puzzle-core/game/grade";
 import { cn } from "../cn";
@@ -116,6 +116,14 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
     if (wrong.size === 0) return NOTHING;
     return new Set(game.rules.wrongPlaces(level.puzzle, board).filter((place) => wrong.has(place)));
   }, [game, level, board, wrong]);
+
+  // The clock starts as soon as the board is in view. A timeout, so that React's development double mount,
+  // which pauses in between, does not leave a new level paused.
+  useEffect(() => {
+    if (session.phase !== "ready" || open) return;
+    const timer = setTimeout(() => act({ type: "start" }));
+    return () => clearTimeout(timer);
+  }, [session.phase, open, act]);
 
   // The pieces stir only while the player is looking at an open board.
   const idle = useIdle((session.phase === "ready" || session.phase === "playing") && !open);
@@ -252,7 +260,7 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
         </div>
 
         <p role="status" className={cn("text-center text-haze", game.ownPad ? "min-h-10 text-sm" : "min-h-12")}>
-          {message || texts.answer?.(level.puzzle, board) || (phase === "ready" && `${texts.goal?.(level.rules) ?? ""} ${goal}`)}
+          {message || texts.answer?.(level.puzzle, board) || (isFresh(session) && `${texts.goal?.(level.rules) ?? ""} ${goal}`)}
         </p>
       </m.main>
 
@@ -284,7 +292,7 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
           <IconButton label={text.redo} onClick={() => step("redo")} disabled={session.future.length === 0}>
             <Redo2 className="size-5" aria-hidden />
           </IconButton>
-          <IconButton label={text.restart} onClick={() => step("restart")} disabled={phase === "ready"}>
+          <IconButton label={text.restart} onClick={() => step("restart")} disabled={isFresh(session)}>
             <RotateCcw className="size-5" aria-hidden />
           </IconButton>
         </div>

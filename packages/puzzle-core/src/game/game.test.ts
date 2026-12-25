@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { inTier } from "./grade";
 import {
-  ADD_TIME_MS, buyTool, canPlayOn, canUse, elapsedAt, emptySave, hasTool, isTryOf, isOpen, keepStreak, mergeSaves, noTools, parseSave,
+  ADD_TIME_MS, buyTool, canPlayOn, canUse, elapsedAt, emptySave, hasTool, isFresh, isTryOf, isOpen, keepStreak, mergeSaves, noTools, parseSave,
   payPlayOn, recordLoss, recordWin, reduce,
   remainingAt, resultOf, rollTool, scoreOf, spendTool, starsOf, startSession, TOOL_DROP, toSaved, usedTool, walletOf,
   type Action, type GameRules, type Level, type LevelRules, type SaveData, type Session,
@@ -39,6 +39,15 @@ describe("session", () => {
     const s = play(level(), [set(0, 1, 1000), set(1, 1, 2000), set(2, 1, 5000)]);
     expect(s.phase).toBe("won");
     expect(elapsedAt(s, 99_000)).toBe(4000);
+  });
+
+  it("starts the clock before the first move and stays fresh until one", () => {
+    const shown = play(level(), [{ type: "start", now: 1000 }]);
+    expect([shown.phase, isFresh(shown), elapsedAt(shown, 4000)]).toEqual(["playing", true, 3000]);
+    const moved = play(level(), [set(0, 1, 5000)], shown);
+    expect([isFresh(moved), elapsedAt(moved, 6000)]).toEqual([false, 5000]);
+    const late = play(level(1, { timeLimit: 2 }), [{ type: "start", now: 0 }, { type: "tick", now: 3000 }]);
+    expect([late.phase, isFresh(late)]).toEqual(["lost", false]);
   });
 
   it("locks the board after a win and after a loss", () => {

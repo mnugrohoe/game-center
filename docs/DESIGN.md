@@ -358,7 +358,10 @@ locks the board.
 ## Playing
 
 - States: `ready -> playing <-> paused -> won / lost`. The board is locked after `won` and `lost`.
-- The clock starts with the first move. It counts up, or down on levels with a time limit.
+- The clock starts as soon as the board is shown, or when the how-to that opens over it is closed. It counts up, or
+  down on levels with a time limit.
+- A try with no move or tool yet is not saved and does not count as a play, so only looking at a level keeps the
+  unfinished try on another.
 - The clock stops when the player pauses or leaves the tab. The board is hidden while paused.
 - Undo and redo in every game, except for moves that are final (a submitted guess, a found trio).
 - Lost: retry the same puzzle for free. Tower mixes the colors with every try, so its answer cannot be learned by heart. After running out of time, "Add time" continues once.

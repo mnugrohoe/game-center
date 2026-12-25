@@ -27,6 +27,8 @@ export interface Session<B> {
   /** The player looked at the answer after a loss, so this try cannot go on. */
   answerSeen?: boolean;
   mistakes: number;
+  /** The clock runs, but no move or tool has been used yet. Missing otherwise and in older saves. */
+  untouched?: boolean;
   /** Broken rules already counted as mistakes. */
   settled: number;
   lastPlace: string | null;
@@ -36,7 +38,7 @@ export interface Session<B> {
 export type Action<M> =
   | { type: "move"; move: M; now: number }
   | { type: "tool"; tool: Tool; now: number }
-  | { type: "undo" | "redo" | "restart" | "pause" | "resume" | "showAnswer" | "playOn" | "tick"; now: number };
+  | { type: "start" | "undo" | "redo" | "restart" | "pause" | "resume" | "showAnswer" | "playOn" | "tick"; now: number };
 
 const MAX_PAST = 100;
 
@@ -69,6 +71,9 @@ export function startSession<P, B, M>(rules: GameRules<P, B, M>, level: Level<P>
     tools: noTools(),
   };
 }
+
+/** No move or tool yet: there is nothing to save, and no play to count. */
+export const isFresh = (s: Session<unknown>): boolean => s.phase === "ready" || s.untouched === true;
 
 export const elapsedAt = (s: Session<unknown>, now: number): number =>
   s.elapsedMs + (s.runningSince === null ? 0 : Math.max(0, now - s.runningSince));
@@ -145,11 +150,11 @@ export function reduce<P, B, M>(
   if (state.phase === "playing" && remainingAt(state, level, now) === 0) {
     // Exactly the limit, even when the device slept past it, so Add time always gives its full time.
     const elapsedMs = (level.rules.timeLimit ?? 0) * 1000 + state.extraMs;
-    return { ...state, elapsedMs, runningSince: null, phase: "lost", lostBy: "time" };
+    return { ...state, elapsedMs, runningSince: null, phase: "lost", lostBy: "time", untouched: undefined };
   }
 
   const run = (s: Session<B>): Session<B> =>
-    s.phase === "ready" ? { ...s, phase: "playing", runningSince: now } : s;
+    s.phase === "ready" ? { ...s, phase: "playing", runningSince: now } : { ...s, untouched: undefined };
   const judge = (s: Session<B>): Session<B> => {
     const status = rules.status(level.puzzle, s.board, rulesOf(s, level));
     if (status === "playing") return s;
@@ -172,6 +177,8 @@ export function reduce<P, B, M>(
   const active = state.phase === "ready" || state.phase === "playing";
 
   switch (action.type) {
+    case "start":
+      return state.phase === "ready" ? { ...state, phase: "playing", runningSince: now, untouched: true } : state;
     case "move": {
       if (!active) return state;
       const result = rules.applyMove(level.puzzle, state.board, action.move, rulesOf(state, level));
