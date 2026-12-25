@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 
 /** How long nothing is touched before the pieces start to stir. */
-export const IDLE_MS = 5000;
+export const IDLE_MS = 15_000;
 
 /** Places a piece in its game's idle wave: put it beside the `idle-piece` class. */
 export const beat = (n: number) => ({ "--beat": n }) as CSSProperties;
