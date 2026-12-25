@@ -1,10 +1,11 @@
 "use client";
 
-import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useId, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { cn } from "@game-center/ui/cn";
 import { beat, localize, type BoardProps } from "@game-center/ui/game";
-import { dragTo, toggle, type Drag } from "../lib/draw";
-import { cellsOf, joinedTo, linkOf, piecesOf, type Link, type TrailLevelPuzzle } from "../lib/reason";
+import { colorId, getInterpolatedHexColor } from "@game-center/ui/tokens";
+import { dragTo, tap, type Drag } from "../lib/draw";
+import { cellsOf, joinedTo, lineOf, linkOf, linksOf, type Link, type TrailLevelPuzzle } from "../lib/reason";
 import { brokenOf, type TrailBoard, type TrailMove } from "../lib/rules";
 
 const text = localize({
@@ -14,7 +15,6 @@ const text = localize({
     empty: "no line",
     to: (sides: string) => `line ${sides}`,
     sides: ["up", "left", "right", "down"],
-    selected: "selected",
     wrong: "wrong",
     hinted: "hint",
     because: "reason for the hint",
@@ -29,8 +29,8 @@ const moveTo = (before: TrailBoard, after: TrailBoard): TrailMove => ({
   remove: before.filter((link) => !after.includes(link)),
 });
 
-/** A drag draws from cell to cell; going back over a line rubs it out. The board above only shows the draft. */
-function useDrag(puzzle: TrailLevelPuzzle, board: TrailBoard, onMove: (move: TrailMove) => void, onStart: () => void) {
+/** A drag starts on the line and draws from its end; going back over it rubs it out. The board above only shows the draft. */
+function useDrag(puzzle: TrailLevelPuzzle, board: TrailBoard, onMove: (move: TrailMove) => void) {
   const [draft, setDraft] = useState<TrailBoard | null>(null);
   const drag = useRef<(Drag & { x: number; y: number; clipped?: number }) | null>(null);
   const dragged = useRef(false);
@@ -55,7 +55,9 @@ function useDrag(puzzle: TrailLevelPuzzle, board: TrailBoard, onMove: (move: Tra
       onPointerDown(event: PointerEvent<HTMLElement>) {
         dragged.current = false;
         const start = event.isPrimary && event.button === 0 ? cellAt(event, event.clientX, event.clientY) : null;
-        drag.current = start && { x: event.clientX, y: event.clientY, head: start.cell, board, drawn: new Set<Link>() };
+        const line = lineOf(puzzle, board);
+        const at = start ? line.indexOf(start.cell) : -1;
+        drag.current = at < 0 ? null : { x: event.clientX, y: event.clientY, line: line.slice(0, at + 1) };
       },
       onPointerMove(event: PointerEvent<HTMLElement>) {
         const now = drag.current;
@@ -68,7 +70,7 @@ function useDrag(puzzle: TrailLevelPuzzle, board: TrailBoard, onMove: (move: Tra
         for (let i = 1; i <= points; i++) {
           const at = cellAt(event, now.x + ((clientX - now.x) * i) / points, now.y + ((clientY - now.y) * i) / points);
           if (!at) continue;
-          if (at.cell === next.head) {
+          if (at.cell === next.line[next.line.length - 1]) {
             // Back in the middle of its own cell, the finger starts over.
             if (next.stuck && at.off <= REACH) next = { ...next, stuck: false };
             continue;
@@ -81,20 +83,18 @@ function useDrag(puzzle: TrailLevelPuzzle, board: TrailBoard, onMove: (move: Tra
           if (!dragged.current) {
             dragged.current = true;
             event.currentTarget.setPointerCapture(event.pointerId);
-            onStart();
           }
           next = dragTo(puzzle, next, at.cell, clipped);
           clipped = undefined;
         }
-        const changed = next.board !== now.board;
         drag.current = { ...next, x: clientX, y: clientY, clipped };
-        if (changed) setDraft(next.board);
+        if (dragged.current) setDraft(linksOf(next.line));
       },
       onPointerUp() {
         const done = drag.current;
         stop();
-        if (done && done.board !== board) {
-          const move = moveTo(board, done.board);
+        if (done && dragged.current) {
+          const move = moveTo(board, linksOf(done.line));
           if (move.add.length > 0 || move.remove.length > 0) onMove(move);
         }
       },
@@ -103,35 +103,34 @@ function useDrag(puzzle: TrailLevelPuzzle, board: TrailBoard, onMove: (move: Tra
   };
 }
 
-/** The player's board. Drag to draw, or tap a cell and then its neighbour; two taps on one cell rub its line out. */
+/**
+ * The player's board. Drag from number 1 to draw, or tap the next cell; a tap on the line cuts it back to there.
+ * The line runs from the color of number 1 to the color of the last number.
+ */
 export function PlayBoard({ puzzle, board, onMove, wrong, hintMove, because, won }: BoardProps<TrailLevelPuzzle, TrailBoard, TrailMove>) {
   const { width, height, numbers, walls } = puzzle;
-  const [selected, setSelected] = useState<number | null>(null);
-  // A drag forgets the tapped cell, so that a later tap next to it draws no surprise line.
-  const { draft, isDrag, handlers } = useDrag(puzzle, board, onMove, () => setSelected(null));
+  const gradientId = useId();
+  const { draft, isDrag, handlers } = useDrag(puzzle, board, onMove);
   const shown = draft ?? board;
   const joined = joinedTo(width * height, shown);
   const broken = draft ? null : brokenOf(puzzle, board).cells;
   const hinted = new Set<Link>(hintMove ? [...hintMove.add, ...hintMove.remove] : []);
   const hintCells = new Set([...hinted].flatMap(cellsOf));
   // On a finished board the numbers hop in the order of the line.
-  const along = won ? piecesOf(puzzle, board)[0].cells : [];
+  const line = lineOf(puzzle, shown);
+  const along = won ? line : [];
   const x = (cell: number) => (cell % width) + 0.5;
   const y = (cell: number) => Math.floor(cell / width) + 0.5;
 
-  const tap = (cell: number) => {
-    if (selected === cell) {
-      const piece = piecesOf(puzzle, board).find((other) => other.cells.includes(cell))!;
-      const remove = board.filter((link) => cellsOf(link).some((end) => piece.cells.includes(end)));
-      if (remove.length > 0) onMove({ add: [], remove });
-      return setSelected(null);
-    }
-    if (selected !== null) {
-      const next = toggle(puzzle, board, selected, cell);
-      if (next !== board) onMove(moveTo(board, next));
-    }
-    setSelected(cell);
+  const press = (cell: number) => {
+    const move = moveTo(board, linksOf(tap(puzzle, lineOf(puzzle, board), cell)));
+    if (move.add.length > 0 || move.remove.length > 0) onMove(move);
   };
+  const last = numbers[numbers.length - 1];
+  const colorOf = (cell: number) => colorId(`${cell % width}-${Math.floor(cell / width)}`).hex;
+  const [from, to] = [colorOf(numbers[0]), colorOf(last)];
+  // Each step keeps its color while the line grows: the ramp spans the whole board, not only what is drawn.
+  const shade = (step: number) => getInterpolatedHexColor(step / (width * height - 1), from, to);
 
   return (
     <div className="rounded-2xl border-2 border-dusk bg-night p-1 shadow-press-dark">
@@ -151,7 +150,6 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hintMove, because, won
             text.place(Math.floor(cell / width) + 1, (cell % width) + 1),
             number > 0 && text.number(number),
             sides.length > 0 ? text.to(sides.join(" and ")) : text.empty,
-            selected === cell && text.selected,
             (broken?.has(cell) || marked) && text.wrong,
             hintCells.has(cell) && text.hinted,
             because.has(String(cell)) && text.because,
@@ -161,15 +159,16 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hintMove, because, won
               key={cell}
               type="button"
               aria-label={label.filter(Boolean).join(", ")}
-              onClick={(event) => !isDrag(event.detail) && tap(cell)}
+              onClick={(event) => !isDrag(event.detail) && press(cell)}
               className="play-focus relative flex aspect-square items-center justify-center rounded-lg p-px"
             >
               <span
                 className={cn(
                   "absolute inset-px rounded-lg border-2 border-transparent bg-dusk shadow-edge",
                   because.has(String(cell)) && "border-dashed border-mist",
-                  selected === cell && "border-moonlight",
                 )}
+                // Number 1 and the last number wear the two ends of the line's colors.
+                style={cell === numbers[0] || cell === last ? { backgroundColor: colorOf(cell) } : undefined}
               />
               {number > 0 && (
                 <span
@@ -191,22 +190,23 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hintMove, because, won
         })}
         {/* The lines and walls lie over the cells and under the numbers. */}
         <svg viewBox={`0 0 ${width} ${height}`} className="pointer-events-none absolute inset-0 z-10 size-full" aria-hidden>
-          {shown.map((link) => {
-            const [a, b] = cellsOf(link);
-            const bad = wrong.has(link) || broken?.has(a);
+          {linksOf(line).map((link, step) => {
+            const [a, b] = [line[step], line[step + 1]];
+            const ends = { x1: x(a), y1: y(a), x2: x(b), y2: y(b), strokeLinecap: "round" as const };
+            // A wrong or broken line is thin and dashed, so that it does not depend on color.
+            if (wrong.has(link) || broken?.has(a)) {
+              return <line key={link} {...ends} strokeWidth={0.32} strokeDasharray="0.2 0.36" className="animate-trace stroke-red-400" />;
+            }
+            const id = `${gradientId}-${step}`;
             return (
-              <line
-                key={link}
-                x1={x(a)}
-                y1={y(a)}
-                x2={x(b)}
-                y2={y(b)}
-                strokeWidth={0.32}
-                strokeLinecap="round"
-                className={cn("animate-trace", bad ? "stroke-red-400" : hinted.has(link) ? "stroke-moonlight" : "stroke-game-trail")}
-                // A wrong link is also broken into dashes, so that it does not depend on color.
-                strokeDasharray={bad ? "0.2 0.36" : undefined}
-              />
+              <g key={link}>
+                <linearGradient id={id} gradientUnits="userSpaceOnUse" x1={x(a)} y1={y(a)} x2={x(b)} y2={y(b)}>
+                  <stop offset="0" stopColor={shade(step)} />
+                  <stop offset="1" stopColor={shade(step + 1)} />
+                </linearGradient>
+                <line {...ends} stroke={`url(#${id})`} strokeWidth={0.6} className="animate-trace" />
+                {hinted.has(link) && <line {...ends} strokeWidth={0.2} className="stroke-moonlight" />}
+              </g>
             );
           })}
           {walls.map(([a, b]) => {

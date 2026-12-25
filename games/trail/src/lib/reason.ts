@@ -105,8 +105,26 @@ export function inOrder({ width, height, numbers }: TrailLevelPuzzle, cells: rea
   return cells.length === width * height || !(found.includes(0) && found.includes(numbers.length - 1));
 }
 
-/** The next link a person can be sure of, the easiest way of thinking first. */
-export function nextStep(puzzle: TrailLevelPuzzle, links: readonly Link[]): Step | null {
+/** The cells of the line that starts at number 1, in order. Links that are not joined to it are not part of it. */
+export function lineOf({ width, height, numbers }: TrailLevelPuzzle, links: readonly Link[]): number[] {
+  const joined = joinedTo(width * height, links);
+  const cells = [numbers[0]];
+  const seen = new Set(cells);
+  for (let cell: number | undefined = joined[numbers[0]][0]; cell !== undefined; cell = joined[cell].find((next) => !seen.has(next))) {
+    cells.push(cell);
+    seen.add(cell);
+  }
+  return cells;
+}
+
+/** The links along a run of cells. */
+export const linksOf = (cells: readonly number[]): Link[] => cells.slice(1).map((cell, i) => linkOf(cells[i], cell));
+
+/**
+ * The next link a person can be sure of, the easiest way of thinking first.
+ * With `want`, only a way of thinking that gives this very link counts.
+ */
+export function nextStep(puzzle: TrailLevelPuzzle, links: readonly Link[], want?: Link): Step | null {
   const open = neighbours(puzzle);
   const joined = joinedTo(open.length, links);
   const pieces = piecesOf(puzzle, links);
@@ -133,7 +151,9 @@ export function nextStep(puzzle: TrailLevelPuzzle, links: readonly Link[]): Step
           (way < 1 || pieceAt.get(cell) !== pieceAt.get(other)) &&
           (way < 2 || fits(cell, other)),
       );
-      if (sides.length === missing) return { link: linkOf(cell, sides[0]), reason: WAYS[way], cell };
+      if (sides.length !== missing) continue;
+      const link = sides.map((other) => linkOf(cell, other)).find((found) => !want || found === want);
+      if (link) return { link, reason: WAYS[way], cell };
     }
   }
   return null;

@@ -1,55 +1,60 @@
-/** What a finger does to the lines. Pure, so that every case can be tested without a screen. */
-import { joinedTo, linkOf, needOf, type Link, type TrailLevelPuzzle } from "./reason";
-import { refusal, type TrailBoard } from "./rules";
+/**
+ * What a finger does to the line, as in the swap mode of the shared grid: one line that starts at number 1.
+ * Pure, so that every case can be tested without a screen.
+ */
+import { neighbours, type TrailLevelPuzzle } from "./reason";
 
-/** A tap on two neighbours: a line between them, or that line rubbed out when it is there already. */
-export function toggle(puzzle: TrailLevelPuzzle, board: TrailBoard, from: number, to: number): TrailBoard {
-  const link = linkOf(from, to);
-  if (board.includes(link)) return board.filter((other) => other !== link);
-  return refusal(puzzle, board, from, to) ? board : [...board, link];
+/** The line drawn to a cell next to its end, or null when it cannot go there. It ends at the last number. */
+export function extend(puzzle: TrailLevelPuzzle, line: number[], cell: number): number[] | null {
+  const head = line[line.length - 1];
+  if (head === puzzle.numbers[puzzle.numbers.length - 1] || line.includes(cell)) return null;
+  return neighbours(puzzle)[head].includes(cell) ? [...line, cell] : null;
+}
+
+/** The line rubbed out after one of its own cells. */
+const cutTo = (line: number[], cell: number): number[] => line.slice(0, line.indexOf(cell) + 1);
+
+/** A tap: on the line it cuts the line back to that cell, next to its end it draws one step. */
+export function tap(puzzle: TrailLevelPuzzle, line: number[], cell: number): number[] {
+  if (line.includes(cell)) return line[line.length - 1] === cell ? line : cutTo(line, cell);
+  return extend(puzzle, line, cell) ?? line;
 }
 
 export interface Drag {
-  board: TrailBoard;
-  /** The cell the line is being drawn from. */
-  head: number;
-  /** The links this drag drew itself. */
-  drawn: ReadonlySet<Link>;
+  /** The cells of the line, from number 1 to the end the finger draws with. */
+  line: number[];
   /** The finger is past a wall or a full cell, so a diagonal move is not a cut corner. */
   stuck?: boolean;
 }
 
-/** One step to a neighbour, or null when the line cannot go there. */
-function stepTo(puzzle: TrailLevelPuzzle, { board, head, drawn }: Drag, cell: number): Drag | null {
-  const link = linkOf(head, cell);
-  if (board.includes(link)) {
-    // Going back over a line rubs it out. Going along a finished part of it only follows it.
-    const openEnd = joinedTo(puzzle.width * puzzle.height, board)[head].length < needOf(puzzle, head);
-    if (!openEnd && !drawn.has(link)) return { board, head: cell, drawn };
-    return { board: board.filter((other) => other !== link), head: cell, drawn: new Set([...drawn].filter((other) => other !== link)) };
-  }
-  if (refusal(puzzle, board, head, cell)) return null;
-  return { board: [...board, link], head: cell, drawn: new Set([...drawn, link]) };
-}
-
 /**
- * The finger entered a cell. A line that cannot go there leaves the head where it is, so it never gets a gap.
- * A finger that cuts a corner goes through the cell it clipped, or else through the only one of the two that works.
+ * The finger entered a cell. A cell of the line cuts the line back to it. A line that cannot go there leaves its end
+ * where it is, so it never gets a gap. A finger that cuts a corner goes through the cell it clipped, or else through
+ * the only one of the two that works.
  */
 export function dragTo(puzzle: TrailLevelPuzzle, drag: Drag, cell: number, clipped?: number): Drag {
+  const { line } = drag;
+  if (line.includes(cell)) return line[line.length - 1] === cell ? drag : { line: cutTo(line, cell) };
   const { width } = puzzle;
-  const dx = (cell % width) - (drag.head % width);
-  const dy = Math.floor(cell / width) - Math.floor(drag.head / width);
-  if (Math.abs(dx) + Math.abs(dy) === 1) return stepTo(puzzle, drag, cell) ?? { ...drag, stuck: true };
+  const head = line[line.length - 1];
+  const dx = (cell % width) - (head % width);
+  const dy = Math.floor(cell / width) - Math.floor(head / width);
+  if (Math.abs(dx) + Math.abs(dy) === 1) {
+    const next = extend(puzzle, line, cell);
+    return next ? { line: next } : { line, stuck: true };
+  }
   if (drag.stuck || Math.abs(dx) !== 1 || Math.abs(dy) !== 1) return drag;
 
   const through = (via: number) => {
-    const first = stepTo(puzzle, drag, via);
-    return first && stepTo(puzzle, first, cell);
+    const first = extend(puzzle, line, via);
+    return first && extend(puzzle, first, cell);
   };
-  const corners = [drag.head + dx, drag.head + dy * width];
+  const corners = [head + dx, head + dy * width];
   const meant = clipped !== undefined && corners.includes(clipped) ? through(clipped) : null;
-  if (meant) return meant;
-  const open = corners.flatMap((via) => through(via) ?? []);
-  return open.length === 1 ? open[0] : drag;
+  if (meant) return { line: meant };
+  const open = corners.flatMap((via) => {
+    const next = through(via);
+    return next ? [next] : [];
+  });
+  return open.length === 1 ? { line: open[0] } : drag;
 }

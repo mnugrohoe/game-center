@@ -224,8 +224,10 @@ They are chosen when the game joins the engine. The files there now are drafts, 
 - Kings: the crown and the cross on the board are flat `lucide` icons, which read better than 3D pieces on a small cell
   (decided by the owner on 2026-12-24). The regions stay flat CSS colours with thick `night`
   borders, not blocks: a block in every cell would blur where a region ends. The lower edge of a region shows.
-- Trail: the line, the numbers, and the walls on the board are flat; a coral line, `sunlight` walls, `mist` numbers on
-  `dusk` cells. The 3D images are the cover and the beads of a win.
+- Trail: the line, the numbers, and the walls on the board are flat; `sunlight` walls, `mist` numbers on `dusk` cells.
+  The line is 0.6 of a cell wide and ramps from the color of number 1 to the color of the last number (`colorId` of
+  their two cells, which are filled with those colors). A wrong line is 0.32 wide, red, and dashed. The 3D images are
+  the cover and the beads of a win.
 
 Starting values, to be changed per game: block 0.92 of a cell wide, 0.2 high, corner 0.09; a cell that cannot be
 changed is lower (0.08); line radius 0.17.

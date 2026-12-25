@@ -69,21 +69,21 @@ export const trail: PlayableGame<TrailLevelPuzzle, TrailBoard, TrailMove> = {
           ],
         },
         {
-          text: "Drag to draw, go back to rub out. You can also tap two cells.",
+          text: "Drag from 1 to draw, go back to rub out. You can also tap the next cell.",
           pictures: [{ alt: "A line over three cells, then one cell shorter.", show: <Draw puzzle={ROW} /> }],
         },
         {
-          text: "Stuck? A hint draws the next line and shows why.",
+          text: "Stuck? A hint draws the next step of your line and shows why.",
           pictures: [
             {
-              alt: "A corner cell has only two open sides, and a hint draws one of them.",
-              show: <Piece puzzle={SMALL} line={[[6, 7]]} hinted={[6, 7]} because={6} />,
+              alt: "The line ends in a corner with one side open, and a hint draws it.",
+              show: <Piece puzzle={SMALL} line={[[0, 3, 6, 7]]} hinted={[6, 7]} because={6} />,
             },
           ],
         },
       ],
       reasons: {
-        fixLink: "The line between the marked cells was wrong. It is rubbed out now.",
+        fixLink: "The line left the answer between the marked cells. It is rubbed out from there.",
         two: "The marked cell has no other way to go.",
         loop: "The other way from the marked cell would close a loop.",
         order: "The other way from the marked cell would break the order, or reach the last number too early.",

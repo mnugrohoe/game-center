@@ -1,7 +1,7 @@
 /** Trail for the shared engine: packages/puzzle-core/src/game/contract.ts. */
 import type { GameRules } from "@game-center/puzzle-core/game";
 import {
-  cellsOf, inOrder, joinedTo, linkOf, needOf, neighbours, nextStep, piecesOf, solveByThinking,
+  cellsOf, inOrder, joinedTo, lineOf, linkOf, linksOf, needOf, neighbours, nextStep, piecesOf, solveByThinking,
   type Link, type Piece, type TrailLevelPuzzle,
 } from "./reason";
 
@@ -82,14 +82,25 @@ export const trailRules: GameRules<TrailLevelPuzzle, TrailBoard, TrailMove> = {
     return answer ? board.filter((link) => !answer.has(link)) : [];
   },
 
+  /** The player draws from number 1, so a hint goes on from the end of the line, or rubs out what left the answer. */
   hint(puzzle, board) {
-    const [wrong] = trailRules.wrongPlaces(puzzle, board);
-    // The line is gone after this, so its two cells are marked.
-    if (wrong) return { move: { add: [], remove: [wrong] }, reason: "fixLink", because: cellsOf(wrong).map(String) };
-    const step = nextStep(puzzle, board);
-    if (step) return { move: { add: [step.link], remove: [] }, reason: step.reason, because: [String(step.cell)] };
-    const missing = [...(answerOf(puzzle) ?? [])].find((link) => !board.includes(link));
-    return missing ? { move: { add: [missing], remove: [] }, reason: "free" } : null;
+    const answer = answerOf(puzzle);
+    if (!answer) return null;
+    const path = lineOf(puzzle, [...answer]);
+    const line = lineOf(puzzle, board);
+    let right = 1;
+    while (right < line.length && line[right] === path[right]) right++;
+    const keep = linksOf(path.slice(0, right));
+    const extra = board.filter((link) => !keep.includes(link));
+    if (extra.length > 0) {
+      const off = right < line.length ? [line[right - 1], line[right]] : cellsOf(extra[0]);
+      return { move: { add: [], remove: extra }, reason: "fixLink", because: off.map(String) };
+    }
+    if (right === path.length) return null;
+    const link = linkOf(path[right - 1], path[right]);
+    const move = { add: [link], remove: [] };
+    const step = nextStep(puzzle, board, link);
+    return step ? { move, reason: step.reason, because: [String(step.cell)] } : { move, reason: "free" };
   },
 
   solve(puzzle) {

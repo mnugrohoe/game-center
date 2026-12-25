@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Trail's line is drawn from number 1, as in the swap board mode, and ramps from the color of number 1 to the color of
+  the last number. A hint goes on from the end of the line.
 - The clock starts as soon as a board is shown, not with the first move.
 - A board now waits 2 minutes without a touch, not 5 seconds, before its pieces stir.
 - The win screen has a small Show board link: the final board, and the board before the last move.
