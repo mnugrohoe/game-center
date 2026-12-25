@@ -117,7 +117,7 @@ Sentence case everywhere, no wide letter spacing. Numbers that change use `tabul
 | win: rays turn once | `rays` | 2400 ms, three stars only |
 | win: each star | spring (Motion) | from 0.6 s, 0.15 s apart |
 | a level opens | spring (Motion) | the board slides in from the right |
-| idle | `idle-<game>` | 3.6 s waves, after 15 s without a touch; the first tap stops it. Home covers always |
+| idle | `idle-<game>` | 3.6 s waves, after 2 minutes without a touch; the first tap stops it. Home covers always |
 | win: the praise | `ribbon` | 300 ms, at 900 ms |
 | win: the score counts up | | 900 ms, from 600 ms |
 
@@ -156,7 +156,7 @@ claims the player was close.
 
 ### Idle
 
-A game is also known by how it rests. When nothing is touched for 15 s, its pieces stir, one after the other: Orbit's
+A game is also known by how it rests. When nothing is touched for 2 minutes, its pieces stir, one after the other: Orbit's
 suns and moons turn, the Kings realms light up in turn, the Trio cards riffle, the Tower's choice of pegs bounces, the
 Shikaku numbers and blocks breathe, and the Trail numbers step up in their order. Each wave is short, with a rest after it. It never runs on a paused or finished
 board, and not at all with reduced motion.

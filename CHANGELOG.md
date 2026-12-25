@@ -3,7 +3,7 @@
 ## Unreleased
 
 - The clock starts as soon as a board is shown, not with the first move.
-- A board now waits 15 seconds without a touch, not 5, before its pieces stir.
+- A board now waits 2 minutes without a touch, not 5 seconds, before its pieces stir.
 - The win screen has a small Show board link: the final board, and the board before the last move.
 - Levels are no longer frozen once released; ids keep their place, so opened levels stay open, and an unfinished try on
   a changed puzzle starts over.
