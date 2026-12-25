@@ -98,7 +98,7 @@ export function LevelMap<P, B, M>({ game }: { game: PlayableGame<P, B, M> }) {
   const { points, path, frames, height } = layoutOf(layout, levels);
   const tower = layout === "tower";
   /** Plots lie beside a path that leaves them room. */
-  const roomy = layout === "winding" || layout === "stairs" || layout === "arcs";
+  const roomy = layout === "winding" || layout === "stairs" || layout === "arcs" || layout === "pipes";
   const current = save && levels.find((level) => isOpen(save, levels, level.n) && !isWon(save, level.id))?.n;
   // The place takes on the grade of the level the player is at.
   const grade = gradeOf(levels[(current ?? levels.length) - 1].effort, game.grades);

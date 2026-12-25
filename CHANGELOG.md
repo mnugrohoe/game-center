@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- New game: Connect Pipe, with a first chapter of 20 levels from 4×4 to 7×8. Tap to turn, hold to lock; every board
+  has one solution and needs no guess.
 - The Sudoku sandbox plays eight more variants: Non-consecutive, Greater or less, Clone, Between line, Zipper line,
   Region sum line, Entropic line, and Modular line (51 ways of thinking in all), and has a Fog switch. The variant is
   picked from a list.

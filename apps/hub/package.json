@@ -10,6 +10,7 @@
   "dependencies": {
     "@game-center/kings": "workspace:*",
     "@game-center/orbit": "workspace:*",
+    "@game-center/pipes": "workspace:*",
     "@game-center/puzzle-core": "workspace:*",
     "@game-center/shikaku": "workspace:*",
     "@game-center/sudoku": "workspace:*",

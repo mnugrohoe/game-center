@@ -110,6 +110,7 @@
   --color-game-trio:    #c9a7ff;
   --color-game-trail: #ffa78a;
   --color-game-tower:   #9ccbff;
+  --color-game-pipes:   #6fe0e8;
   --color-game-sudoku:  #c5e384;
   /* The row, column, and box of the picked cell. */
   --color-game-sudoku-soft: #dcefb4;
@@ -138,6 +139,9 @@
   --animate-trace:  trace 150ms ease-out;
   --animate-hop:    hop 450ms ease-out backwards;
   --animate-shake:  shake 300ms ease-out;
+  /* Connect Pipe: water runs along a pipe, then fills the middle of the piece. */
+  --animate-flow:   flow 60ms linear both;
+  --animate-soak:   soak 60ms linear both;
   --animate-star:   pop 350ms ease-out backwards;
   --animate-appear: appear 350ms ease-out backwards;
 
@@ -212,6 +216,7 @@
 [data-game="trio"]    { --base-sky: #523896; --base-deep: #261850; }
 [data-game="tower"]   { --base-sky: #1b4d7b; --base-deep: #102c4c; }
 [data-game="trail"]   { --base-sky: #763521; --base-deep: #451b10; }
+[data-game="pipes"]   { --base-sky: #125a63; --base-deep: #08333a; }
 [data-game="sudoku"]  { --base-sky: #3d4a6b; --base-deep: #1c2440; }
 [data-game] { --theme-sky: var(--base-sky); --theme-deep: var(--base-deep); }
 /* A harder level changes the place: each game's colors lean to the grade's. */
@@ -384,6 +389,7 @@ input[type="number"] { -moz-appearance: textfield; }
   [data-idle="shikaku"] { --idle: idle-shikaku; }
   [data-idle="trail"]   { --idle: idle-trail; }
   [data-idle="sudoku"]  { --idle: idle-sudoku; }
+  [data-idle="pipes"]   { --idle: idle-pipes; }
 }
 @keyframes idle-orbit {
   0%, 45%, 100% { transform: none; }
@@ -409,6 +415,17 @@ input[type="number"] { -moz-appearance: textfield; }
 @keyframes idle-trail {
   0%, 35%, 100% { transform: none; }
   14% { transform: translateY(-6px) scale(1.12); }
+}
+/* Water runs through: the pieces swell one after another. */
+@keyframes flow {
+  from { stroke-dashoffset: 1; }
+}
+@keyframes soak {
+  from { opacity: 0; }
+}
+@keyframes idle-pipes {
+  0%, 35%, 100% { transform: none; }
+  14% { transform: scale(1.14); }
 }
 /* A wave of light runs across the grid. */
 @keyframes idle-sudoku {

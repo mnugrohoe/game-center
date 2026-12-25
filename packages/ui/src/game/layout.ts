@@ -4,7 +4,7 @@
  */
 import type { Level } from "@game-center/puzzle-core/game";
 
-export type MapLayout = "winding" | "tower" | "rows" | "stairs" | "cards" | "arcs" | "blocks";
+export type MapLayout = "winding" | "tower" | "rows" | "stairs" | "cards" | "arcs" | "blocks" | "pipes";
 
 export interface Point {
   x: number;
@@ -27,6 +27,7 @@ interface Shape {
 
 const STAIRS = [23, 41, 59, 77, 59, 41];
 const TRIPLE = [22, 50, 78];
+const RUNS = [22, 22, 50, 50, 78, 78, 50, 50];
 
 const SHAPES: Record<MapLayout, Shape> = {
   // A trail that swings from side to side.
@@ -47,6 +48,8 @@ const SHAPES: Record<MapLayout, Shape> = {
   cards: { at: (i) => ({ x: TRIPLE[i % 3], up: Math.floor(i / 3) * 128 + (i % 3 === 1 ? 26 : 0) }), path: "none" },
   // Wide orbits: once around for every eight levels.
   arcs: { at: (i) => ({ x: 50 - 32 * Math.cos((i * Math.PI) / 4), up: i * 88 }), path: "curve" },
+  // Pipes: straight up, then square across.
+  pipes: { at: (i) => ({ x: RUNS[i % RUNS.length], up: i * 88 }), path: "step" },
   // Blocks of nine, as in a Sudoku: three rows, snaking through the block.
   blocks: {
     at: (i) => {

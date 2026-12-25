@@ -1,0 +1,25 @@
+{
+  "name": "@game-center/pipes",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./levels": "./src/lib/levels.ts",
+    "./meta": "./src/meta.ts",
+    "./play": "./src/play.tsx",
+    "./sandbox": "./src/sandbox.tsx",
+    "./screen": "./src/screen.tsx",
+    "./components/*": "./src/components/*.tsx",
+    "./art": "./src/art.ts"
+  },
+  "scripts": {
+    "test": "vitest run --root ../.. games/pipes/"
+  },
+  "dependencies": {
+    "@game-center/puzzle-core": "workspace:*",
+    "@game-center/ui": "workspace:*",
+    "lucide-react": "^1.95.0",
+    "react": "19.3.1"
+  }
+}

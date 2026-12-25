@@ -52,9 +52,9 @@ hurries the player, and the only loop is the idle one (below), which a touch end
 | `amber-edge` | `#b9741a` | lower edge of the main button |
 | `ribbon` | `#c22f45` | the close button of the win panel |
 | red 400 (Tailwind) | | a wrong entry, always with a border or a word |
-| red 700 (Tailwind) | | a wrong rectangle in Shikaku, under a light number; a wrong king or cross in Kings; a wrong number in Trail |
+| red 700 (Tailwind) | | a wrong rectangle in Shikaku, under a light number; a wrong king or cross in Kings; a wrong number in Trail; a wrong lock in Connect Pipe |
 
-Game accents: Orbit `#ffc54a`, Kings `#f7a8c4`, Shikaku `#8fe0c2`, Trio `#c9a7ff`, Trail `#ffa78a`, Tower `#9ccbff`, Sudoku `#c5e384`. Sudoku's board also uses `game-sudoku-soft` `#dcefb4` (the row,
+Game accents: Orbit `#ffc54a`, Kings `#f7a8c4`, Shikaku `#8fe0c2`, Trio `#c9a7ff`, Trail `#ffa78a`, Tower `#9ccbff`, Sudoku `#c5e384`, Connect Pipe `#6fe0e8`. Sudoku's board also uses `game-sudoku-soft` `#dcefb4` (the row,
 column, and box of the picked cell) and `game-sudoku-ink` `#2b3a8f` (the player's numbers).
 
 | Game | `theme-sky` | `theme-deep` |
@@ -66,6 +66,7 @@ column, and box of the picked cell) and `game-sudoku-ink` `#2b3a8f` (the player'
 | Tower | `#1b4d7b` | `#102c4c` |
 | Trail | `#763521` | `#451b10` |
 | Sudoku | `#3d4a6b` | `#1c2440` |
+| Connect Pipe | `#125a63` | `#08333a` |
 
 Set them with `data-game`; without it the two are `dusk` and `night`.
 Text has a contrast of at least 4.5:1, also on a gradient at its lightest point.
@@ -109,6 +110,8 @@ Sentence case everywhere, no wide letter spacing. Numbers that change use `tabul
 | Trio: the cards are dealt | `deal` | 300 ms each, 40 ms apart |
 | Tower: a new floor | `drop` | 350 ms, it falls onto the tower |
 | Kings: a king is placed | `crown` | 300 ms, the crown is set down |
+| Connect Pipe: a piece turns | | 200 ms, a quarter turn clockwise |
+| Connect Pipe: water fills | `flow`, `soak` | 120 ms a piece, nearest to the source first, from 180 ms after the tap |
 | Trail: a link is drawn | `trace` | 150 ms, the line swells to its width |
 | dialog opens | `appear` | 350 ms |
 | win: the board | `hop` | 450 ms, from one corner to the other |
@@ -141,6 +144,7 @@ Each game moves its pieces its own way when a level is won:
 | Trio | cards turn over as they fly |
 | Tower | pegs rise from below, one after another |
 | Trail | beads burst out |
+| Connect Pipe | drops rise |
 
 CSS does the one-off effects that need no state (`pop`, `hop`, `shake`, `rays`). Motion (`motion/react`) does what CSS
 cannot: springs, per-game paths, and leaving animations. Also with Motion: a removed Shikaku block shrinks away, and the
@@ -158,7 +162,7 @@ claims the player was close.
 
 A game is also known by how it rests. When nothing is touched for 2 minutes, its pieces stir, one after the other: Orbit's
 suns and moons turn, the Kings realms light up in turn, the Trio cards riffle, the Tower's choice of pegs bounces, the
-Shikaku numbers and blocks breathe, and the Trail numbers step up in their order. Each wave is short, with a rest after it. It never runs on a paused or finished
+Shikaku numbers and blocks breathe, the Trail numbers step up in their order, and the Connect Pipe pieces swell in a wave. Each wave is short, with a rest after it. It never runs on a paused or finished
 board, and not at all with reduced motion.
 
 ## Home and themes
@@ -176,6 +180,7 @@ board, and not at all with reduced motion.
   | Tower | building blocks | square, moonlight |
   | Kings | castle towers | shields, pink |
   | Trail | hills and stones | markers, coral |
+  | Connect Pipe | tanks and pipe ends | round |
 
 
 ### How to play
@@ -224,6 +229,9 @@ They are chosen when the game joins the engine. The files there now are drafts, 
 - Kings: the crown and the cross on the board are flat `lucide` icons, which read better than 3D pieces on a small cell
   (decided by the owner on 2026-12-24). The regions stay flat CSS colours with thick `night`
   borders, not blocks: a block in every cell would blur where a region ends. The lower edge of a region shows.
+- Connect Pipe: a press of 450 ms (or a right click, or the L key) locks a piece; the pipes are flat lines, turned on the screen (a 3D piece would turn its light with it). A pipe with
+  water is full `game-pipes`; a dry one is hollow `haze`, so the two differ by more than colour. The source is a square,
+  a dead end a knob, a locked pipe is `sunlight` and its cell has a border. The 3D images are the cover and the drops of a win.
 - Trail: the line, the numbers, and the walls on the board are flat; `sunlight` walls, `mist` numbers on `dusk` cells.
   The line is 0.6 of a cell wide and ramps from the color of number 1 to the color of the last number (`colorId` of
   their two cells, which are filled with those colors). A wrong line is 0.32 wide, red, and dashed. The 3D images are
@@ -301,6 +309,7 @@ Every level has a grade, shown before it is opened. It comes from the bot's effo
 | Shikaku | plots in rows of three, snaking |
 | Trail | a winding trail |
 | Sudoku | blocks of nine in a frame, three rows of three, snaking |
+| Connect Pipe | two up, then a square turn across, like a pipe run |
 
 A chapter starts a layout anew. `packages/ui/src/game/layout.test.ts` checks that no two levels overlap on a 360 px screen.
 
@@ -354,12 +363,12 @@ A game has about 100 levels, in six chapters; once it has all six, it shows all 
 The next chapter starts easier than the boss before it.
 
 A level is chosen by the thinking it needs, not only by its length: a chapter brings in one new way of thinking at a time.
-A puzzle does not need to have only one solution. In Kings, Shikaku, Trail, and Sudoku a level never needs a guess, and so has only one. The boss gives 1.75 times the
+A puzzle does not need to have only one solution. In Kings, Shikaku, Trail, Sudoku, and Connect Pipe a level never needs a guess, and so has only one. The boss gives 1.75 times the
 estimated solving time; in Tower it gives fewer guesses instead.
 
 The rules, ways of thinking, levels, and board of one game are in its own page: [Orbit](../games/orbit/README.md),
 [Trio](../games/trio/README.md), [Tower](../games/tower/README.md), [Kings](../games/kings/README.md), [Shikaku](../games/shikaku/README.md), [Trail](../games/trail/README.md),
-[Sudoku](../games/sudoku/README.md).
+[Sudoku](../games/sudoku/README.md), [Connect Pipe](../games/pipes/README.md).
 
 ### Rules per level
 
@@ -384,7 +393,7 @@ locks the board.
 - A mistake is a broken rule left on the board when the player goes on to another place,
  so passing through "sun" on the way to "moon" is not a mistake. In Shikaku, drawing over the last rectangle or
   removing it is still the same place. In Trail, any drag or tap that takes a line away is still the same place.
-  In Tower it is a guess more than the bot needs. After a final move it counts at once.
+  In Connect Pipe it is a locked piece that lies wrong; turning is never one. In Tower it is a guess more than the bot needs. After a final move it counts at once.
 - 1 to 3 stars from the score. A win with Auto-solve gives at most 1 star.
 - Stars are for collecting; they do not open levels.
 
@@ -443,6 +452,8 @@ One JSON object in the browser, `game-center:save`, version 1 (`packages/puzzle-
 
 ## Sandbox
 
+- A new idea for a game may go into its sandbox at once (owner 2026-12-25). It reaches the levels only when the owner
+  says so.
 - `/sandbox`, also in production, opened with a cheat code on the home page.
   It is a secret door, not security: the code can be found in the site's files.
 - The sandbox never touches progress, coins, or tools.
@@ -483,11 +494,12 @@ The contract in `packages/puzzle-core/src/game/contract.ts` against every game:
 | Shikaku | rectangles | draw a rectangle, or remove the one tapped | none | time | time limit |
 | Trio | picked cards, found trios, wrong tries | tap a card | every third card | time | target |
 | Trail | links between cells | links rubbed out and drawn by one drag or tap | none | time | time limit |
+| Connect Pipe | openings and lock of every cell | turn or lock a piece | none | time | time limit |
 | Tower | answer of this try, guesses, current row | set a slot, submit | submit | attempts | attempts |
 
 ## Order of work
 
-From easy to hard to build: Orbit, Trio, Tower, Kings, Shikaku, Trail, Sudoku. The first six have their six chapters; Sudoku has chapter 1.
+From easy to hard to build: Orbit, Trio, Tower, Kings, Shikaku, Trail, Sudoku, Connect Pipe. The first six have their six chapters; Sudoku and Connect Pipe have chapter 1.
 
 Every game goes through the same steps. The owner decides at steps 2, 4, and 7:
 

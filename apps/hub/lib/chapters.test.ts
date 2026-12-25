@@ -4,13 +4,14 @@ import { describe, expect, it } from "vitest";
 import { gradeOf, GRADES } from "@game-center/puzzle-core/game/grade";
 import { kings } from "@game-center/kings/play";
 import { orbit } from "@game-center/orbit/play";
+import { pipes } from "@game-center/pipes/play";
 import { shikaku } from "@game-center/shikaku/play";
 import { sudoku } from "@game-center/sudoku/play";
 import { tower } from "@game-center/tower/play";
 import { trail } from "@game-center/trail/play";
 import { trios as trio } from "@game-center/trio/play";
 
-describe.each([orbit, kings, shikaku, trio, trail, tower, sudoku])("$name chapters", (game) => {
+describe.each([orbit, kings, shikaku, trio, trail, tower, sudoku, pipes])("$name chapters", (game) => {
   const numbers = [...new Set(game.levels.map((level) => level.chapter))];
   const chapters = numbers.map((n) => game.levels.filter((level) => level.chapter === n));
 

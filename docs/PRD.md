@@ -36,7 +36,9 @@ has no levels to go through, no progress, and no reason to come back.
 - [ ] Sudoku played and approved by the owner
 - [x] Twelve more Sudoku variants, playable in the sandbox with tier and seed
 - [ ] Sudoku's other chapters: on hold until a new way of generating main levels is decided ([games/sudoku/LEVELS.md](../games/sudoku/LEVELS.md))
-- [x] About 100 levels per game
+- [x] Connect Pipe with a first chapter
+- [ ] Connect Pipe played and approved by the owner
+- [x] About 100 levels in each of the first six games
 
 How each of these works: [DESIGN.md](DESIGN.md).
 
@@ -61,5 +63,5 @@ Not planned, kept from the first README:
 - When do accounts come, and with which sign-in?
 - Player data (attempts, time, tools used) stays in the browser. How may it be collected to correct
   the difficulty?
-- The home page announces Water Sort and Connect Pipe. Do they stay planned?
+- The home page announced Water Sort. Does it stay planned?
 - The repository has no `LICENSE` file, while the README has always said MIT. Which one is right?
