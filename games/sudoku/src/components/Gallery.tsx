@@ -16,6 +16,13 @@ const BOARDS: [kind: MarkKind, name: string, rule: string][] = [
   ["sandwich", "Sandwich", "A clue adds up the numbers between the 1 and the 9 of its row or column."],
   ["littleKiller", "Little killer", "A clue adds up the diagonal it points along. Numbers may repeat there."],
   ["skyscraper", "Skyscraper", "Numbers are heights: a clue counts how many are seen from its side."],
+  ["greaterLess", "Greater or less", "The point of a sign is at the smaller of the two cells."],
+  ["clone", "Clone", "Shapes of one color hold the same numbers in the same places."],
+  ["between", "Between line", "The numbers on a line lie between the numbers in its two circles."],
+  ["zipper", "Zipper line", "Cells equally far from the ringed middle add up to the number there."],
+  ["regionSum", "Region sum line", "Each box cuts a line into pieces with the same sum."],
+  ["entropic", "Entropic line", "Every three in a row take one of 1–3, one of 4–6, and one of 7–9."],
+  ["modular", "Modular line", "Every three in a row leave three different rests after dividing by 3."],
 ];
 
 /** Every board of this page comes from one solved Sudoku, with some of its numbers shown. */

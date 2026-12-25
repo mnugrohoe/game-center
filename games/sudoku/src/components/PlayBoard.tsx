@@ -7,7 +7,8 @@ import { beat, localize, type BoardProps } from "@game-center/ui/game";
 import { digitsOf, shapeOf, type Shape } from "../lib/grid";
 import type { SudokuLevelPuzzle } from "../lib/reason";
 import { CellMarks, EdgeMarks, OutsideMarks } from "./Marks";
-import { conflictsOf, placeKey, type Mode, type SudokuBoard, type SudokuMove } from "../lib/rules";
+import { litOf, visibleOf } from "../lib/fog";
+import { answerOf, conflictsOf, placeKey, type Mode, type SudokuBoard, type SudokuMove } from "../lib/rules";
 import { leftoverOf, sumsOf } from "../lib/sums";
 
 const text = localize({
@@ -32,6 +33,15 @@ const text = localize({
     diagonal: "Diagonals count too.",
     thermo: "Thermometers rise from the bulb.",
     killer: "Cages add up, no repeats.",
+    nonConsecutive: "Side by side: never 1 apart.",
+    compare: "The sign points at the smaller.",
+    clones: "Same color shapes, same numbers.",
+    between: "Between the two circle numbers.",
+    zipper: "Zipper pairs add to the middle.",
+    regionSum: "Each box piece has the same sum.",
+    entropic: "Any 3 in a line: low, mid, high.",
+    modular: "Any 3 in a line: all rests of ÷3.",
+    fog: "Right numbers clear the fog.",
     antiKnight: "A knight's step never repeats.",
     antiKing: "A king's step never repeats.",
     white: "White dot: 1 apart.",
@@ -48,6 +58,7 @@ const text = localize({
     littleKiller: "Outside: sum of the diagonal.",
     sum: (n: number) => `cage sum ${n}`,
     onThermo: (n: number) => `thermometer, step ${n}`,
+    inFog: "in fog",
     onDiagonal: "diagonal",
     cages: (sums: number[], total: number, cells: number) =>
       `${sums.length > 4 ? `${sums.length} cages` : `${sums.length > 1 ? "Cages " : "Cage "}${sums.join(" + ")}`}${sums.length > 1 ? ` = ${total}` : ""}, ${cells} cells`,
@@ -121,6 +132,8 @@ interface GridProps {
   picked?: readonly number[];
   onPick?: (cell: number, dragging: boolean) => void;
   onKey?: (event: KeyboardEvent, cell: number) => void;
+  /** Under fog: the clear cells. */
+  lit?: ReadonlySet<number> | null;
   wrong?: ReadonlySet<string>;
   hinted?: string | null;
   because?: ReadonlySet<string>;
@@ -130,19 +143,24 @@ interface GridProps {
 }
 
 const NONE: ReadonlySet<string> = new Set();
+/** A small mark of the digit that the picked cell holds. */
+const NOTE_LIT = "bg-moonlight text-night";
 
 /** The board alone, also used by the guide. */
-export function Grid({ puzzle, board, picked = [], onPick, onKey, wrong = NONE, hinted = null, because = NONE, won, small }: GridProps) {
-  const { size, givens, marks } = puzzle;
+export function Grid({ puzzle, board, picked = [], onPick, onKey, lit = null, wrong = NONE, hinted = null, because = NONE, won, small }: GridProps) {
+  const { size, givens } = puzzle;
+  // A rule shows its red cells only once it is in sight, and so do the signs between cells.
+  const inSight = lit ? visibleOf(puzzle, lit) : puzzle;
+  const { marks } = puzzle;
   const shape = shapeOf(puzzle);
   const { peers, boxOf, cages, thermos, diagonals } = shape;
-  const conflicts = conflictsOf(puzzle, board.digits).cells;
+  const conflicts = conflictsOf(inSight, board.digits).cells;
   const selected = picked.at(-1) ?? null;
   const chosen = selected === null ? 0 : board.digits[selected];
   // With several cells picked, their neighbours are not marked.
   const near = new Set(picked.length === 1 ? peers[picked[0]] : []);
   // The cages of the picked cells are drawn solid: they are the ones the helper adds up.
-  const lit = new Set(cages.filter((one) => one.cells.some((cell) => picked.includes(cell))).flatMap((one) => one.cells));
+  const solid = new Set(cages.filter((one) => one.cells.some((cell) => picked.includes(cell))).flatMap((one) => one.cells));
   const dragging = useRef(false);
   /** The cell under the finger: only a move to another one picks. */
   const under = useRef<number | null>(null);
@@ -186,6 +204,7 @@ export function Grid({ puzzle, board, picked = [], onPick, onKey, wrong = NONE, 
           const bad = conflicts.has(i) || wrong.has(key);
           const cage = cages.find((one) => one.cells.includes(i));
           const step = thermos.find((line) => line.includes(i))?.indexOf(i);
+          const dark = lit !== null && !lit.has(i);
           const label = [
             text.cell(row + 1, col + 1),
             digit || text.empty,
@@ -195,8 +214,9 @@ export function Grid({ puzzle, board, picked = [], onPick, onKey, wrong = NONE, 
             bad && text.wrong,
             hinted === key && text.hinted,
             because.has(key) && text.because,
-            cage && text.sum(cage.sum),
-            step !== undefined && text.onThermo(step + 1),
+            dark && text.inFog,
+            !dark && cage && text.sum(cage.sum),
+            !dark && step !== undefined && text.onThermo(step + 1),
             diagonals.some((line) => line.includes(i)) && text.onDiagonal,
           ];
           return (
@@ -221,11 +241,13 @@ export function Grid({ puzzle, board, picked = [], onPick, onKey, wrong = NONE, 
                     ? "bg-red-700 text-mist"
                     : chosen && digit === chosen
                       ? "bg-moonlight text-night"
-                      : near.has(i)
-                        ? "bg-game-sudoku-soft text-night"
-                        : givens[i] > 0
-                          ? "bg-haze text-night"
-                          : "bg-mist text-game-sudoku-ink",
+                      : dark
+                        ? "bg-slate-500 text-mist"
+                        : near.has(i)
+                          ? "bg-game-sudoku-soft text-night"
+                          : givens[i] > 0
+                            ? "bg-haze text-night"
+                            : "bg-mist text-game-sudoku-ink",
                 because.has(key) && "outline-2 -outline-offset-4 outline-night outline-dashed",
                 hinted === key && "outline-3 -outline-offset-3 outline-night",
                 digitSize,
@@ -233,9 +255,9 @@ export function Grid({ puzzle, board, picked = [], onPick, onKey, wrong = NONE, 
               style={beat((row + col) % 9)}
             >
               {board.colors[i] > 0 && <span aria-hidden className="absolute inset-1 rounded-md" style={{ backgroundColor: COLORS[board.colors[i]] }} />}
-              <Lines shape={shape} cell={i} lit={lit.has(i)} />
-              {marks && <CellMarks marks={marks} size={size} cell={i} />}
-              {cage?.cells[0] === i && <span aria-hidden className="absolute top-0 left-0 rounded-br-md bg-inherit pr-0.5 pl-0.5 font-play text-[0.65rem] leading-3 font-bold">{cage.sum}</span>}
+              {!dark && <Lines shape={shape} cell={i} lit={solid.has(i)} />}
+              {!dark && marks && <CellMarks marks={marks} size={size} cell={i} />}
+              {!dark && cage?.cells[0] === i && <span aria-hidden className="absolute top-0 left-0 rounded-br-md bg-inherit pr-0.5 pl-0.5 font-play text-[0.65rem] leading-3 font-bold">{cage.sum}</span>}
               {digit > 0 ? (
                 <span key={digit} className={cn("relative", cages.length > 0 && "top-0.5", board.colors[i] > 0 && "text-night", won ? "animate-hop" : givens[i] ? undefined : "animate-pop")} style={won ? { animationDelay: `${(row + col) * 40}ms` } : undefined}>
                   {digit}
@@ -243,11 +265,15 @@ export function Grid({ puzzle, board, picked = [], onPick, onKey, wrong = NONE, 
               ) : (
                 <span aria-hidden className="absolute inset-0 font-play text-[0.6rem] leading-3 font-bold text-night">
                   {digitsOf(board.corner[i]).map((d, n) => (
-                    <span key={d} className={cn("absolute flex items-center justify-center", (cages.length > 0 ? CAGE_CORNERS : CORNERS)[n])}>{d}</span>
+                    <span key={d} className={cn("absolute flex items-center justify-center", (cages.length > 0 ? CAGE_CORNERS : CORNERS)[n])}>
+                      <span className={cn("-mx-0.5 rounded-sm px-0.5", d === chosen && NOTE_LIT)}>{d}</span>
+                    </span>
                   ))}
                   <span className="absolute inset-0 flex flex-wrap content-center items-center justify-center px-0.5 tracking-tighter">
                     {digitsOf(board.center[i]).map((d) => (
-                      <span key={d}>{d}</span>
+                      <span key={d} className={cn(d === chosen && cn("-mx-px rounded-sm px-px", NOTE_LIT))}>
+                        {d}
+                      </span>
                     ))}
                   </span>
                 </span>
@@ -256,7 +282,7 @@ export function Grid({ puzzle, board, picked = [], onPick, onKey, wrong = NONE, 
           );
         })}
       </div>
-      {marks && <EdgeMarks marks={marks} size={size} />}
+      {inSight.marks && <EdgeMarks marks={inSight.marks} size={size} />}
       </div>
     </div>
   );
@@ -298,7 +324,16 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hinted, because, won, 
     puzzle.cages && text.killer,
     puzzle.antiKnight && text.antiKnight,
     puzzle.antiKing && text.antiKing,
+    puzzle.nonConsecutive && text.nonConsecutive,
+    puzzle.fog && text.fog,
     kinds.has("white") && text.white,
+    kinds.has("less") && text.compare,
+    marks?.clones && text.clones,
+    kinds.has("between") && text.between,
+    kinds.has("zipper") && text.zipper,
+    kinds.has("regionSum") && text.regionSum,
+    kinds.has("entropic") && text.entropic,
+    kinds.has("modular") && text.modular,
     kinds.has("black") && text.black,
     (kinds.has("x") || kinds.has("v")) && text.signs,
     marks?.edges && text.missing,
@@ -312,10 +347,15 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hinted, because, won, 
     marks?.outside?.some((clue) => clue.points) && text.littleKiller,
   ].filter(Boolean);
 
-  // With cells picked on a cage board, the line of the rule adds them up.
-  const sums = puzzle.cages && !won && !none ? sumsOf(puzzle.cages, board.digits, picked) : null;
+  // Under fog: the clear cells, and the puzzle as far as it is in sight.
+  const answer = puzzle.fog && !won ? answerOf(puzzle) : null;
+  const lit = answer ? litOf(puzzle, board.digits, answer) : null;
+  const inSight = lit ? visibleOf(puzzle, lit) : puzzle;
 
-  const rest = sums && leftoverOf(shapeOf(puzzle), sums.cages);
+  // With cells picked on a cage board, the line of the rule adds them up.
+  const sums = inSight.cages && !won && !none ? sumsOf(inSight.cages, board.digits, picked) : null;
+
+  const rest = sums && leftoverOf(shapeOf(inSight), sums.cages);
 
   const pick = (cell: number, dragging: boolean) =>
     setPicked((old) => {
@@ -405,7 +445,7 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hinted, because, won, 
       )}
       {/* The board gives up the height that the rule takes, so that the pad and the tools stay on the screen. */}
       <div className={cn(variant.length > 0 && "px-3", marks?.outside && "px-6 pt-6")}>
-        <Grid puzzle={puzzle} board={board} picked={won ? [] : picked} onPick={pick} onKey={onKey} wrong={wrong} hinted={hinted} because={rest ? new Set([...because, ...rest.cells.map(placeKey)]) : because} won={won} />
+        <Grid puzzle={puzzle} board={board} picked={won ? [] : picked} onPick={pick} onKey={onKey} lit={lit} wrong={wrong} hinted={hinted} because={rest ? new Set([...because, ...rest.cells.map(placeKey)]) : because} won={won} />
       </div>
       <div role="group" aria-label={text.pad} className="grid grid-cols-5 gap-1.5">
         {side(text.undo, Undo2, () => history?.undo(), !history?.canUndo)}

@@ -22,6 +22,8 @@ export interface SandboxParam {
   step?: number;
   /** Shown as a switch; 0 is off and 1 is on. */
   toggle?: boolean;
+  /** Shown as a list to pick from: for many values that are names, where a slider is hard to aim. */
+  list?: boolean;
   /** What a value is called, shown in place of the number. */
   show?: (value: number) => string;
   /** False when the param does nothing with the other values; it is then not shown. */
@@ -148,7 +150,10 @@ export function Sandbox<P, B, M>({ def }: { def: SandboxDef<P, B, M> }) {
           <Link href="/sandbox" aria-label="Sandbox" className="play-icon-button">
             <ChevronLeft className="size-6" aria-hidden />
           </Link>
-          <h1 className="font-title text-xl font-semibold">{game.name} sandbox</h1>
+          <h1 className="flex-1 font-title text-xl font-semibold">{game.name} sandbox</h1>
+          <Link href={`/games/${game.id}`} className="play-button-quiet px-3">
+            Back to game
+          </Link>
         </header>
 
         <section aria-label="Presets" inert={busy} className="flex flex-wrap gap-2">
@@ -173,8 +178,19 @@ export function Sandbox<P, B, M>({ def }: { def: SandboxDef<P, B, M> }) {
         </section>
 
         <section aria-label="Params" inert={busy} className="flex flex-col gap-3">
-          {params.filter((param) => param.when?.(values) ?? true).map(({ key, label, min, max, step = 1, toggle, show }) =>
-            toggle ? (
+          {params.filter((param) => param.when?.(values) ?? true).map(({ key, label, min, max, step = 1, toggle, list, show }) =>
+            list ? (
+              <label key={key} className="flex items-center justify-between gap-3 font-semibold">
+                {label}
+                <select value={values[key]} onChange={(event) => set({ [key]: Number(event.target.value) })} className="play-focus min-h-11 rounded-xl bg-dusk px-3">
+                  {Array.from({ length: Math.floor((max - min) / step) + 1 }, (_, i) => min + i * step).map((value) => (
+                    <option key={value} value={value}>
+                      {show?.(value) ?? value}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : toggle ? (
               <label key={key} className="flex min-h-11 items-center justify-between gap-3 font-semibold">
                 {label}
                 <input

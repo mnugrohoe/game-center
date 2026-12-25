@@ -26,7 +26,16 @@ const between = (id: string, cells: number[], fits: (a: number, b: number) => bo
   accept: () => true,
 });
 
-export function cluesOf(size: number, marks: Marks = {}): Clue[] {
+/** Non-consecutive: a rule on every two cells that share a side. */
+export const neighbourClues = (size: number): Clue[] =>
+  Array.from({ length: size * size }, (_, a) => a).flatMap((a) =>
+    [...(a % size < size - 1 ? [a + 1] : []), ...(a + size < size * size ? [a + size] : [])].map((b) =>
+      between("nonConsecutive", [a, b], (x, y) => Math.abs(x - y) !== 1),
+    ),
+  );
+
+/** `boxOf` is the box or region of every cell; only the region sum lines read it. */
+export function cluesOf(size: number, marks: Marks = {}, boxOf: readonly number[] = []): Clue[] {
   const range = Array.from({ length: size }, (_, i) => i);
   const row = (r: number) => range.map((c) => r * size + c);
   const column = (c: number) => range.map((r) => r * size + c);
@@ -35,12 +44,79 @@ export function cluesOf(size: number, marks: Marks = {}): Clue[] {
       ? between("dot", [a, b], (x, y) => Math.abs(x - y) === 1)
       : kind === "black"
         ? between("dot", [a, b], (x, y) => x === 2 * y || y === 2 * x)
-        : between("sign", [a, b], (x, y) => x + y === (kind === "x" ? 10 : 5)),
+        : kind === "less"
+          ? between("compare", [a, b], (x, y) => x < y)
+          : between("sign", [a, b], (x, y) => x + y === (kind === "x" ? 10 : 5)),
   );
   const parity = (marks.parity ?? []).map(
     ({ cell, odd }): Clue => ({ id: "parity", cells: [cell], start: 0, step: (_, digit) => (digit % 2 === (odd ? 1 : 0) ? 0 : null), accept: () => true }),
   );
+  const clones = (marks.clones ?? []).flatMap(([one, two]) => one.map((cell, i) => between("clone", [cell, two[i]], (x, y) => x === y)));
   const lines = (marks.lines ?? []).map(({ kind, cells }): Clue => {
+    if (kind === "regionSum") {
+      return {
+        id: "regionSum",
+        cells,
+        // The sum every piece must have (0 while the first piece runs) times 1000, plus the sum of this piece.
+        start: 0,
+        step: (state, digit, i) => {
+          let [target, sum] = [Math.floor(state / 1000), state % 1000];
+          if (i > 0 && boxOf[cells[i]] !== boxOf[cells[i - 1]]) {
+            if (target && sum !== target) return null;
+            [target, sum] = [target || sum, 0];
+          }
+          sum += digit;
+          return target && sum > target ? null : target * 1000 + sum;
+        },
+        accept: (state) => Math.floor(state / 1000) === state % 1000,
+      };
+    }
+    if (kind === "entropic" || kind === "modular") {
+      // Low, middle, and high digits, or what is left over after dividing by three.
+      const group = (digit: number) => 1 + (kind === "modular" ? digit % 3 : Math.floor(((digit - 1) * 3) / size));
+      return {
+        id: kind,
+        cells,
+        // The groups of the two cells before, in base 4.
+        start: 0,
+        step: (before, digit) => {
+          const next = group(digit);
+          return next === before % 4 || next === Math.floor(before / 4) ? null : (before % 4) * 4 + next;
+        },
+        accept: () => true,
+      };
+    }
+    if (kind === "between") {
+      return {
+        id: "between",
+        // Both ends first, so that every other digit can be held against them.
+        cells: [cells[0], cells[cells.length - 1], ...cells.slice(1, -1)],
+        start: 0,
+        step: (state, digit, i) => {
+          if (i === 0) return digit;
+          if (i === 1) return Math.abs(digit - state) < 2 ? null : Math.min(state, digit) * 10 + Math.max(state, digit);
+          return digit > Math.floor(state / 10) && digit < state % 10 ? state : null;
+        },
+        accept: () => true,
+      };
+    }
+    if (kind === "zipper") {
+      const middle = Math.floor(cells.length / 2);
+      return {
+        id: "zipper",
+        // The middle first, then the pairs from the inside out.
+        cells: [cells[middle], ...Array.from({ length: middle }, (_, i) => [cells[middle - 1 - i], cells[middle + 1 + i]]).flat()],
+        // The digit of the middle times 100, plus the first digit of the pair being read.
+        start: 0,
+        step: (state, digit, i) => {
+          const [target, first] = [Math.floor(state / 100), state % 100];
+          if (i === 0) return digit * 100;
+          if (i % 2 === 1) return digit < target ? state + digit : null;
+          return first + digit === target ? target * 100 : null;
+        },
+        accept: () => true,
+      };
+    }
     if (kind === "whisper") return between("whisper", cells, (x, y) => Math.abs(x - y) >= Math.floor((size + 1) / 2));
     if (kind === "renban") {
       return {
@@ -118,7 +194,7 @@ export function cluesOf(size: number, marks: Marks = {}): Clue[] {
       accept: (state) => state === 200 + value,
     };
   });
-  return [...edges, ...parity, ...lines, ...arrows, ...outside];
+  return [...edges, ...parity, ...clones, ...lines, ...arrows, ...outside];
 }
 
 /**
@@ -127,6 +203,20 @@ export function cluesOf(size: number, marks: Marks = {}): Clue[] {
  */
 export function support(clue: Clue, masks: readonly number[]): number[] {
   const found = clue.cells.map(() => 0);
+  // Two cells need no memory of the ways tried; a board full of such rules is read very often.
+  if (clue.cells.length === 2) {
+    for (const first of digitsOf(masks[0])) {
+      const state = clue.step(clue.start, first, 0);
+      if (state === null) continue;
+      for (const second of digitsOf(clue.distinct ? masks[1] & ~bit(first) : masks[1])) {
+        const end = clue.step(state, second, 1);
+        if (end === null || !clue.accept(end)) continue;
+        found[0] |= bit(first);
+        found[1] |= bit(second);
+      }
+    }
+    return found;
+  }
   const known = new Map<string, boolean>();
   const walk = (i: number, state: number, used: number): boolean => {
     if (i === clue.cells.length) return clue.accept(state);

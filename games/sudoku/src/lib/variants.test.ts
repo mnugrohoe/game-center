@@ -2,12 +2,14 @@
 import { describe, expect, it } from "vitest";
 import { mkRng } from "@game-center/puzzle-core";
 import { inTier } from "@game-center/puzzle-core/game/grade";
+import { addFog, litOf, visibleOf } from "./fog";
 import { findAnswers, makeRegions, makeSudoku, makeThermos } from "./generator";
 import { shapeOf, type Spec } from "./grid";
+import type { LineKind } from "./marks";
 import { puzzleOf, storedOf } from "./levels";
-import { applyStep, findStep, rateSudoku, stateOf, type SudokuLevelPuzzle } from "./reason";
+import { applyStep, findStep, nextDigit, rateSudoku, stateOf, type SudokuLevelPuzzle } from "./reason";
 import { GRADE_CUTS, pickPuzzles, VARIANTS, type Variant } from "./recipes";
-import { conflictsOf, sudokuRules } from "./rules";
+import { answerOf, conflictsOf, seenBy, sudokuRules } from "./rules";
 import { effort, make, presets } from "./sandbox";
 
 const empty = (spec: Spec): SudokuLevelPuzzle => ({ ...spec, givens: Array(spec.size ** 2).fill(0) });
@@ -99,6 +101,41 @@ describe("Sudoku variants", () => {
   });
 });
 
+describe("Sudoku fog", () => {
+  const rng = mkRng(5);
+  const make9 = (variant: Variant) => {
+    for (let tries = 0; tries < 50; tries++) {
+      const puzzle = makeSudoku({ ...VARIANTS[variant].rules, size: 9, givens: 0 }, rng);
+      const foggy = puzzle && addFog(puzzle, rng);
+      if (foggy) return foggy;
+    }
+    throw new Error(`no ${variant} puzzle`);
+  };
+
+  it.each(["killer", "kropki", "thermo"] as Variant[])("%s: can be solved from what is in sight, and ends clear", { timeout: 60_000 }, (variant) => {
+    const puzzle = make9(variant);
+    const answer = answerOf(puzzle)!;
+    const digits = [...puzzle.givens];
+    while (digits.includes(0)) {
+      const next = nextDigit(seenBy(puzzle, digits), digits)!;
+      expect(answer[next.cell]).toBe(next.digit);
+      digits[next.cell] = next.digit;
+    }
+    expect(litOf(puzzle, digits, answer).size).toBe(81);
+    expect(puzzleOf({ id: "", kind: "normal", par: 0, effort: 0, ...storedOf(puzzle) })).toEqual(puzzle);
+  });
+
+  it("is cleared by a right digit only, and hides the rules of dark cells", () => {
+    const puzzle: SudokuLevelPuzzle = { ...empty({ size: 4, cages: [{ sum: 3, cells: [14, 15] }] }), fog: [0] };
+    const answer = [1, 2, 3, 4, 3, 4, 1, 2, 2, 1, 4, 3, 4, 3, 2, 1];
+    const at = (cell: number, digit: number) => puzzle.givens.map((_, i) => (i === cell ? digit : 0));
+    expect(litOf(puzzle, at(10, 1), answer)).toEqual(new Set([0]));
+    expect(litOf(puzzle, at(10, 4), answer).has(15)).toBe(true);
+    expect(visibleOf(puzzle, new Set([14])).cages).toEqual([]);
+    expect(visibleOf(puzzle, new Set([14, 15])).cages).toHaveLength(1);
+  });
+});
+
 describe("Sudoku sandbox tiers", () => {
   const values = { ...presets[0].values, shape: 3, upTo: 99, atLeast: 1 };
   const first = (tier: number, variant: Variant) => {
@@ -133,5 +170,35 @@ describe("Sudoku clue rules", () => {
     const sandwich: Spec["marks"] = { outsideKind: "sandwich", outside: [{ side: "left", at: 0, value: 5 }] };
     expect(board(sandwich, { 0: 1, 1: 6, 2: 9 })).toBe(true);
     expect(board(sandwich, { 0: 1, 1: 5, 2: 9 })).toBe(false);
+  });
+
+  it("reads the lines, signs, clones, and neighbours", () => {
+    const line = (kind: LineKind, cells: number[]): NonNullable<Spec["marks"]> => ({ lines: [{ kind, cells }] });
+    const between = line("between", [0, 1, 2]);
+    expect(board(between, { 0: 2, 1: 5, 2: 8 })).toBe(false);
+    expect(board(between, { 0: 2, 1: 9, 2: 8 })).toBe(true);
+    const zipper = line("zipper", [0, 1, 2]);
+    expect(board(zipper, { 0: 2, 1: 7, 2: 5 })).toBe(false);
+    expect(board(zipper, { 0: 2, 1: 7, 2: 4 })).toBe(true);
+    // Cells 2 and 3 are in two boxes: each side is one piece.
+    const regionSum = line("regionSum", [1, 2, 3]);
+    expect(board(regionSum, { 1: 2, 2: 4, 3: 6 })).toBe(false);
+    expect(board(regionSum, { 1: 2, 2: 4, 3: 7 })).toBe(true);
+    const entropic = line("entropic", [0, 1, 2]);
+    expect(board(entropic, { 0: 1, 1: 5, 2: 9 })).toBe(false);
+    expect(board(entropic, { 0: 1, 2: 3 })).toBe(true);
+    const modular = line("modular", [0, 1, 2]);
+    expect(board(modular, { 0: 1, 1: 5, 2: 9 })).toBe(false);
+    expect(board(modular, { 0: 1, 1: 4 })).toBe(true);
+    const less: Spec["marks"] = { edges: [{ a: 1, b: 0, kind: "less" }] };
+    expect(board(less, { 0: 5, 1: 3 })).toBe(false);
+    expect(board(less, { 0: 3, 1: 5 })).toBe(true);
+    const clones: Spec["marks"] = { clones: [[[0, 1], [30, 31]]] };
+    expect(board(clones, { 0: 4, 30: 4 })).toBe(false);
+    expect(board(clones, { 0: 4, 30: 5 })).toBe(true);
+    const apart = empty({ size: 9, nonConsecutive: true });
+    const two = (first: number, second: number) => conflictsOf(apart, apart.givens.map((_, i) => (i === 0 ? first : i === 1 ? second : 0))).clue;
+    expect(two(4, 5)).toBe(true);
+    expect(two(4, 6)).toBe(false);
   });
 });

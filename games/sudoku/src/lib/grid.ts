@@ -3,7 +3,7 @@
 export type Size = 4 | 6 | 9;
 
 import { bit, count, digitsOf } from "./bits";
-import { cluesOf, type Clue } from "./clues";
+import { cluesOf, neighbourClues, type Clue } from "./clues";
 import type { Marks } from "./marks";
 
 /** A cage: its cells hold different digits that add up to the sum. */
@@ -25,6 +25,10 @@ export interface Spec {
   /** Cells a chess knight's step, or a king's step, apart never hold the same digit. */
   antiKnight?: boolean;
   antiKing?: boolean;
+  /** Cells that share a side never hold consecutive digits. */
+  nonConsecutive?: boolean;
+  /** Fog: the cells that are clear at the start. What is drawn in the other cells is hidden until they are lit. */
+  fog?: number[];
   /** Dots, signs, lines, arrows, and outside clues. */
   marks?: Marks;
 }
@@ -49,6 +53,8 @@ export interface Shape {
   clues: Clue[];
   antiKnight: boolean;
   antiKing: boolean;
+  nonConsecutive: boolean;
+  fog: boolean;
 }
 
 const BOXES: Record<Size, [rows: number, cols: number]> = { 4: [2, 2], 6: [2, 3], 9: [3, 3] };
@@ -58,7 +64,7 @@ const made = new WeakMap<Spec, Shape>();
 const KNIGHT = [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]];
 const KING = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
 
-function build({ size, regions, diagonal, cages = [], thermos = [], antiKnight = false, antiKing = false, marks }: Spec): Shape {
+function build({ size, regions, diagonal, cages = [], thermos = [], antiKnight = false, antiKing = false, nonConsecutive = false, fog, marks }: Spec): Shape {
   const [boxRows, boxCols] = BOXES[size];
   const range = Array.from({ length: size }, (_, i) => i);
   const rows = range.map((r) => range.map((c) => r * size + c));
@@ -82,8 +88,8 @@ function build({ size, regions, diagonal, cages = [], thermos = [], antiKnight =
   const peers = boxOf.map((_, cell) =>
     [...new Set([...together.filter((group) => group.includes(cell)).flat(), ...apart(cell)])].filter((other) => other !== cell),
   );
-  const clues = cluesOf(size, marks);
-  return { size, boxRows, boxCols, rows, cols, boxes, diagonals, units, peers, boxOf, cages, thermos, clues, antiKnight, antiKing };
+  const clues = [...cluesOf(size, marks, boxOf), ...(nonConsecutive ? neighbourClues(size) : [])];
+  return { size, boxRows, boxCols, rows, cols, boxes, diagonals, units, peers, boxOf, cages, thermos, clues, antiKnight, antiKing, nonConsecutive, fog: !!fog };
 }
 
 /** The shape of a plain board by its size, or of a puzzle with its extra rules. */

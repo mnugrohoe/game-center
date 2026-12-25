@@ -1,6 +1,7 @@
 /** Sudoku for the shared engine: packages/puzzle-core/src/game/contract.ts. */
 import type { GameRules } from "@game-center/puzzle-core/game";
 import { support } from "./clues";
+import { litOf, visibleOf } from "./fog";
 import { findAnswers } from "./generator";
 import { bit, shapeOf } from "./grid";
 import { nextDigit, type SudokuLevelPuzzle } from "./reason";
@@ -36,6 +37,12 @@ const answers = new WeakMap<SudokuLevelPuzzle, number[] | null>();
 export function answerOf(puzzle: SudokuLevelPuzzle): number[] | null {
   if (!answers.has(puzzle)) answers.set(puzzle, findAnswers(puzzle, puzzle.givens, 1)[0] ?? null);
   return answers.get(puzzle)!;
+}
+
+/** The puzzle as the player sees it: under fog, without what is drawn on dark cells. */
+export function seenBy(puzzle: SudokuLevelPuzzle, digits: readonly number[]): SudokuLevelPuzzle {
+  const answer = puzzle.fog && answerOf(puzzle);
+  return answer ? visibleOf(puzzle, litOf(puzzle, digits, answer)) : puzzle;
 }
 
 export interface Conflicts {
@@ -154,14 +161,14 @@ export const sudokuRules: GameRules<SudokuLevelPuzzle, SudokuBoard, SudokuMove> 
   },
 
   /** The broken rules. A note is the player's own and breaks none. */
-  violations: (puzzle, { digits }) => conflictsOf(puzzle, digits).pairs,
+  violations: (puzzle, { digits }) => conflictsOf(seenBy(puzzle, digits), digits).pairs,
 
   wrongPlaces: (puzzle, board) => wrongCells(puzzle, board).map(placeKey),
 
   hint(puzzle, board) {
     const [wrong] = wrongCells(puzzle, board);
     if (wrong !== undefined) return { move: { cells: [wrong], mode: "digit", value: 0 }, reason: "fixWrong" };
-    const next = nextDigit(puzzle, board.digits);
+    const next = nextDigit(seenBy(puzzle, board.digits), board.digits);
     if (next) {
       return { move: { cells: [next.cell], mode: "digit", value: next.digit }, reason: next.technique, because: next.because.map(placeKey) };
     }

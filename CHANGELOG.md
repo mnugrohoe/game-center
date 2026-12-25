@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- The Sudoku sandbox plays eight more variants: Non-consecutive, Greater or less, Clone, Between line, Zipper line,
+  Region sum line, Entropic line, and Modular line (51 ways of thinking in all), and has a Fog switch. The variant is
+  picked from a list.
+- Sudoku lights the corner and center marks of the picked cell's digit.
+- Every sandbox has a Back to game link.
 - Trail's line is drawn from number 1, as in the swap board mode, and ramps from the color of number 1 to the color of
   the last number. A hint goes on from the end of the line.
 - The clock starts as soon as a board is shown, not with the first move.

@@ -22,10 +22,12 @@ export interface StoredLevel {
   thermos?: number[][];
   antiKnight?: boolean;
   antiKing?: boolean;
+  nonConsecutive?: boolean;
+  fog?: number[];
   marks?: SudokuLevelPuzzle["marks"];
 }
 
-export const puzzleOf = ({ cells, regions, diagonal, cages, thermos, antiKnight, antiKing, marks }: StoredLevel): SudokuLevelPuzzle => ({
+export const puzzleOf = ({ cells, regions, diagonal, cages, thermos, antiKnight, antiKing, nonConsecutive, fog, marks }: StoredLevel): SudokuLevelPuzzle => ({
   size: Math.sqrt(cells.length) as Size,
   givens: [...cells].map(Number),
   ...(regions && { regions: [...regions].map(Number) }),
@@ -34,10 +36,12 @@ export const puzzleOf = ({ cells, regions, diagonal, cages, thermos, antiKnight,
   ...(thermos && { thermos }),
   ...(antiKnight && { antiKnight }),
   ...(antiKing && { antiKing }),
+  ...(nonConsecutive && { nonConsecutive }),
+  ...(fog && { fog }),
   ...(marks && { marks }),
 });
 
-export const storedOf = ({ givens, regions, diagonal, cages, thermos, antiKnight, antiKing, marks }: SudokuLevelPuzzle) => ({
+export const storedOf = ({ givens, regions, diagonal, cages, thermos, antiKnight, antiKing, nonConsecutive, fog, marks }: SudokuLevelPuzzle) => ({
   cells: givens.join(""),
   ...(regions && { regions: regions.join("") }),
   ...(diagonal && { diagonal }),
@@ -45,6 +49,8 @@ export const storedOf = ({ givens, regions, diagonal, cages, thermos, antiKnight
   ...(thermos && { thermos }),
   ...(antiKnight && { antiKnight }),
   ...(antiKing && { antiKing }),
+  ...(nonConsecutive && { nonConsecutive }),
+  ...(fog && { fog }),
   ...(marks && { marks }),
 });
 

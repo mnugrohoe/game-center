@@ -422,7 +422,8 @@ function wWing(state: State): Step | null {
 
 /** The uniqueness patterns hold only where no rule tells two places of a digit apart. */
 const swappable = ({ shape }: State): boolean =>
-  !shape.antiKnight && !shape.antiKing && shape.diagonals.length + shape.cages.length + shape.thermos.length + shape.clues.length === 0;
+  // Under fog only part of the rules is in sight, and that part alone may have more answers.
+  !shape.antiKnight && !shape.antiKing && !shape.fog && shape.diagonals.length + shape.cages.length + shape.thermos.length + shape.clues.length === 0;
 
 /* Uniqueness: a real puzzle has one answer, so four cells may never be left free to swap two digits. */
 
@@ -601,7 +602,15 @@ export const TECHNIQUES: readonly Technique[] = [
   technique("renban", "Renban line", 4, clue("renban")),
   technique("palindrome", "Palindrome", 4, clue("palindrome")),
   technique("arrow", "Arrow sum", 4, clue("arrow")),
+  technique("nonConsecutive", "Non-consecutive", 4, clue("nonConsecutive")),
+  technique("compare", "Greater or less", 4, clue("compare")),
+  technique("clone", "Clone", 4, clue("clone")),
+  technique("between", "Between line", 4, clue("between")),
+  technique("zipper", "Zipper line", 4, clue("zipper")),
+  technique("entropic", "Entropic line", 4, clue("entropic")),
+  technique("modular", "Modular line", 4, clue("modular")),
   technique("cageSums", "Cage sums", 4, cageSums),
+  technique("regionSum", "Region sum line", 5, clue("regionSum")),
   technique("fortyFive", "Rule of 45", 5, fortyFive),
   technique("sandwich", "Sandwich clue", 5, clue("sandwich")),
   technique("skyscraperClue", "Skyscraper clue", 5, clue("skyscraper")),

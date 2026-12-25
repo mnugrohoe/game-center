@@ -25,15 +25,24 @@ Classic, Jigsaw, Diagonal, Thermo, Killer, Jigsaw thermo, and Diagonal killer, o
 rule above the board. The guide to picking levels is [LEVELS.md](LEVELS.md). The released levels are all classic.
 
 The sandbox also plays Anti-knight, Anti-king, Kropki, XV, Odd and even, Arrow, German whisper, Renban, Palindrome,
-Sandwich, Little killer, and Skyscraper. Their dots, lines, and clues are `marks` on the puzzle (`src/lib/marks.ts`),
+Sandwich, Little killer, Skyscraper, Non-consecutive, Greater or less, Clone, Between line, Zipper line, Region sum line,
+Entropic line, and Modular line. Their dots, lines, shapes, and clues are `marks` on the puzzle (`src/lib/marks.ts`),
 and each rule is defined once in `src/lib/clues.ts`, which the hints, the solver, the generator, and the red cells all
 read. Not every dot or sign is drawn, so a missing one means nothing. X is always 10 and V is 5.
+
+**Fog** is a switch in the sandbox for every variant that draws something inside the board (Killer, Thermo, their mixes,
+and the dots, signs, lines, and shapes). `src/lib/fog.ts` clears one patch and then only the drawings that are needed to
+go on, so a fog puzzle needs no guess from what is in sight. Its given digits are as few as the generator can make them,
+and are always clear.
+
+A marked digit (corner or center) is lit when the picked cell holds that digit.
 
 ## Sandbox: tier and seed
 
 Choosing a tier picks the share of given digits from the level recipes and keeps only a puzzle of that tier; the digits
-slider is then hidden. The same settings and seed give the same puzzle, until the generator changes: a level must
-store its puzzle, not only its seed. 4×4 boards are only ever Easy (Anti-king 4×4 makes nothing at all), and 6×6 is
+slider is then hidden (also under fog). The same settings and seed give the same puzzle, until the generator changes: a level must
+store its puzzle, not only its seed. 4×4 boards are only ever Easy (Anti-king and Non-consecutive 4×4 make nothing at
+all), and 6×6 is
 rarely Super hard. Other combinations were not found in 200 seeds either, such as Anti-knight and Diagonal killer at
 6×6 Normal; the sandbox then says so.
 
@@ -58,14 +67,14 @@ point of effort.
 | 1 | Full house | 1 |
 | 2 | Hidden single | 2 |
 | 3 | Naked single | 3 |
-| 4–17 | Variants only: cage single, thermometer order, odd or even, dots, X and V, the three lines, arrow, cage sums, rule of 45, and the three outside clues | 3–5 |
-| 18–19 | Pointing, claiming | 6, 7 |
-| 20–25 | Naked and hidden pair, triple, quad | 8–20 |
-| 26–29 | X-Wing, Skyscraper, 2-String Kite, Empty rectangle | 22–26 |
-| 30–32 | Swordfish, Unique rectangle (types 1, 2, 4), BUG+1 | 28–29 |
-| 33–36 | XY-Wing, XYZ-Wing, W-Wing, Simple coloring | 30–33 |
-| 37–40 | Finned X-Wing, Jellyfish, finned Swordfish, finned Jellyfish | 34–44 |
-| 41–43 | XY-Chain, alternating chain, ALS-XZ | 46–60 |
+| 4–25 | Variants only: cage single, thermometer order, odd or even, dots, X and V, whisper, renban, palindrome, arrow, non-consecutive, greater or less, clone, between, zipper, region sum, entropic, modular, cage sums, rule of 45, and the three outside clues | 3–5 |
+| 26–27 | Pointing, claiming | 6, 7 |
+| 28–33 | Naked and hidden pair, triple, quad | 8–20 |
+| 34–37 | X-Wing, Skyscraper, 2-String Kite, Empty rectangle | 22–26 |
+| 38–40 | Swordfish, Unique rectangle (types 1, 2, 4), BUG+1 | 28–29 |
+| 41–44 | XY-Wing, XYZ-Wing, W-Wing, Simple coloring | 30–33 |
+| 45–48 | Finned X-Wing, Jellyfish, finned Swordfish, finned Jellyfish | 34–44 |
+| 49–51 | XY-Chain, alternating chain, ALS-XZ | 46–60 |
 
 Not included: forcing chains and other trial and error, and rare patterns such as Sue de Coq and Exocet. Unique
 rectangles and BUG+1 rely on the puzzle having one answer, and are left out on every board with a rule that tells two

@@ -13,7 +13,8 @@ export const GRADE_CUTS: GradeCuts = [40, 80, 130];
 export type Variant =
   | "classic" | "jigsaw" | "diagonal" | "thermo" | "killer" | "jigsawThermo" | "diagonalKiller"
   | "antiKnight" | "antiKing" | "kropki" | "xv" | "parity" | "arrow" | "whisper" | "renban" | "palindrome"
-  | "sandwich" | "littleKiller" | "skyscraper";
+  | "sandwich" | "littleKiller" | "skyscraper"
+  | "nonConsecutive" | "greaterLess" | "clone" | "between" | "zipper" | "regionSum" | "entropic" | "modular";
 
 export const VARIANTS: Record<Variant, { name: string; rules: Omit<Wanted, "size" | "givens"> }> = {
   classic: { name: "Classic", rules: {} },
@@ -35,6 +36,21 @@ export const VARIANTS: Record<Variant, { name: string; rules: Omit<Wanted, "size
   sandwich: { name: "Sandwich", rules: { clue: "sandwich" } },
   littleKiller: { name: "Little killer", rules: { clue: "littleKiller" } },
   skyscraper: { name: "Skyscraper", rules: { clue: "skyscraper" } },
+  // New variants go at the end: the sandbox counts them, and a seed must keep making the same puzzle.
+  nonConsecutive: { name: "Non-consecutive", rules: { nonConsecutive: true } },
+  greaterLess: { name: "Greater or less", rules: { clue: "greaterLess" } },
+  clone: { name: "Clone", rules: { clue: "clone" } },
+  between: { name: "Between line", rules: { clue: "between" } },
+  zipper: { name: "Zipper line", rules: { clue: "zipper" } },
+  regionSum: { name: "Region sum line", rules: { clue: "regionSum" } },
+  entropic: { name: "Entropic line", rules: { clue: "entropic" } },
+  modular: { name: "Modular line", rules: { clue: "modular" } },
+};
+
+/** Fog hides what is drawn inside the board, so it needs a variant that draws something there. */
+export const canFog = (variant: Variant): boolean => {
+  const { killer, thermo, clue } = VARIANTS[variant].rules;
+  return !!(killer || thermo || (clue && !["sandwich", "littleKiller", "skyscraper"].includes(clue)));
 };
 
 /** The share of cells given at the start, from a lot to as few as possible. */

@@ -1,10 +1,11 @@
 /** The sandbox of this game: its params, presets, generator, and bot report. */
 import { GRADES } from "@game-center/puzzle-core/game/grade";
 import type { SandboxDef } from "@game-center/ui/sandbox";
+import { addFog } from "./fog";
 import { findAnswers, makeSudoku } from "./generator";
 import type { Size } from "./grid";
 import { rateSudoku, type SudokuLevelPuzzle } from "./reason";
-import { GIVEN, VARIANTS, type Variant } from "./recipes";
+import { canFog, GIVEN, VARIANTS, type Variant } from "./recipes";
 import { TECHNIQUES } from "./techniques";
 
 type Def = Omit<SandboxDef<SudokuLevelPuzzle, unknown, unknown>, "game">;
@@ -16,21 +17,27 @@ const KINDS = Object.keys(VARIANTS) as Variant[];
 const nameOf = (n: number): string => `${n}. ${TECHNIQUES[n - 1].name}`;
 /** The number of a technique, as the sliders count it. */
 const at = (id: string): number => TECHNIQUES.findIndex((technique) => technique.id === id) + 1;
+const foggy = ({ variant, fog }: Record<string, number>): boolean => fog === 1 && canFog(KINDS[variant - 1]);
 
 export const params: Def["params"] = [
-  { key: "variant", label: "Variant", value: 1, min: 1, max: KINDS.length, show: (n) => VARIANTS[KINDS[n - 1]].name },
+  { key: "variant", label: "Variant", value: 1, min: 1, max: KINDS.length, list: true, show: (n) => VARIANTS[KINDS[n - 1]].name },
+  { key: "fog", label: "Fog", value: 0, min: 0, max: 1, toggle: true, when: ({ variant }) => canFog(KINDS[variant - 1]) },
   { key: "shape", label: "Board", value: 3, min: 1, max: SIZES.length, show: (n) => `${SIZES[n - 1]}×${SIZES[n - 1]}` },
-  { key: "givens", label: "Digits given, percent", value: 40, min: 0, max: 70, when: ({ tier }) => tier === 0 },
+  { key: "givens", label: "Digits given, percent", value: 40, min: 0, max: 70, when: (values) => values.tier === 0 && !foggy(values) },
   { key: "upTo", label: "Heaviest technique", value: TECHNIQUES.length, min: at("nakedSingle"), max: TECHNIQUES.length, show: nameOf },
   { key: "atLeast", label: "Needs at least", value: 1, min: 1, max: TECHNIQUES.length, show: nameOf },
 ];
 
-export const make: Def["make"] = ({ variant, shape, tier, givens, upTo, atLeast }, rng) => {
+export const make: Def["make"] = (values, rng) => {
+  const { variant, shape, tier, givens, upTo, atLeast } = values;
   const size = SIZES[shape - 1];
   const grade = tier > 0 ? GRADES[tier - 1] : null;
   // A tier picks its own share of given digits, as the level recipes do.
-  const share = grade ? GIVEN[grade][1] + rng() * (GIVEN[grade][0] - GIVEN[grade][1]) : givens / 100;
-  const puzzle = makeSudoku({ ...VARIANTS[KINDS[variant - 1]].rules, size, givens: Math.round(size * size * share) }, rng);
+  const fog = foggy(values);
+  // Given digits light their cells, so a fog puzzle keeps as few as it can.
+  const share = fog ? 0 : grade ? GIVEN[grade][1] + rng() * (GIVEN[grade][0] - GIVEN[grade][1]) : givens / 100;
+  const made = makeSudoku({ ...VARIANTS[KINDS[variant - 1]].rules, size, givens: Math.round(size * size * share) }, rng);
+  const puzzle = made && fog ? addFog(made, rng) : made;
   const rating = puzzle && rateSudoku(puzzle, upTo);
   return puzzle && rating && rating.hardest >= atLeast ? { puzzle, rules: {} } : null;
 };

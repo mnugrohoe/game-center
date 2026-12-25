@@ -312,10 +312,19 @@ the boxes. A short rule stays above the board (which is narrower by that much, s
 for a variant once a level uses it. Corner marks move in on a board with cages.
 
 Drawings of the clue variants (all shown at `/sandbox/sudoku/boards`): a dot on the line between two cells is white with a
-dark rim, or dark; X and V sit on a small light disc. A grey circle marks an odd cell, a grey square an even one. Lines:
-German whisper green, renban purple, palindrome grey. An arrow is a grey circle, line, and head. Clues outside the
+dark rim, or dark; X and V sit on a small light disc; a greater-or-less sign is a dark chevron whose point is at the smaller
+cell. A grey circle marks an odd cell, a grey square an even one. Clone shapes are filled cells, grey for one pair and amber
+for the other. Lines: German whisper green, renban purple, palindrome grey, region sum blue, entropic orange, modular
+teal, zipper violet with a small ring in the middle, between line grey with a circle at each end. An arrow is a grey circle, line, and head. Clues outside the
 board are small light numbers beside their row or column, with a small diagonal arrow for little killer. A board with
 outside clues gives them room on the left and top, so its cells and digits are smaller.
+
+Fog: a dark cell is slate grey and shows no dot, sign, line, cage, or thermometer. The cells of the givens, one 3×3
+patch, and the few drawings needed to get on are clear at the start, and a right digit clears the 3×3 around its cell
+(undo brings the fog back). Clues outside the board are never in fog, and a puzzle can always be solved from what is in
+sight.
+
+On every Sudoku board, a corner or center mark of the digit that the picked cell holds is lit in the color of equal digits.
 
 ## A game's own pad
 
@@ -437,9 +446,10 @@ One JSON object in the browser, `game-center:save`, version 1 (`packages/puzzle-
 - `/sandbox`, also in production, opened with a cheat code on the home page.
   It is a secret door, not security: the code can be found in the site's files.
 - The sandbox never touches progress, coins, or tools.
+- Every game's sandbox has a **Back to game** link to the game's level map, at the right of its title.
 - One sandbox screen for every game on the engine: presets fill the params, every param can be changed, and the same
   seed gives the same puzzle. It shows what the bot says about the puzzle, and plays it on the player's board with
-  Hint, Check, Add time, and Auto-solve as often as wanted. A tool or param that can do nothing there is not shown. A released level can be loaded to look at it.
+  Hint, Check, Add time, and Auto-solve as often as wanted. A param with many named values is a list, not a slider. A tool or param that can do nothing there is not shown. A released level can be loaded to look at it.
 - Every game's sandbox has the same **Tier** param: Any, or one of the four grades a level can have, with that game's own
   limits. With a tier chosen, a seed counts only when its puzzle would be a level of that grade. A small board often has
   nothing above Easy; the screen then says that 200 seeds found nothing.

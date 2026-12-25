@@ -73,8 +73,12 @@ needs other input, other checks, and another generator.
 ## Built in the sandbox
 
 Since this survey, these play in the sandbox, with hints and tier: Anti-knight, Anti-king, Kropki, XV, odd and even,
-arrow, German whisper, renban, palindrome, sandwich, little killer, and skyscraper. The "Fit" column above is from
-before. Their drawings are also shown at `/sandbox/sudoku/boards`. None is in a released level.
+arrow, German whisper, renban, palindrome, sandwich, little killer, skyscraper, non-consecutive, greater or less, clone,
+between, zipper, region sum, entropic, and modular. Fog is a switch on top of the variants that draw inside the board.
+The "Fit" column above is from before. Their drawings are also shown at `/sandbox/sudoku/boards`. None is in a released
+level.
+
+Not built: snake, path, loop, and shading (they need another kind of input), and the rules seen only once or twice.
 
 ## Adding one
 

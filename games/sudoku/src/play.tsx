@@ -6,7 +6,7 @@ import { PlayBoard } from "./components/PlayBoard";
 import { sudokuLevels } from "./lib/levels";
 import { GRADE_CUTS } from "./lib/recipes";
 import type { SudokuLevelPuzzle } from "./lib/reason";
-import { conflictsOf, sudokuRules, type SudokuBoard, type SudokuMove } from "./lib/rules";
+import { conflictsOf, seenBy, sudokuRules, type SudokuBoard, type SudokuMove } from "./lib/rules";
 import { art } from "./art";
 
 /** The guide explains a variant only once a level has its rule. */
@@ -55,6 +55,14 @@ const REASONS: Record<string, string> = {
   renban: "This line holds numbers that follow each other.",
   palindrome: "This line reads the same from both ends.",
   arrow: "The arrow must add up to the number in its circle.",
+  nonConsecutive: "Cells side by side never hold numbers that follow each other.",
+  compare: "The sign says which of the two cells is smaller.",
+  clone: "Shapes of one color hold the same numbers in the same places.",
+  between: "Numbers on the line lie between the numbers in its two circles.",
+  zipper: "Cells equally far from the middle add up to the middle.",
+  regionSum: "Each box cuts this line into pieces of the same sum.",
+  entropic: "Every three in a row on this line take one low, one middle, and one high number.",
+  modular: "Every three in a row on this line leave three different rests after dividing by 3.",
   sandwich: "Only some places of 1 and the highest number give this sum.",
   skyscraperClue: "Only some orders show this many from the side.",
   littleKiller: "Only some numbers let this diagonal reach its sum.",
@@ -79,7 +87,7 @@ export const sudoku: PlayableGame<SudokuLevelPuzzle, SudokuBoard, SudokuMove> = 
     en: {
       chapters: ["First Grid"],
       answer: (puzzle, board) => {
-        const { repeat, sum, order, clue } = conflictsOf(puzzle, board.digits);
+        const { repeat, sum, order, clue } = conflictsOf(seenBy(puzzle, board.digits), board.digits);
         return repeat ? "The same number twice." : sum ? "A cage does not add up." : order ? "A thermometer does not rise." : clue ? "A clue is broken." : null;
       },
       howTo: [

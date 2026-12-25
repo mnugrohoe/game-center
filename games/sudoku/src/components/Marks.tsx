@@ -1,7 +1,18 @@
 import { cn } from "@game-center/ui/cn";
 import type { LineKind, Marks } from "../lib/marks";
 
-const LINES: Record<LineKind, string> = { whisper: "stroke-green-500", renban: "stroke-fuchsia-400", palindrome: "stroke-slate-500" };
+const LINES: Record<LineKind, string> = {
+  whisper: "stroke-green-500",
+  renban: "stroke-fuchsia-400",
+  palindrome: "stroke-slate-500",
+  regionSum: "stroke-sky-400",
+  entropic: "stroke-orange-400",
+  modular: "stroke-teal-400",
+  between: "stroke-slate-500",
+  zipper: "stroke-violet-400",
+};
+/** One color for each pair of clone shapes. */
+const CLONES = ["fill-slate-500/35", "fill-amber-600/35"];
 
 /** What is drawn inside one cell, under its digit: lines, arrows, and the odd or even sign. */
 export function CellMarks({ marks, size, cell }: { marks: Marks; size: number; cell: number }) {
@@ -15,15 +26,20 @@ export function CellMarks({ marks, size, cell }: { marks: Marks; size: number; c
   const parity = marks.parity?.find((one) => one.cell === cell);
   const lines = marks.lines?.filter((line) => line.cells.includes(cell)) ?? [];
   const arrow = marks.arrows?.find((cells) => cells.includes(cell));
-  if (!parity && lines.length === 0 && !arrow) return null;
+  const clone = marks.clones?.findIndex((shapes) => shapes.some((shape) => shape.includes(cell))) ?? -1;
+  if (!parity && lines.length === 0 && !arrow && clone < 0) return null;
   const tip = arrow && arrow.at(-1) === cell ? arrow.at(-2)! : null;
   return (
     <svg aria-hidden viewBox="0 0 100 100" className="pointer-events-none absolute inset-0 size-full" fill="none">
       {/* Grey shapes: a circle for odd, a square for even. */}
       {parity && (parity.odd ? <circle cx={50} cy={50} r={36} className="fill-slate-500/35" /> : <rect x={16} y={16} width={68} height={68} className="fill-slate-500/35" />)}
+      {clone >= 0 && <rect x={5} y={5} width={90} height={90} rx={12} className={CLONES[clone % CLONES.length]} />}
       {lines.map((line) => (
         <g key={line.kind} className={LINES[line.kind]} strokeWidth={14} strokeLinecap="round" opacity={0.65}>
           {half(line.cells).map((other) => <line key={other} x1={50} y1={50} {...toward(other)} />)}
+          {/* The two ends of a between line are circles, and the middle of a zipper is marked. */}
+          {line.kind === "between" && (line.cells[0] === cell || line.cells.at(-1) === cell) && <circle cx={50} cy={50} r={40} strokeWidth={6} />}
+          {line.kind === "zipper" && line.cells[Math.floor(line.cells.length / 2)] === cell && <circle cx={50} cy={50} r={14} strokeWidth={8} />}
         </g>
       ))}
       {arrow && (
@@ -62,6 +78,22 @@ export function EdgeMarks({ marks, size }: { marks: Marks; size: number }) {
     <svg aria-hidden viewBox={`0 0 ${size} ${size}`} className="pointer-events-none absolute inset-0 size-full">
       {marks.edges.map(({ a, b, kind }) => {
         const { x, y } = middle(a, b);
+        if (kind === "less") {
+          // The point of the sign is at the smaller cell, `a`.
+          const turn = (Math.atan2(Math.floor(a / size) - Math.floor(b / size), (a % size) - (b % size)) * 180) / Math.PI;
+          return (
+            <path
+              key={`${a}-${b}`}
+              d="M-0.07 -0.14L0.08 0L-0.07 0.14"
+              transform={`translate(${x} ${y}) rotate(${turn})`}
+              fill="none"
+              strokeWidth={0.07}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="stroke-night"
+            />
+          );
+        }
         return kind === "white" || kind === "black" ? (
           <circle key={`${a}-${b}`} cx={x} cy={y} r={0.14} strokeWidth={0.04} className={cn("stroke-night", kind === "white" ? "fill-white" : "fill-night")} />
         ) : (
