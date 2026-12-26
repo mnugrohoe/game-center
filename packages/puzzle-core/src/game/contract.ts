@@ -53,6 +53,11 @@ export interface GameRules<P, B, M> {
   placeOf(move: M): string;
   /** For a game where another move can still be work on the last place, such as a rectangle drawn over it. */
   samePlace?(last: string, move: M): boolean;
+  /**
+   * For a game where no move is work on the one before it, such as a limited number of taps: a rule a move breaks
+   * counts at once, though the move can still be undone.
+   */
+  countsAtOnce?: true;
   /** Judged by the rules only, never by comparing with a stored solution. */
   status(puzzle: P, board: B, rules: LevelRules): "playing" | "won" | "lost";
   /** Number of rules broken on the board right now. */

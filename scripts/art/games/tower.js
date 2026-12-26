@@ -6,7 +6,7 @@ const flat = (points, holes) => (color) => plate(polygon(points, holes), 0.06, c
 
 export const settings = {
   floor: "#211d42", rim: "#65539f", ink: "#3a2c63", hidden: "#f4effc", place: "#ffc54a", color: "#f4effc",
-  // Every colour also has its own mark, so the game does not depend on seeing colour.
+  // Every colour also has its own mark, for the player who turns on color patterns (plain-N is the peg without it).
   pegs: [
     // A plus: the cross of the other games, turned an eighth.
     ["#f0616d", (ink) => { const mark = cross(0.14, 0.045, ink); mark.rotation.z = Math.PI / 4; return mark; }],
@@ -40,4 +40,5 @@ export const pieces = {
   ...Object.fromEntries(
     s.pegs.map(([color, mark], i) => [`peg-${i + 1}`, inCell(() => group(disc(0.42, 0.24, color), place(mark(s.ink), 0, -lift(0.24) / 2, 0.22)))]),
   ),
+  ...Object.fromEntries(s.pegs.map(([color], i) => [`plain-${i + 1}`, inCell(() => group(disc(0.42, 0.24, color)))])),
 };

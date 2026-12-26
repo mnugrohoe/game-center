@@ -11,6 +11,7 @@
     "./theme/*": "./src/theme/*.ts",
     "./tokens": "./src/components/ui/tokens.ts",
     "./cn": "./src/cn.ts",
+    "./user": "./src/user.ts",
     "./types": "./src/types.ts",
     "./art/*": "./src/art/*"
   },

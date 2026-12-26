@@ -3,7 +3,7 @@ import type { GameRules, Level, LevelRules } from "@game-center/puzzle-core/game
 import type { GradeCuts } from "@game-center/puzzle-core/game/grade";
 import type { MapLayout } from "./layout";
 import type { GameArt } from "../types";
-import type { Localized } from "./i18n";
+import type { Localized, TryWord } from "./i18n";
 
 export interface BoardProps<P, B, M> {
   puzzle: P;
@@ -59,6 +59,8 @@ export interface PlayableGame<P, B, M> {
   Answer?: ComponentType<{ puzzle: P; board: B }>;
   /** Shown in place of the mistakes, on levels with a limited number of attempts. */
   triesLeft?: (puzzle: P, board: B, rules: LevelRules) => number;
+  /** What one of those tries is called; "guess" when left out. */
+  tryWord?: TryWord;
   texts: Localized<{
     chapters: string[];
     howTo: HowToStep[];

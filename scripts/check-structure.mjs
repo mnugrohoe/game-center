@@ -62,12 +62,14 @@ const registry = read("apps/hub/lib/games.ts");
 for (const dir of games) {
   const id = dir.split("/")[1];
   const name = `@game-center/${id}`;
+  // A draft has a sandbox and no screen: it is not a game players can open yet.
+  const draft = !existsSync(join(root, `${dir}/src/screen.tsx`)) && existsSync(join(root, `${dir}/src/sandbox.tsx`));
   const required = [
     `${dir}/src/index.ts`,
     `${dir}/src/meta.ts`,
-    `${dir}/src/screen.tsx`,
-    `apps/hub/app/games/${id}/page.tsx`,
-    `apps/hub/app/games/${id}/layout.tsx`,
+    ...(draft
+      ? [`apps/hub/app/sandbox/${id}/page.tsx`]
+      : [`${dir}/src/screen.tsx`, `apps/hub/app/games/${id}/page.tsx`, `apps/hub/app/games/${id}/layout.tsx`]),
   ];
   for (const file of required) if (!existsSync(join(root, file))) problems.push(`${id}: missing ${file}`);
   if (json(`${dir}/package.json`).name !== name) problems.push(`${id}: package name must be ${name}`);

@@ -257,7 +257,10 @@ Rules for pieces:
 - Numbers and words stay text on top of a piece, at most 60% of the cell high.
   Only game icons may contain a number or a question mark.
 - Selected, hinted, wrong, and pressed are CSS, not separate images.
-- A meaning never depends on colour alone: add a mark, a shape, or a border.
+- A meaning never depends on colour alone once "Color patterns" is on (Settings, off at first, so that the plain look
+  stays clean): add a mark, a shape, or a border. Shapes that are part of a game anyway (suns and moons, borders,
+  numbers) stay always. What the switch adds (owner 2026-12-25): Tower pegs their sign, Kings regions, Sudoku cell
+  colors, Splash paints, and Trio cards a shape per color, and a locked pipe a dot (`components/ui/Motif`).
 - A piece must be clear on the smallest cell of the game on a 360 px phone. If not, make it simpler.
 - Buttons and tools keep the `lucide` icons.
 
@@ -393,7 +396,7 @@ locks the board.
 - A mistake is a broken rule left on the board when the player goes on to another place,
  so passing through "sun" on the way to "moon" is not a mistake. In Shikaku, drawing over the last rectangle or
   removing it is still the same place. In Trail, any drag or tap that takes a line away is still the same place.
-  In Connect Pipe it is a locked piece that lies wrong; turning is never one. In Tower it is a guess more than the bot needs. After a final move it counts at once.
+  In Connect Pipe it is a locked piece that lies wrong; turning is never one. In Tower it is a guess more than the bot needs. After a final move it counts at once, as does every tap in Splash (`countsAtOnce`).
 - 1 to 3 stars from the score. A win with Auto-solve gives at most 1 star.
 - Stars are for collecting; they do not open levels.
 
@@ -408,7 +411,7 @@ One bag and one wallet for all games, with two currencies, always shown as coins
 
 - Gems: 3 for a boss on its first win, 3 for a chapter with three stars on every level, and 1 as the last gift of the
   win streak. Play on costs 3.
-- **Play on**: after running out of time or guesses, 60 more seconds or one more guess on the same board, as often as
+- **Play on**: after running out of time or guesses, 60 more seconds or one more guess or tap on the same board, as often as
   gems allow. It costs points like the Add time tool. Not after looking at the answer.
 - **Win streak**: new levels won in a row, over all games. Gifts per step: Hint, none, Check, none, 1 gem; then the
   track starts again. A loss on a level not yet won ends it; going on with that try keeps it. Replays neither add to it
@@ -422,7 +425,7 @@ One bag and one wallet for all games, with two currencies, always shown as coins
 |---|---|---|---|
 | Hint | makes one correct step from the player's own board, corrects a wrong entry first | 200 | 60% |
 | Check | marks entries that make the board impossible to finish, until they are put right; in Trio, cards without a trio | 150 | 25% |
-| Add time | 60 more seconds, once per attempt; one more guess on a level with limited guesses and no clock | 250 | 14% |
+| Add time | 60 more seconds, once per attempt; one more guess (in Splash, one more tap) on a level with limited guesses or taps and no clock | 250 | 14% |
 | Auto-solve | finishes the board | 5000 | 1% |
 
 A level with no clock and no limit on guesses has no use for Add time: the button is not shown, and the others share the
@@ -447,6 +450,10 @@ One JSON object in the browser, `game-center:save`, version 1 (`packages/puzzle-
 | `sessions` | the unfinished level of each game |
 
 - In the browser, no account. The store sits behind an interface, so an account can replace it.
+- Without a sign-in the player is a guest with a code, `guest` and five characters. `/settings`, opened from the home
+  page, shows it and holds the player's own choices ("Color patterns", off at first). Both are kept under
+  `game-center:user`, apart from the save (`@game-center/ui/user`). The code is random, not checked against other
+  devices.
 - Ready to sync: level results merge by best result; coins and tools are a ledger of entries with
   unique ids, and the balance is calculated from it. Rewards have fixed ids, so nothing pays twice.
 
@@ -455,6 +462,8 @@ One JSON object in the browser, `game-center:save`, version 1 (`packages/puzzle-
 - A new idea for a game may go into its sandbox at once (owner 2026-12-25). It reaches the levels only when the owner
   says so.
 - `/sandbox`, also in production, opened with a cheat code on the home page.
+- Splash is a draft there (`games/splash/README.md`): areas of paint, five paints taken from the tokens above each with
+  its own mark that shows only when the player turns on "Color patterns" in Settings, no red, and a board with its own pad.
   It is a secret door, not security: the code can be found in the site's files.
 - The sandbox never touches progress, coins, or tools.
 - Every game's sandbox has a **Back to game** link to the game's level map, at the right of its title.
@@ -495,6 +504,7 @@ The contract in `packages/puzzle-core/src/game/contract.ts` against every game:
 | Trio | picked cards, found trios, wrong tries | tap a card | every third card | time | target |
 | Trail | links between cells | links rubbed out and drawn by one drag or tap | none | time | time limit |
 | Connect Pipe | openings and lock of every cell | turn or lock a piece | none | time | time limit |
+| Splash (draft) | color of every cell, taps used | pour a color on an area | none | attempts | attempts |
 | Tower | answer of this try, guesses, current row | set a slot, submit | submit | attempts | attempts |
 
 ## Order of work

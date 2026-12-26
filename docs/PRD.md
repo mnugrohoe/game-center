@@ -18,6 +18,7 @@ has no levels to go through, no progress, and no reason to come back.
 
 - [x] One shared game engine with a level map, score, stars, tools, and coins
 - [x] Progress saved in the browser, ready to move to an account
+- [x] Settings page with a guest code and color patterns
 - [x] Sandbox behind a cheat code
 - [x] Orbit with a first chapter
 - [ ] Orbit played and approved by the owner
@@ -38,6 +39,8 @@ has no levels to go through, no progress, and no reason to come back.
 - [ ] Sudoku's other chapters: on hold until a new way of generating main levels is decided ([games/sudoku/LEVELS.md](../games/sudoku/LEVELS.md))
 - [x] Connect Pipe with a first chapter
 - [ ] Connect Pipe played and approved by the owner
+- [x] Splash, a draft in the sandbox only: pour paint until the board is one color
+- [ ] Splash approved by the owner and given levels
 - [x] About 100 levels in each of the first six games
 
 How each of these works: [DESIGN.md](DESIGN.md).

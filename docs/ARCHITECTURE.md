@@ -95,6 +95,12 @@ The folder name, package suffix, `meta.id`, and route are the same word.
 4. Add `apps/hub/app/games/<id>/page.tsx` (re-export of the screen) and `layout.tsx` (page title).
 5. `pnpm install`, then `pnpm check`.
 
+### Drafts
+
+A new idea for a game starts as a draft: its package has `src/sandbox.tsx` and no `src/screen.tsx`, its only route is
+`/sandbox/<id>`, and it is listed in `drafts` in `apps/hub/lib/games.ts` (no levels, not on the home page). It becomes a
+game by the steps above.
+
 ## Deployment
 
 The app lives in `apps/hub`. On Vercel, set the project's Root Directory to `apps/hub`.

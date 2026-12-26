@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@game-center/ui/cn";
+import { Motif, usePatterns } from "@game-center/ui/components/ui/Motif";
 import { localize, type BoardProps, beat } from "@game-center/ui/game";
 import { keyOf, type TrioPuzzle, type Triple } from "../lib/reason";
 import type { TrioBoard, TrioMove } from "../lib/rules";
@@ -26,15 +27,20 @@ const CARD = block(20, 3);
 const SLOT = block(16, 2.5);
 
 /** The symbols of one card. Sizes follow the width of the nearest container. */
-const Symbols = ({ card, size }: { card: CardType; size: string }) => (
-  <span className="flex w-full items-center justify-center">
+function Symbols({ card, size, plain }: { card: CardType; size: string; plain?: boolean }) {
+  const patterns = usePatterns();
+  return (
+  <span className="relative flex w-full items-center justify-center">
+    {/* The color once more as a shape, left of the symbols, which shrink to make room for it. */}
+    {patterns && !plain && <Motif index={{ orange: 5, green: 3, purple: 4 }[card.color]} className="absolute top-1/2 left-0 aspect-square w-1/4 -translate-y-1/2" />}
     {Array.from({ length: card.count }, (_, i) => (
       // The images have room around the symbol, so they may overlap a little.
       // eslint-disable-next-line @next/next/no-img-element -- a tiny WebP file
-      <img key={i} src={symbolOf(card)} alt="" className="aspect-square shrink-0" style={{ width: size, marginInline: "-3cqw" }} />
+      <img key={i} src={symbolOf(card)} alt="" className="aspect-square shrink-0" style={{ width: patterns && !plain ? "26cqw" : size, marginInline: "-3cqw" }} />
     ))}
   </span>
-);
+  );
+}
 
 /** One place to fill per trio of the target; a small upright card with the three below each other. */
 function Slot({ cards, set, again }: { cards: CardType[]; set?: Triple; again: boolean }) {
@@ -49,7 +55,8 @@ function Slot({ cards, set, again }: { cards: CardType[]; set?: Triple; again: b
     >
       {set?.map((place) => (
         <span key={place} role="img" aria-label={text.card(cards[place])}>
-          <Symbols card={cards[place]} size="31cqw" />
+          {/* a found trio needs no telling apart, and its small card has no room */}
+          <Symbols card={cards[place]} size="31cqw" plain />
         </span>
       ))}
     </li>

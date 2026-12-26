@@ -106,4 +106,4 @@ tower of 8 rows or more still scrolls a little; the rows, colors, and Guess stay
 ## Colors
 
 Red `#f0616d` plus, yellow `#ffc54a` star, green `#8fe0c2` triangle, blue `#9ccbff` line, purple `#c9a7ff` diamond. Every
-color has its own sign, so the game does not depend on seeing color.
+color has its own sign, shown when "Color patterns" is on in Settings; otherwise the pegs are plain.

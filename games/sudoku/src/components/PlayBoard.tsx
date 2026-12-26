@@ -3,6 +3,7 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { CopyPlus, Delete, Redo2, Undo2 } from "lucide-react";
 import { cn } from "@game-center/ui/cn";
+import { Motif, usePatterns } from "@game-center/ui/components/ui/Motif";
 import { beat, localize, type BoardProps } from "@game-center/ui/game";
 import { digitsOf, shapeOf, type Shape } from "../lib/grid";
 import type { SudokuLevelPuzzle } from "../lib/reason";
@@ -148,6 +149,7 @@ const NOTE_LIT = "bg-moonlight text-night";
 
 /** The board alone, also used by the guide. */
 export function Grid({ puzzle, board, picked = [], onPick, onKey, lit = null, wrong = NONE, hinted = null, because = NONE, won, small }: GridProps) {
+  const patterns = usePatterns();
   const { size, givens } = puzzle;
   // A rule shows its red cells only once it is in sight, and so do the signs between cells.
   const inSight = lit ? visibleOf(puzzle, lit) : puzzle;
@@ -254,7 +256,11 @@ export function Grid({ puzzle, board, picked = [], onPick, onKey, lit = null, wr
               )}
               style={beat((row + col) % 9)}
             >
-              {board.colors[i] > 0 && <span aria-hidden className="absolute inset-1 rounded-md" style={{ backgroundColor: COLORS[board.colors[i]] }} />}
+              {board.colors[i] > 0 && (
+                <span aria-hidden className="absolute inset-1 rounded-md" style={{ backgroundColor: COLORS[board.colors[i]] }}>
+                  {patterns && <Motif index={board.colors[i] - 1} className="size-full opacity-30" />}
+                </span>
+              )}
               {!dark && <Lines shape={shape} cell={i} lit={solid.has(i)} />}
               {!dark && marks && <CellMarks marks={marks} size={size} cell={i} />}
               {!dark && cage?.cells[0] === i && <span aria-hidden className="absolute top-0 left-0 rounded-br-md bg-inherit pr-0.5 pl-0.5 font-play text-[0.65rem] leading-3 font-bold">{cage.sum}</span>}
@@ -310,6 +316,7 @@ const ModeSign = ({ mode }: { mode: Mode }) =>
  * The player's board and its pad: pick cells, then enter a number, a corner mark, a center mark, or a color in them.
  */
 export function PlayBoard({ puzzle, board, onMove, wrong, hinted, because, won, history }: BoardProps<SudokuLevelPuzzle, SudokuBoard, SudokuMove>) {
+  const patterns = usePatterns();
   const { size } = puzzle;
   const [picked, setPicked] = useState<number[]>([]);
   const [mode, setMode] = useState<Mode>("digit");
@@ -419,7 +426,7 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hinted, because, won, 
       className={cn(PAD, "h-full bg-mist font-title font-semibold text-night", mode === "digit" || mode === "color" ? "text-2xl" : "text-base", mode === "digit" && used(n) >= size && "bg-haze/40 text-mist")}
       style={mode === "color" ? { backgroundColor: COLORS[n] } : undefined}
     >
-      {mode === "color" ? "" : n}
+      {mode === "color" ? patterns && <Motif index={n - 1} className="size-8 opacity-60" /> : n}
     </button>
   );
 

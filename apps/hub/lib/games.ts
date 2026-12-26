@@ -26,6 +26,11 @@ import { meta as pipesMeta } from "@game-center/pipes/meta";
 import { art as pipesArt } from "@game-center/pipes/art";
 import { pipesLevels } from "@game-center/pipes/levels";
 
+import { meta as splashMeta } from "@game-center/splash/meta";
+
+/** Games that are in the sandbox only: no levels and no place on the home page yet. */
+export const drafts: GameMetadata[] = [splashMeta];
+
 export interface HubGame {
   meta: GameMetadata;
   art: GameArt;

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import * as m from "motion/react-m";
-import { Star } from "lucide-react";
+import { Settings, Star } from "lucide-react";
 import { isOpen, isWon, resultOf, walletOf, type SaveData } from "@game-center/puzzle-core/game";
 import { Ornament } from "@game-center/ui/components/ui/Ornament";
 import { localize, SaveWarning, text as shared, useSave , Balance , beat } from "@game-center/ui/game";
@@ -145,7 +145,12 @@ export function Home() {
             <SecretTitle className="font-title text-3xl font-semibold">{text.title}</SecretTitle>
             <p className="text-sm text-haze">{text.tagline}</p>
           </div>
-          {wallet && <Balance coins={wallet.coins} gems={wallet.gems} className="rounded-full bg-dusk py-1.5 pr-3 pl-2" />}
+          <div className="flex items-center gap-2">
+            {wallet && <Balance coins={wallet.coins} gems={wallet.gems} className="rounded-full bg-dusk py-1.5 pr-3 pl-2" />}
+            <Link href="/settings" aria-label="Settings" title="Settings" className="play-icon-button">
+              <Settings className="size-5" aria-hidden />
+            </Link>
+          </div>
         </header>
         <main>
           <Featured game={featured} save={save} />

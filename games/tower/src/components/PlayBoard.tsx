@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { Copy } from "lucide-react";
 import { cn } from "@game-center/ui/cn";
+import { usePatterns } from "@game-center/ui/components/ui/Motif";
 import { localize, type BoardProps, beat } from "@game-center/ui/game";
 import type { TowerLevelPuzzle } from "../lib/reason";
 import type { TowerBoard, TowerMove } from "../lib/rules";
@@ -12,17 +13,22 @@ import peg2 from "../art/peg-2.webp";
 import peg3 from "../art/peg-3.webp";
 import peg4 from "../art/peg-4.webp";
 import peg5 from "../art/peg-5.webp";
+import plain1 from "../art/plain-1.webp";
+import plain2 from "../art/plain-2.webp";
+import plain3 from "../art/plain-3.webp";
+import plain4 from "../art/plain-4.webp";
+import plain5 from "../art/plain-5.webp";
 import pinColor from "../art/pin-color.webp";
 import pinPlace from "../art/pin-place.webp";
 import emptySlot from "../art/slot.webp";
 
-/** Every color has its own sign, so the game does not depend on seeing color. */
+/** Every color has its own sign, shown when the player turns on color patterns; otherwise the pegs are plain. */
 const PEGS = [
-  { name: "red", art: peg1 }, // plus
-  { name: "yellow", art: peg2 }, // star
-  { name: "green", art: peg3 }, // triangle
-  { name: "blue", art: peg4 }, // line
-  { name: "purple", art: peg5 }, // diamond
+  { name: "red", art: peg1, plain: plain1 }, // plus
+  { name: "yellow", art: peg2, plain: plain2 }, // star
+  { name: "green", art: peg3, plain: plain3 }, // triangle
+  { name: "blue", art: peg4, plain: plain4 }, // line
+  { name: "purple", art: peg5, plain: plain5 }, // diamond
 ] as const;
 
 const text = localize({
@@ -41,12 +47,13 @@ const text = localize({
 });
 
 function Peg({ color, className }: { color: number | null; className?: string }) {
+  const patterns = usePatterns();
   return (
     <span className={cn("relative block rounded-full", className)}>
       {/* The image has room for the shadow around the peg, so it is drawn larger than its box. */}
       {/* eslint-disable-next-line @next/next/no-img-element -- a tiny WebP file */}
       <img
-        src={(color === null ? emptySlot : PEGS[color].art).src}
+        src={(color === null ? emptySlot : PEGS[color][patterns ? "art" : "plain"]).src}
         alt=""
         className={cn("absolute max-w-none", color === null ? "inset-0 size-full" : "-top-1/5 -left-1/5 size-7/5")}
       />

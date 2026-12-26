@@ -13,6 +13,7 @@
     "@game-center/pipes": "workspace:*",
     "@game-center/puzzle-core": "workspace:*",
     "@game-center/shikaku": "workspace:*",
+    "@game-center/splash": "workspace:*",
     "@game-center/sudoku": "workspace:*",
     "@game-center/tower": "workspace:*",
     "@game-center/trail": "workspace:*",

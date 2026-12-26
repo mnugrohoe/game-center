@@ -1,0 +1,20 @@
+{
+  "name": "@game-center/splash",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./meta": "./src/meta.ts",
+    "./sandbox": "./src/sandbox.tsx"
+  },
+  "scripts": {
+    "test": "vitest run --root ../.. games/splash/"
+  },
+  "dependencies": {
+    "@game-center/puzzle-core": "workspace:*",
+    "@game-center/ui": "workspace:*",
+    "lucide-react": "^1.95.0",
+    "react": "19.3.1"
+  }
+}

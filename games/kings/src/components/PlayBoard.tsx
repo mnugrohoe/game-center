@@ -3,6 +3,7 @@
 import { useRef, useState, type PointerEvent } from "react";
 import { Crown, X } from "lucide-react";
 import { cn } from "@game-center/ui/cn";
+import { Motif, usePatterns } from "@game-center/ui/components/ui/Motif";
 import { localize, type BoardProps, beat } from "@game-center/ui/game";
 import { getRegionBorders } from "@game-center/puzzle-core/grid";
 import { attacks, kingsOn, type Cell, type KingsLevelPuzzle, type Mark, type Marks } from "../lib/reason";
@@ -100,6 +101,7 @@ function useStroke(board: Marks, onMove: (move: KingsMove) => void) {
 /** The player's board. A tap goes empty, cross, king, empty; a drag crosses out. */
 export function PlayBoard({ puzzle, board, onMove, wrong, hintMove, because, won }: BoardProps<KingsLevelPuzzle, Marks, KingsMove>) {
   const { regions } = puzzle;
+  const patterns = usePatterns();
   const { stroke, isDrag, handlers } = useStroke(board, onMove);
   const kings = kingsOn(board);
   const conflicts = conflictsOf(puzzle, board).kings;
@@ -151,6 +153,7 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hintMove, because, won
                 )}
                 style={{ backgroundColor: REGION_COLORS[regions[r][c]], ...beat(regions[r][c] * 3) }}
               >
+                {patterns && <Motif index={regions[r][c]} className="absolute top-0.5 left-0.5 size-1/3 opacity-60" />}
                 <span
                   className={cn(
                     "flex size-full items-center justify-center rounded-lg border-2 border-transparent text-night",

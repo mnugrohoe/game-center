@@ -52,3 +52,9 @@ const grid = useGrid({ rows: 6, cols: 6 }, "rect");
 
 Coordinates start at the top left: `x` is the column, `y` the row, and the key is `"x-y"`.
 Orbit's validation is the exception: it stores the row in `x`.
+
+## Player choices
+
+- `@game-center/ui/user`: the guest code and the player's own choices, apart from the save (`useUser`, `setPatterns`).
+- `@game-center/ui/components/ui/Motif`: `usePatterns()` and `<Motif index>`, a shape per color. A board that tells
+  things apart by color draws it only when `usePatterns()` is true.

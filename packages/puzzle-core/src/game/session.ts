@@ -184,8 +184,8 @@ export function reduce<P, B, M>(
       const result = rules.applyMove(level.puzzle, state.board, action.move, rulesOf(state, level));
       if (!result) return state;
       const next = place(settle(run(state), action.move), result.board, result.final);
-      if (!result.final) return judge(next);
-      // A final move cannot be corrected, so what it broke counts at once.
+      if (!result.final && !rules.countsAtOnce) return judge(next);
+      // A final move cannot be corrected, and some games never correct one: what it broke counts at once.
       const broken = rules.violations(level.puzzle, result.board);
       return judge({ ...next, lastPlace: null, settled: broken, mistakes: next.mistakes + (broken > next.settled ? 1 : 0) });
     }

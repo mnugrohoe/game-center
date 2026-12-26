@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { games as hubGames } from "@/lib/games";
+import { drafts, games as hubGames } from "@/lib/games";
 
 const TOOLS = [
   { href: "/sandbox/grid", name: "Grid" },
@@ -8,7 +8,7 @@ const TOOLS = [
 ];
 
 export default function SandboxPage() {
-  const games = hubGames.map(({ meta: { id, name } }) => ({ href: `/sandbox/${id}`, name }));
+  const games = [...hubGames.map(({ meta }) => meta), ...drafts].map(({ id, name }) => ({ href: `/sandbox/${id}`, name }));
   return (
     <main className="play-screen min-h-dvh bg-night p-6">
       <div className="mx-auto flex max-w-md flex-col gap-6">

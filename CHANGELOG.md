@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- A Settings page: your guest code and color patterns. The color signs of Tower now show only with color patterns on;
+  Kings, Trio, Sudoku, and Connect Pipe gain such marks.
+- Sandbox: Splash, a draft game of pouring paint until the board is one color.
 - New game: Connect Pipe, with a first chapter of 20 levels from 4×4 to 7×8. Tap to turn, hold to lock; every board
   has one solution and needs no guess.
 - The Sudoku sandbox plays eight more variants: Non-consecutive, Greater or less, Clone, Between line, Zipper line,

@@ -151,9 +151,11 @@ export function Sandbox<P, B, M>({ def }: { def: SandboxDef<P, B, M> }) {
             <ChevronLeft className="size-6" aria-hidden />
           </Link>
           <h1 className="flex-1 font-title text-xl font-semibold">{game.name} sandbox</h1>
-          <Link href={`/games/${game.id}`} className="play-button-quiet px-3">
-            Back to game
-          </Link>
+          {game.levels.length > 0 && (
+            <Link href={`/games/${game.id}`} className="play-button-quiet px-3">
+              Back to game
+            </Link>
+          )}
         </header>
 
         <section aria-label="Presets" inert={busy} className="flex flex-wrap gap-2">

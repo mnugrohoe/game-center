@@ -2,6 +2,11 @@
 export type Locale = "en";
 export type Localized<T> = Record<Locale, T>;
 
+/** What a limited try is called in a game: a guess unless it says otherwise. */
+export type TryWord = "guess" | "tap";
+const plural = (word: TryWord) => (word === "guess" ? "guesses" : "taps");
+const capital = (word: string) => word[0].toUpperCase() + word.slice(1);
+
 const locale: Locale = "en";
 export const localize = <T>(texts: Localized<T>): T => texts[locale];
 
@@ -20,7 +25,7 @@ const messages = {
     streakTool: (tool: string) => `Streak gift: ${tool}`,
     streakAtStake: (n: number) => `Starting over ends your win streak of ${n}.`,
     playOn: "Play on",
-    playOnMore: (byGuess: boolean) => (byGuess ? "One more guess" : "60 more seconds"),
+    playOnMore: (byTry: TryWord | null) => (byTry ? `One more ${byTry}` : "60 more seconds"),
     needGems: (n: number) => (n === 1 ? "You need 1 more gem." : `You need ${n} more gems.`),
     starsOf: (n: number, all: number) => `${n} of ${all} stars`,
     stars: (n: number) => (n === 1 ? "1 star" : `${n} stars`),
@@ -63,8 +68,8 @@ const messages = {
     earned: (n: number) => `+${n} coins`,
     gotTool: (tool: string) => `New tool: ${tool}`,
     lostTime: "Out of time",
-    lostRules: "No guesses left",
-    triesLeft: "Guesses left",
+    lostRules: (word: TryWord) => `No ${plural(word)} left`,
+    triesLeft: (word: TryWord) => `${capital(plural(word))} left`,
     showAnswer: "Show the answer",
     showBoard: "Show board",
     boardBefore: "Before",
@@ -77,10 +82,10 @@ const messages = {
       time: { name: "Add time", text: "Adds 60 seconds, once per try." },
       solve: { name: "Auto-solve", text: "Finishes the board for 1 star at most." },
     },
-    /** Add time on a level without a clock but with a limited number of guesses. */
-    extraGuess: { name: "Add guess", text: "Adds one guess, once per try." },
-    addGuess: "Add one guess",
-    guessAdded: "One guess added.",
+    /** Add time on a level without a clock but with a limited number of tries. */
+    extraTry: (word: TryWord) => ({ name: `Add ${word}`, text: `Adds one ${word}, once per try.` }),
+    addTry: (word: TryWord) => `Add one ${word}`,
+    tryAdded: (word: TryWord) => `One ${word} added.`,
     toolLeft: (name: string, n: number) => `${name}, ${n} left`,
     buy: (price: number) => `Buy for ${price} coins`,
     short: (price: number, missing: number) => `Costs ${price} coins. You need ${missing} more.`,

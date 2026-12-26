@@ -147,8 +147,9 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
   const since = game.levels.findLast((other) => other.n < (gift?.n ?? 0) && other.n <= level.n && other.kind !== "normal")?.n ?? 0;
   const giftPart = gift ? (level.n - since) / (gift.n - since) : 0;
   const rules = rulesOf(session, level);
-  const byGuess = level.rules.timeLimit === undefined && level.rules.attempts !== undefined;
-  const toolText = (tool: Tool) => textOf(tool, byGuess);
+  const word = game.tryWord ?? "guess";
+  const byTry = level.rules.timeLimit === undefined && level.rules.attempts !== undefined ? word : null;
+  const toolText = (tool: Tool) => textOf(tool, byTry);
   const canExtend = canUse(session, level, "time");
   const goOn = canPlayOn(session, level);
   const streak = save.streak?.count ?? 0;
@@ -168,7 +169,7 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
       setWrong(new Set(places));
       setMessage(texts.check?.(places.length) ?? (places.length === 0 ? text.checkFine : text.checkWrong(places.length)));
     } else if (act({ type: "tool", tool }) && tool === "time") {
-      setMessage(byGuess ? text.guessAdded : text.timeAdded);
+      setMessage(byTry ? text.tryAdded(byTry) : text.timeAdded);
     }
   };
   const pressTool = (tool: Tool) => {
@@ -232,7 +233,7 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
             </dd>
           </div>
           <div className={cn("text-right", game.ownPad && "flex items-baseline gap-2")}>
-            <dt>{game.triesLeft ? text.triesLeft : text.mistakes}</dt>
+            <dt>{game.triesLeft ? text.triesLeft(word) : text.mistakes}</dt>
             <dd className={cn("font-bold tabular-nums text-mist", game.ownPad ? "text-lg" : "text-2xl")}>
               {game.triesLeft?.(level.puzzle, board, rules) ?? session.mistakes}
             </dd>
@@ -496,7 +497,7 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
         <LoseScreen
           key="lost"
           game={game.id}
-          title={session.lostBy === "time" ? text.lostTime : text.lostRules}
+          title={session.lostBy === "time" ? text.lostTime : text.lostRules(word)}
           sign={free ? free.title : text.level(level.n)}
           balance={!free && <Balance coins={wallet.coins} gems={wallet.gems} className="rounded-full bg-night px-4 py-1.5" />}
           footer={!free && <StreakTrack count={streak || atStake} />}
@@ -520,7 +521,7 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
           <p className="text-sm font-semibold">{texts.lost ?? text.lostText}</p>
           {goOn && (
             <>
-              <p className="font-title text-xl font-semibold">{text.playOnMore(byGuess)}</p>
+              <p className="font-title text-xl font-semibold">{text.playOnMore(byTry)}</p>
               <button
                 type="button"
                 disabled={!free && wallet.gems < PLAY_ON_GEMS}
@@ -541,7 +542,7 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
           )}
           {canExtend && (
             <button type="button" className={QUIET} onClick={() => pressTool("time")}>
-              {byGuess ? text.addGuess : text.addTime}
+              {byTry ? text.addTry(byTry) : text.addTime}
             </button>
           )}
           <button type="button" className={cn(AGAIN, "w-full")} onClick={() => step("restart")}>

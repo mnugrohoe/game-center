@@ -2,6 +2,7 @@
 
 import { useRef, useState, type CSSProperties } from "react";
 import { cn } from "@game-center/ui/cn";
+import { Motif, usePatterns } from "@game-center/ui/components/ui/Motif";
 import { beat, localize, type BoardProps } from "@game-center/ui/game";
 import { SIDES, channels, pipeOf, turnsOf, waterOf, type PipesPuzzle, type Reach } from "../lib/pipes";
 import { isLocked, maskOf, type PipesBoard, type PipesMove } from "../lib/rules";
@@ -152,6 +153,7 @@ function Piece({ start, mask, water, second, delay, delaySecond, locked, source 
 
 /** The player's board. A tap turns a piece; a long press, a right click, or the L key locks it. */
 export function PlayBoard({ puzzle, board, onMove, wrong, hinted, because, won }: BoardProps<PipesPuzzle, PipesBoard, PipesMove>) {
+  const patterns = usePatterns();
   const { width, pieces, source } = puzzle;
   const water = waterOf(puzzle, board.map(maskOf));
   // When each wet pipe started to fill. Only pieces the water newly reaches wait their turn, one after another.
@@ -242,6 +244,8 @@ export function PlayBoard({ puzzle, board, onMove, wrong, hinted, because, won }
                 style={won ? ({ animationDelay: `${((cell % width) + Math.floor(cell / width)) * 40}ms` } as CSSProperties) : beat((cell % width) + Math.floor(cell / width))}
               >
                 <Piece start={pieces[cell]} mask={mask} water={water.get(pipeOf(cell))} second={water.get(pipeOf(cell, 1))} delay={flow.delays.get(pipeOf(cell)) ?? 0} delaySecond={flow.delays.get(pipeOf(cell, 1)) ?? 0} locked={locked} source={cell === source} />
+                {/* a lock is yellow; with color patterns it has a dot as well */}
+                {patterns && locked && <Motif index={0} className="absolute top-0 left-0 size-2/5 stroke-mist" />}
               </span>
             </button>
           );
