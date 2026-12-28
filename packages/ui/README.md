@@ -5,7 +5,7 @@ Shared screen parts, hooks, and styles. It may import only `@game-center/puzzle-
 | Import | For |
 |---|---|
 | `/game` | player screens of the shared engine: `LevelMap`, `PlayScreen`, `PlayableGame` |
-| `/sandbox` | the shared sandbox screen: `Sandbox` and `SandboxDef`; Generate tries up to 200 seeds, shows the count, and can be stopped |
+| `/sandbox` | the shared sandbox screen: `Sandbox` and `SandboxDef`; Generate tries up to 200 seeds, shows the count, and can be stopped; every param can be Any, picked by the seed; Next on the win screen makes another from a new seed |
 | `/art/*` | shared 3D images: stars, coin, gift, lock |
 | `/components/*` | sandbox panels, layout, charts, grid |
 | `/hooks/*` | state of the sandbox screens and of games not yet on the engine |

@@ -6,7 +6,7 @@ import { outline, squares } from "./outline";
 import { splashRules } from "./rules";
 import { effort, make } from "./sandbox";
 import { solve } from "./solve";
-import { areasOf, oneColor, pour, type SplashPuzzle } from "./splash";
+import { areasOf, oneColor, pour, ringsFrom, type SplashPuzzle } from "./splash";
 
 /** A yellow patch inside a pink area, on blue: the owner's example. */
 const NESTED: SplashPuzzle = { width: 4, height: 3, colors: 3, cells: [1, 1, 1, 1, 2, 0, 2, 1, 2, 2, 2, 1], shortest: 2 };
@@ -34,6 +34,13 @@ describe("splash", () => {
     const once = pour(NESTED, NESTED.cells, 5, 2);
     expect(areasOf(NESTED, once)).toHaveLength(2);
     expect(oneColor(pour(NESTED, once, 4, 1))).toBe(true);
+  });
+
+  it("floods an area from a cell, a side at a time", () => {
+    // the pink horseshoe, from its lower left end
+    const pink = [4, 6, 8, 9, 10];
+    expect(ringsFrom(NESTED, pink, 4)).toEqual([[4], [8], [9], [10], [6]]);
+    expect(ringsFrom(NESTED, pink, 9)).toEqual([[9], [10, 8], [6, 4]]);
   });
 
   it("fills only the tapped part of a color that lies apart", () => {

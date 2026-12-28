@@ -139,11 +139,22 @@
   --animate-trace:  trace 150ms ease-out;
   --animate-hop:    hop 450ms ease-out backwards;
   --animate-shake:  shake 300ms ease-out;
+  /* Splash: new paint floods from the tap, step by step; a change without a tap fades. */
+  --animate-splash: splash 80ms ease-out both;
+  --animate-splash-fade: splash-fade 200ms ease-out both;
   /* Connect Pipe: water runs along a pipe, then fills the middle of the piece. */
   --animate-flow:   flow 60ms linear both;
   --animate-soak:   soak 60ms linear both;
   --animate-star:   pop 350ms ease-out backwards;
   --animate-appear: appear 350ms ease-out backwards;
+
+  /* A step of the new paint arrives. */
+  @keyframes splash {
+    from { opacity: 0; }
+  }
+  @keyframes splash-fade {
+    to { opacity: 0; }
+  }
 
   /* A sun or a moon swings in on its path. */
   @keyframes orbit-in {

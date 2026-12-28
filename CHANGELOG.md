@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Splash: the new color floods the area from the tapped cell; other changes of color fade.
+- Every sandbox param can be set to Any, and the screen lists what each seed picked. The win screen of a sandbox puzzle
+  has a Next button for another puzzle of the same params.
 - A Settings page: your guest code and color patterns. The color signs of Tower now show only with color patterns on;
   Kings, Trio, Sudoku, and Connect Pipe gain such marks.
 - Sandbox: Splash, a draft game of pouring paint until the board is one color.

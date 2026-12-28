@@ -111,6 +111,8 @@ Sentence case everywhere, no wide letter spacing. Numbers that change use `tabul
 | Tower: a new floor | `drop` | 350 ms, it falls onto the tower |
 | Kings: a king is placed | `crown` | 300 ms, the crown is set down |
 | Connect Pipe: a piece turns | | 200 ms, a quarter turn clockwise |
+| Splash: paint is poured | `splash` | the new color floods the area from the tapped cell, breadth first, in 24 steps at most over 320 ms, 80 ms each |
+| Splash: undo, redo, Hint, Auto-solve, Retry | `splash-fade` | 200 ms, the old colors fade |
 | Connect Pipe: water fills | `flow`, `soak` | 120 ms a piece, nearest to the source first, from 180 ms after the tap |
 | Trail: a link is drawn | `trace` | 150 ms, the line swells to its width |
 | dialog opens | `appear` | 350 ms |
@@ -470,6 +472,10 @@ One JSON object in the browser, `game-center:save`, version 1 (`packages/puzzle-
 - One sandbox screen for every game on the engine: presets fill the params, every param can be changed, and the same
   seed gives the same puzzle. It shows what the bot says about the puzzle, and plays it on the player's board with
   Hint, Check, Add time, and Auto-solve as often as wanted. A param with many named values is a list, not a slider. A tool or param that can do nothing there is not shown. A released level can be loaded to look at it.
+- Every param can also be **Any**: each seed tried picks a value from the param's range and step, the same for the same
+  seed, and the screen lists what was picked. Setting by hand what was picked, with the same seed, gives the same puzzle.
+- The win screen of a sandbox puzzle has Retry and **Next**, which makes a puzzle of the same params from a new random
+  seed and shows the count of seeds tried, or that none fits; Back stands under them.
 - Every game's sandbox has the same **Tier** param: Any, or one of the four grades a level can have, with that game's own
   limits. With a tier chosen, a seed counts only when its puzzle would be a level of that grade. A small board often has
   nothing above Easy; the screen then says that 200 seeds found nothing.

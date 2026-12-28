@@ -49,6 +49,7 @@ const messages = {
     gotIt: "Play",
     nextStep: "Next",
     back: "Back",
+    stop: "Stop",
     skip: "Skip",
     step: (n: number, all: number) => `Step ${n} of ${all}.`,
     right: "Right",

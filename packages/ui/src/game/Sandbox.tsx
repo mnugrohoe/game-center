@@ -12,25 +12,9 @@ import TierIcon from "../components/ui/TierIcon";
 import type { PlayableGame } from "./definition";
 import { gradeNames } from "./grades";
 import { Play } from "./PlayScreen";
+import { isUsed, rangeOf, valueName, valuesFor, type SandboxParam, type SandboxValues } from "./sandbox-params";
 
-export interface SandboxParam {
-  key: string;
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  step?: number;
-  /** Shown as a switch; 0 is off and 1 is on. */
-  toggle?: boolean;
-  /** Shown as a list to pick from: for many values that are names, where a slider is hard to aim. */
-  list?: boolean;
-  /** What a value is called, shown in place of the number. */
-  show?: (value: number) => string;
-  /** False when the param does nothing with the other values; it is then not shown. */
-  when?: (values: SandboxValues) => boolean;
-}
-
-export type SandboxValues = Record<string, number>;
+export type { SandboxParam, SandboxValues };
 
 export interface SandboxMade<P> {
   puzzle: P;
@@ -61,6 +45,8 @@ interface Built<P> extends SandboxMade<P> {
   /** What made it, so that the same numbers give the same puzzle again. */
   from: string;
   report: [string, string | number][];
+  /** What the params on Any got. */
+  picked: [label: string, value: string][];
 }
 
 const newSeed = (): number => Math.floor(Math.random() * 1_000_000);
@@ -69,6 +55,8 @@ export function Sandbox<P, B, M>({ def }: { def: SandboxDef<P, B, M> }) {
   const { game } = def;
   const params = [TIER, ...def.params];
   const [values, setValues] = useState<SandboxValues>(() => Object.fromEntries(params.map((p) => [p.key, p.value])));
+  /** The params set to Any: each seed picks its own value for them. */
+  const [any, setAny] = useState<ReadonlySet<string>>(() => new Set());
   const [seed, setSeed] = useState(1);
   const [built, setBuilt] = useState<Built<P> | null>(null);
   const [failed, setFailed] = useState(false);
@@ -90,35 +78,62 @@ export function Sandbox<P, B, M>({ def }: { def: SandboxDef<P, B, M> }) {
 
   const set = (next: SandboxValues) => {
     setValues((old) => ({ ...old, ...next }));
+    setAny((old) => new Set([...old].filter((key) => !(key in next))));
     setFailed(false);
   };
-  // A rare combination can take many seconds, so the screen gets a turn now and then: it shows the count and Stop.
-  const generate = async (first: number) => {
+  const toggleAny = (key: string) => {
+    setAny((old) => new Set(old.has(key) ? [...old].filter((other) => other !== key) : [...old, key]));
+    setFailed(false);
+  };
+  /**
+   * The puzzle of the first seed from this one that fits the params; null when none of the tried ones does, or the
+   * search was stopped. A rare combination can take many seconds, so the screen gets a turn now and then: it shows the
+   * count and Stop.
+   */
+  const find = async (first: number): Promise<{ made: Built<P>; at: number } | null> => {
     const mine = ++search.current;
-    setSeed(first);
-    setBuilt(null);
     setFailed(false);
     let shown = 0;
     for (let at = first; at < first + TRIES; at++) {
       if (performance.now() - shown > 100) {
         setTrying(at - first + 1);
         await new Promise((resume) => setTimeout(resume));
-        if (search.current !== mine) return;
+        if (search.current !== mine) return null;
         shown = performance.now();
       }
-      const made = def.make(values, mkRng(at));
-      if (!made || (values.tier && !inTier(def.effort(made.puzzle, made.rules), game.grades, values.tier))) continue;
-      setBuilt({ ...made, from: `Seed ${at}`, report: reportOf(made.puzzle, made.rules) });
-      setSeed(at);
-      return setTrying(null);
+      const used = valuesFor(params, values, any, at);
+      const made = def.make(used, mkRng(at));
+      if (!made || (used.tier && !inTier(def.effort(made.puzzle, made.rules), game.grades, used.tier))) continue;
+      setTrying(null);
+      const picked = params
+        .filter((param) => any.has(param.key) && (param.when?.(used) ?? true))
+        .map((param): [string, string] => [param.label, valueName(param, used[param.key])]);
+      return { made: { ...made, from: `Seed ${at}`, report: reportOf(made.puzzle, made.rules), picked }, at };
     }
     setTrying(null);
     setFailed(true);
+    return null;
+  };
+  const generate = async (first: number) => {
+    setSeed(first);
+    setBuilt(null);
+    const found = await find(first);
+    if (!found) return;
+    setBuilt(found.made);
+    setSeed(found.at);
+  };
+  /** From the win screen: the same params with a new seed, played at once. */
+  const playNext = async () => {
+    const found = await find(newSeed());
+    if (!found) return;
+    setBuilt(found.made);
+    setSeed(found.at);
+    setPlaying(Date.now());
   };
   const load = (n: number) => {
     const level = game.levels[n - 1];
     if (!level) return;
-    setBuilt({ puzzle: level.puzzle, rules: level.rules, from: `Level ${n}`, report: reportOf(level.puzzle, level.rules, level.effort) });
+    setBuilt({ puzzle: level.puzzle, rules: level.rules, from: `Level ${n}`, report: reportOf(level.puzzle, level.rules, level.effort), picked: [] });
     setFailed(false);
   };
 
@@ -140,7 +155,13 @@ export function Sandbox<P, B, M>({ def }: { def: SandboxDef<P, B, M> }) {
     [built, playing],
   );
   if (level && built) {
-    return <Play key={level.id} game={game} level={level} free={{ title: built.from, onBack: () => setPlaying(null) }} />;
+    const note = busy ? `Trying seed ${trying} of ${TRIES}.` : failed ? `Nothing found in ${TRIES} seeds. Next tries others.` : "";
+    const onBack = () => {
+      stop();
+      setFailed(false);
+      setPlaying(null);
+    };
+    return <Play key={level.id} game={game} level={level} free={{ title: built.from, onBack, next: { run: playNext, stop, busy, note } }} />;
   }
 
   return (
@@ -160,7 +181,7 @@ export function Sandbox<P, B, M>({ def }: { def: SandboxDef<P, B, M> }) {
 
         <section aria-label="Presets" inert={busy} className="flex flex-wrap gap-2">
           {def.presets.map((preset) => {
-            const active = Object.entries(preset.values).every(([key, value]) => values[key] === value);
+            const active = Object.entries(preset.values).every(([key, value]) => values[key] === value && !any.has(key));
             return (
               <button
                 key={preset.name}
@@ -180,46 +201,75 @@ export function Sandbox<P, B, M>({ def }: { def: SandboxDef<P, B, M> }) {
         </section>
 
         <section aria-label="Params" inert={busy} className="flex flex-col gap-3">
-          {params.filter((param) => param.when?.(values) ?? true).map(({ key, label, min, max, step = 1, toggle, list, show }) =>
-            list ? (
-              <label key={key} className="flex items-center justify-between gap-3 font-semibold">
-                {label}
-                <select value={values[key]} onChange={(event) => set({ [key]: Number(event.target.value) })} className="play-focus min-h-11 rounded-xl bg-dusk px-3">
-                  {Array.from({ length: Math.floor((max - min) / step) + 1 }, (_, i) => min + i * step).map((value) => (
-                    <option key={value} value={value}>
-                      {show?.(value) ?? value}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ) : toggle ? (
-              <label key={key} className="flex min-h-11 items-center justify-between gap-3 font-semibold">
-                {label}
-                <input
-                  type="checkbox"
-                  checked={values[key] === 1}
-                  onChange={(event) => set({ [key]: event.target.checked ? 1 : 0 })}
-                  className="play-focus size-6 accent-sunlight"
-                />
-              </label>
-            ) : (
-              <label key={key} className="flex flex-col gap-1">
-                <span className="flex justify-between font-semibold">
-                  {label}
-                  <span className="tabular-nums">{show?.(values[key]) ?? values[key]}</span>
-                </span>
-                <input
-                  type="range"
-                  min={min}
-                  max={max}
-                  step={step}
-                  value={values[key]}
-                  onChange={(event) => set({ [key]: Number(event.target.value) })}
-                  className="play-focus h-8 w-full accent-sunlight"
-                />
-              </label>
-            ),
-          )}
+          {params
+            .filter((param) => isUsed(param, params, values, any))
+            .map((param) => {
+              const { key, label, min, max, step = 1, toggle, list } = param;
+              const isAny = any.has(key);
+              const dim = isAny && "opacity-40";
+              return (
+                <div key={key} className="flex items-center gap-2">
+                  {list ? (
+                    <label className="flex min-w-0 flex-1 items-center justify-between gap-3 font-semibold">
+                      {label}
+                      <select
+                        value={isAny ? "any" : values[key]}
+                        onChange={(event) => (event.target.value === "any" ? toggleAny(key) : set({ [key]: Number(event.target.value) }))}
+                        className="play-focus min-h-11 min-w-0 rounded-xl bg-dusk px-3"
+                      >
+                        <option value="any">Any</option>
+                        {rangeOf(param).map((value) => (
+                          <option key={value} value={value}>
+                            {valueName(param, value)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  ) : toggle ? (
+                    <label className="flex min-h-11 flex-1 items-center justify-between gap-3 font-semibold">
+                      {label}
+                      <input
+                        type="checkbox"
+                        ref={(box) => {
+                          if (box) box.indeterminate = isAny;
+                        }}
+                        checked={values[key] === 1}
+                        onChange={(event) => set({ [key]: event.target.checked ? 1 : 0 })}
+                        className={cn("play-focus size-6 accent-sunlight", dim)}
+                      />
+                    </label>
+                  ) : (
+                    <label className="flex min-w-0 flex-1 flex-col gap-1">
+                      <span className="flex justify-between font-semibold">
+                        {label}
+                        <span className="tabular-nums">{isAny ? "Any" : valueName(param, values[key])}</span>
+                      </span>
+                      <input
+                        type="range"
+                        min={min}
+                        max={max}
+                        step={step}
+                        value={values[key]}
+                        onChange={(event) => set({ [key]: Number(event.target.value) })}
+                        className={cn("play-focus h-8 w-full accent-sunlight", dim)}
+                      />
+                    </label>
+                  )}
+                  {/* The tier has its own Any, as its first value. */}
+                  {param !== TIER && (
+                    <button
+                      type="button"
+                      aria-label={`Any ${label.toLowerCase()}`}
+                      aria-pressed={isAny}
+                      onClick={() => toggleAny(key)}
+                      className={cn("play-focus min-h-11 min-w-11 rounded-xl px-3 text-sm font-semibold", isAny ? "bg-sunlight text-night" : "bg-dusk hover:brightness-110")}
+                    >
+                      Any
+                    </button>
+                  )}
+                </div>
+              );
+            })}
         </section>
 
         <div className="flex items-end gap-2">
@@ -276,6 +326,19 @@ export function Sandbox<P, B, M>({ def }: { def: SandboxDef<P, B, M> }) {
                   </div>
                 ))}
               </dl>
+              {built.picked.length > 0 && (
+                <div className="rounded-2xl bg-dusk px-4 py-2">
+                  <h3 className="py-1 text-sm font-semibold text-sunlight">Picked for Any</h3>
+                  <dl>
+                    {built.picked.map(([label, value]) => (
+                      <div key={label} className="flex justify-between gap-3 py-1">
+                        <dt className="text-haze">{label}</dt>
+                        <dd className="text-right font-semibold tabular-nums">{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              )}
               <button
                 type="button"
                 className="play-button flex items-center justify-center gap-2"

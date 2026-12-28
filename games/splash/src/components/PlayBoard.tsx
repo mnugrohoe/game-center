@@ -6,7 +6,7 @@ import { cn } from "@game-center/ui/cn";
 import type { BoardProps } from "@game-center/ui/game";
 import { outline, squares } from "../lib/outline";
 import type { SplashBoard, SplashMove } from "../lib/rules";
-import { areasOf, type SplashPuzzle } from "../lib/splash";
+import { areasOf, ringsFrom, type SplashPuzzle } from "../lib/splash";
 import { MOTIFS, Motif, usePatterns } from "@game-center/ui/components/ui/Motif";
 
 /** Every color has a mark too, shown when the player turns on color patterns in the settings. */
@@ -18,6 +18,19 @@ const PAINTS = [
   { name: "purple", fill: "fill-game-trio", back: "bg-game-trio" },
 ];
 
+/** How long the paint takes to reach the farthest cell from the tap, and in how many steps at most. */
+const SPREAD_MS = 320;
+const STEPS = 24;
+
+/** The cell of an area nearest to the middle of the box around it: where the paint starts without a pointer. */
+function middle(width: number, area: readonly number[]): number {
+  const xs = area.map((cell) => cell % width);
+  const ys = area.map((cell) => Math.floor(cell / width));
+  const [x, y] = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+  const far = (cell: number) => Math.hypot((cell % width) - x, Math.floor(cell / width) - y);
+  return area.reduce((best, cell) => (far(cell) < far(best) ? cell : best));
+}
+
 export function Canvas({ puzzle, cells, marked, onPick }: { puzzle: SplashPuzzle; cells: number[]; marked?: ReadonlySet<string>; onPick?: (cell: number) => void }) {
   const { width, height } = puzzle;
   const id = useId();
@@ -25,6 +38,20 @@ export function Canvas({ puzzle, cells, marked, onPick }: { puzzle: SplashPuzzle
   const board = useRef<SVGSVGElement>(null);
   /** The cell tapped by keyboard, whose area gets the focus back after areas merge. */
   const refocus = useRef<number | null>(null);
+  /** The last tap: the cell it landed on, and the board it was made on. */
+  const [tap, setTap] = useState<{ cell: number; on: number[] } | null>(null);
+  const [seen, setSeen] = useState(cells);
+  /** A change of color under way: the board before it, and the cell the new paint floods from. */
+  const [wash, setWash] = useState<{ id: number; before: number[]; from: number | null } | null>(null);
+  if (seen !== cells) {
+    setSeen(cells);
+    if (seen.length === cells.length && seen.some((color, cell) => color !== cells[cell])) {
+      // Undo, redo, Hint, and Auto-solve have no tap: the old paint fades.
+      setWash({ id: (wash?.id ?? 0) + 1, before: seen, from: tap?.on === seen ? tap.cell : null });
+      // A tap counts once: a Redo back to this board must not spread from it again.
+      setTap(null);
+    }
+  }
   const areas = areasOf(puzzle, cells).map((area) => ({ area, color: cells[area[0]], fill: squares(width, area), edge: outline(width, area) }));
   useEffect(() => {
     if (refocus.current === null) return;
@@ -32,6 +59,23 @@ export function Canvas({ puzzle, cells, marked, onPick }: { puzzle: SplashPuzzle
     board.current?.querySelector<SVGElement>(`[data-area="${index}"]`)?.focus();
     refocus.current = null;
   }, [puzzle, cells]);
+  const changed = wash ? cells.flatMap((color, cell) => (color === wash.before[cell] ? [] : [cell])) : [];
+  // The areas that lose their color, drawn as they were, edges and all.
+  const old = wash
+    ? areasOf(puzzle, wash.before)
+        .filter((area) => area.some((cell) => wash.before[cell] !== cells[cell]))
+        .map((area) => ({ color: wash.before[area[0]], fill: squares(width, area), edge: outline(width, area) }))
+    : [];
+  // Nothing changed for one render when a new change undoes the one under way.
+  const from = changed.length > 0 ? (wash?.from ?? null) : null;
+  const rings = from === null ? [] : ringsFrom(puzzle, changed, from);
+  /** The rings of the flood, put together when there are more than a browser should animate one by one. */
+  const each = Math.ceil(rings.length / STEPS);
+  const steps = Array.from({ length: each ? Math.ceil(rings.length / each) : 0 }, (_, i) => squares(width, rings.slice(i * each, (i + 1) * each).flat()));
+  const pick = (area: number[], cell: number) => {
+    setTap({ cell, on: cells });
+    onPick?.(area[0]);
+  };
   /** A motif is a twelfth of the board wide, however fine the board. */
   const tile = width / 12;
   return (
@@ -53,12 +97,19 @@ export function Canvas({ puzzle, cells, marked, onPick }: { puzzle: SplashPuzzle
               role: "button",
               tabIndex: 0,
               "aria-label": `${PAINTS[color].name} area of ${area.length} at row ${y + 1}, column ${x + 1}${area.some((cell) => marked?.has(String(cell))) ? ", marked" : ""}`,
-              onClick: () => onPick(area[0]),
+              onClick: (event: React.MouseEvent) => {
+                const box = board.current!.getBoundingClientRect();
+                const x = Math.floor(((event.clientX - box.left) / box.width) * width);
+                const y = Math.floor(((event.clientY - box.top) / box.height) * height);
+                const cell = y * width + x;
+                // A click without a pointer, as from a screen reader, has no place of its own; neither has one on a rim.
+                pick(area, event.detail !== 0 && area.includes(cell) ? cell : middle(width, area));
+              },
               onKeyDown: (event: React.KeyboardEvent) => {
                 if (event.key !== "Enter" && event.key !== " ") return;
                 event.preventDefault();
                 refocus.current = area[0];
-                onPick(area[0]);
+                pick(area, middle(width, area));
               },
             })}
             className={cn("outline-none", onPick && "group cursor-pointer")}
@@ -69,6 +120,31 @@ export function Canvas({ puzzle, cells, marked, onPick }: { puzzle: SplashPuzzle
           </g>
         );
       })}
+      {/* The board as it was, on top until the new color has flooded it from the tap, or until it has faded. */}
+      {wash && (
+        <g key={wash.id} aria-hidden className="pointer-events-none motion-reduce:hidden">
+          <g className={from === null ? "animate-splash-fade" : undefined} onAnimationEnd={from === null ? () => setWash(null) : undefined}>
+            {old.map(({ color, fill, edge }) => (
+              <g key={fill}>
+                <path d={fill} className={PAINTS[color].fill} />
+                {patterns && <path d={fill} fill={`url(#${id}${color})`} />}
+                <path d={edge} fill="none" strokeWidth="1.5" strokeLinecap="square" vectorEffect="non-scaling-stroke" className="stroke-night" />
+              </g>
+            ))}
+          </g>
+          {steps.map((fill, i) => (
+            <g
+              key={i}
+              className="animate-splash"
+              style={{ animationDelay: `${(i * SPREAD_MS) / steps.length}ms` }}
+              onAnimationEnd={i === steps.length - 1 ? () => setWash(null) : undefined}
+            >
+              <path d={fill} className={PAINTS[cells[changed[0]]].fill} />
+              {patterns && <path d={fill} fill={`url(#${id}${cells[changed[0]]})`} />}
+            </g>
+          ))}
+        </g>
+      )}
       {/* rings last, so that no neighbor paints over them: light on dark, to show on every paint */}
       {areas
         .filter(({ area }) => area.some((cell) => marked?.has(String(cell))))

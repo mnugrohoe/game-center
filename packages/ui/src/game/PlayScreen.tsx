@@ -54,6 +54,8 @@ function backIfBehind(event: MouseEvent<HTMLAnchorElement>, map: string) {
 export interface FreePlay {
   title: string;
   onBack: () => void;
+  /** Another puzzle of the same params, made from a new random seed. */
+  next: { run: () => void; stop: () => void; busy: boolean; note: string };
 }
 
 /** The round button on the corner of the win panel, and the button that plays the level again. */
@@ -133,6 +135,8 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
   const wallet = walletOf(save);
   const { phase } = session;
   const lookAt = () => {
+    // The search would swap the board while it is looked at.
+    free?.next.stop();
     setLook("final");
     setLooked(true);
   };
@@ -396,10 +400,20 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
           }
           actions={
             <>
-              <button type="button" className={AGAIN} onClick={() => step("restart")}>
+              <button
+                type="button"
+                className={AGAIN}
+                onClick={() => {
+                  free.next.stop();
+                  step("restart");
+                }}
+              >
                 {text.again}
               </button>
-              <button type="button" data-onward className="play-button" onClick={free.onBack}>
+              <button type="button" data-onward className="play-button" onClick={free.next.busy ? free.next.stop : free.next.run}>
+                {free.next.busy ? text.stop : text.onwards}
+              </button>
+              <button type="button" className={cn(QUIET, "col-span-2")} onClick={free.onBack}>
                 {text.back}
               </button>
             </>
@@ -407,6 +421,9 @@ export function Play<P, B, M>({ game, level, free }: { game: PlayableGame<P, B, 
         >
           <p className="tabular-nums">
             {text.time} {formatTime(session.elapsedMs)} · {text.mistakes} {session.mistakes}
+          </p>
+          <p role="status" className="min-h-5 text-sm font-semibold tabular-nums">
+            {free.next.note}
           </p>
         </WinScreen>
       ) : phase === "won" && reward && !looking ? (

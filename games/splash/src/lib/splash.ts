@@ -48,4 +48,20 @@ export function pour(size: Size, cells: readonly number[], cell: number, color: 
   return next;
 }
 
+/**
+ * The way paint floods some cells from one of them, breadth first: ring by ring, each a step further by a side than the
+ * one before. A cell that cannot be reached comes with the last ring.
+ */
+export function ringsFrom(size: Size, cells: readonly number[], start: number): number[][] {
+  const left = new Set(cells);
+  const rings: number[][] = [];
+  let ring = left.delete(start) ? [start] : [];
+  while (ring.length > 0) {
+    rings.push(ring);
+    ring = ring.flatMap((cell) => besides(size, cell).filter((next) => left.delete(next)));
+  }
+  if (left.size > 0) rings.push([...left]);
+  return rings;
+}
+
 export const oneColor = (cells: readonly number[]) => cells.every((color) => color === cells[0]);
