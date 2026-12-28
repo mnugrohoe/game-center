@@ -117,7 +117,7 @@ export function Canvas({ puzzle, cells, marked, onPick }: { puzzle: SplashPuzzle
           >
             <path d={fill} className={PAINTS[color].fill} />
             {patterns && <path d={fill} fill={`url(#${id}${color})`} />}
-            {/* no border between paints (owner 2026-12-29): only the focus has a ring */}
+            {/* only the focus ring here; the borders are one path further down */}
             <path d={edge} fill="none" strokeWidth="4" strokeLinecap="square" vectorEffect="non-scaling-stroke" className="stroke-none group-focus-visible:stroke-mist" />
           </g>
         );
@@ -146,6 +146,11 @@ export function Canvas({ puzzle, cells, marked, onPick }: { puzzle: SplashPuzzle
           ))}
         </g>
       )}
+      {/*
+        The borders between paints, soft rather than black (owner 2026-12-29). One path, so that a line two areas share
+        is not twice as dark, and above the old paint, so that they hold still while the new one floods.
+      */}
+      <path d={areas.map(({ edge }) => edge).join("")} fill="none" strokeWidth="1.5" strokeLinecap="square" vectorEffect="non-scaling-stroke" className="pointer-events-none stroke-night/45" />
       {/* rings last, so that no neighbor paints over them: light on dark, to show on every paint */}
       {areas
         .filter(({ area }) => area.some((cell) => marked?.has(String(cell))))
