@@ -5,7 +5,7 @@ A draft: it is in the sandbox only (`/sandbox/splash`), with no levels, map, or 
 ## Rules
 
 Pick a color and tap an area. An area is all cells of one color that touch by a side; only the tapped one changes, and it
-joins neighbors of its new color. Win by making the whole board one color within the taps allowed.
+joins neighbors of its new color. No border is drawn between paints (owner 2026-12-29). Win by making the whole board one color within the taps allowed.
 
 Each paint also has a mark. It is off at first; "Color patterns" in Settings turns it on for players who cannot
 tell the colors apart.

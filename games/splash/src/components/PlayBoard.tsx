@@ -19,7 +19,7 @@ const PAINTS = [
 ];
 
 /** How long the paint takes to reach the farthest cell from the tap, and in how many steps at most. */
-const SPREAD_MS = 320;
+const SPREAD_MS = 500;
 const STEPS = 24;
 
 /** The cell of an area nearest to the middle of the box around it: where the paint starts without a pointer. */
@@ -60,18 +60,19 @@ export function Canvas({ puzzle, cells, marked, onPick }: { puzzle: SplashPuzzle
     refocus.current = null;
   }, [puzzle, cells]);
   const changed = wash ? cells.flatMap((color, cell) => (color === wash.before[cell] ? [] : [cell])) : [];
-  // The areas that lose their color, drawn as they were, edges and all.
-  const old = wash
-    ? areasOf(puzzle, wash.before)
-        .filter((area) => area.some((cell) => wash.before[cell] !== cells[cell]))
-        .map((area) => ({ color: wash.before[area[0]], fill: squares(width, area), edge: outline(width, area) }))
-    : [];
+  // The cells that change, in the paint they had.
+  const old = PAINTS.flatMap(({ fill }, color) => {
+    const had = changed.filter((cell) => wash!.before[cell] === color);
+    return had.length > 0 ? [{ color, paint: fill, shape: squares(width, had) }] : [];
+  });
   // Nothing changed for one render when a new change undoes the one under way.
   const from = changed.length > 0 ? (wash?.from ?? null) : null;
   const rings = from === null ? [] : ringsFrom(puzzle, changed, from);
   /** The rings of the flood, put together when there are more than a browser should animate one by one. */
   const each = Math.ceil(rings.length / STEPS);
   const steps = Array.from({ length: each ? Math.ceil(rings.length / each) : 0 }, (_, i) => squares(width, rings.slice(i * each, (i + 1) * each).flat()));
+  /** Eases out: the steps come fast at the tap and slow down toward the end. */
+  const delayOf = (step: number) => (steps.length > 1 ? SPREAD_MS * (1 - Math.sqrt(1 - step / (steps.length - 1))) : 0);
   const pick = (area: number[], cell: number) => {
     setTap({ cell, on: cells });
     onPick?.(area[0]);
@@ -116,7 +117,8 @@ export function Canvas({ puzzle, cells, marked, onPick }: { puzzle: SplashPuzzle
           >
             <path d={fill} className={PAINTS[color].fill} />
             {patterns && <path d={fill} fill={`url(#${id}${color})`} />}
-            <path d={edge} fill="none" strokeWidth="1.5" strokeLinecap="square" vectorEffect="non-scaling-stroke" className="stroke-night group-focus-visible:stroke-mist group-focus-visible:[stroke-width:4px]" />
+            {/* no border between paints (owner 2026-12-29): only the focus has a ring */}
+            <path d={edge} fill="none" strokeWidth="4" strokeLinecap="square" vectorEffect="non-scaling-stroke" className="stroke-none group-focus-visible:stroke-mist" />
           </g>
         );
       })}
@@ -124,11 +126,10 @@ export function Canvas({ puzzle, cells, marked, onPick }: { puzzle: SplashPuzzle
       {wash && (
         <g key={wash.id} aria-hidden className="pointer-events-none motion-reduce:hidden">
           <g className={from === null ? "animate-splash-fade" : undefined} onAnimationEnd={from === null ? () => setWash(null) : undefined}>
-            {old.map(({ color, fill, edge }) => (
-              <g key={fill}>
-                <path d={fill} className={PAINTS[color].fill} />
-                {patterns && <path d={fill} fill={`url(#${id}${color})`} />}
-                <path d={edge} fill="none" strokeWidth="1.5" strokeLinecap="square" vectorEffect="non-scaling-stroke" className="stroke-night" />
+            {old.map(({ color, paint, shape }) => (
+              <g key={color}>
+                <path d={shape} className={paint} />
+                {patterns && <path d={shape} fill={`url(#${id}${color})`} />}
               </g>
             ))}
           </g>
@@ -136,7 +137,7 @@ export function Canvas({ puzzle, cells, marked, onPick }: { puzzle: SplashPuzzle
             <g
               key={i}
               className="animate-splash"
-              style={{ animationDelay: `${(i * SPREAD_MS) / steps.length}ms` }}
+              style={{ animationDelay: `${delayOf(i)}ms` }}
               onAnimationEnd={i === steps.length - 1 ? () => setWash(null) : undefined}
             >
               <path d={fill} className={PAINTS[cells[changed[0]]].fill} />

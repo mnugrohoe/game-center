@@ -111,8 +111,8 @@ Sentence case everywhere, no wide letter spacing. Numbers that change use `tabul
 | Tower: a new floor | `drop` | 350 ms, it falls onto the tower |
 | Kings: a king is placed | `crown` | 300 ms, the crown is set down |
 | Connect Pipe: a piece turns | | 200 ms, a quarter turn clockwise |
-| Splash: paint is poured | `splash` | the new color floods the area from the tapped cell, breadth first, in 24 steps at most over 320 ms, 80 ms each |
-| Splash: undo, redo, Hint, Auto-solve, Retry | `splash-fade` | 200 ms, the old colors fade |
+| Splash: paint is poured | `splash` | the new color floods the area from the tapped cell, breadth first, in 24 steps at most over 500 ms, easing out; 150 ms each |
+| Splash: undo, redo, Hint, Auto-solve, Retry | `splash-fade` | 300 ms, the old colors fade |
 | Connect Pipe: water fills | `flow`, `soak` | 120 ms a piece, nearest to the source first, from 180 ms after the tap |
 | Trail: a link is drawn | `trace` | 150 ms, the line swells to its width |
 | dialog opens | `appear` | 350 ms |
